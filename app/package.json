@@ -40,7 +40,7 @@
     "smoke": "playwright test -c smoke/playwright.config.ts"
   },
   "dependencies": {
-    "@microsoft/signalr": "^10.0.11",
+    "@microsoft/signalr": "^11.0.0",
     "axios": "^1.21.0",
     "electron-store": "^11.0.2",
     "i18next": "^27.2.6",

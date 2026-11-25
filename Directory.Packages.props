@@ -17,7 +17,7 @@
          same assembly version, so a pin below that floor fails the build at OpenAPI generation. The floor is
          also above GHSA-v5pm-xwqc-g5wc (affects <=2.7.4). Stays within 2.x for AspNetCore.OpenApi 10.x compat. -->
     <PackageVersion Include="Microsoft.OpenApi" Version="2.13.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" /> <!-- MIT: the soak harness subscribes to the hub the renderer uses -->
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0" /> <!-- MIT: the soak harness subscribes to the hub the renderer uses -->
 
     <!-- File system seam: MessageLibrary reports file length and timestamps, so the test double has to model
          metadata rather than just bytes. -->

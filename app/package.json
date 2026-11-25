@@ -42,7 +42,7 @@
   "dependencies": {
     "@microsoft/signalr": "^10.0.11",
     "axios": "^1.21.0",
-    "electron-store": "^11.0.2",
+    "electron-store": "^12.0.0",
     "i18next": "^27.2.6",
     "i18next-pseudo": "^2.2.1",
     "react": "^19.3.1",

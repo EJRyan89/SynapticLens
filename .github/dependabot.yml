@@ -1,0 +1,160 @@
+# Dependabot — automated dependency updates.
+#
+# TWO THINGS THIS FILE DOES NOT DO, both settings rather than config:
+#   * "Dependabot alerts" and "Dependabot security updates" are enabled in the repository's Security settings.
+#     This file governs *version* updates on a schedule; security updates for a published advisory are a separate
+#     switch, they fire when the advisory publishes rather than on the cadence below, and they are the half that
+#     matters for a CVE. So a slower schedule here does not slow a security fix.
+#   * It cannot judge a licence. The standing rule is that a version moving behind a paywall is a blocker
+#     (FluentAssertions v8, MediatR, AutoMapper are the precedents) — so a Dependabot PR is a proposal to review,
+#     never an auto-merge candidate.
+#
+# GROUPING IS BY BLAST RADIUS, NOT BY VERSION JUMP. Every pull request opened here costs a full CI run plus a
+# `windows-latest` smoke run, so the question each group answers is "if these move together and something
+# breaks, does the failure name itself?". Where it does, batching is close to free; where it does not, small
+# batches buy attribution.
+#
+# **NO GROUP MAY OVERLAP ANOTHER.** A dependency was long understood to land in the first group it matches, so
+# the specific groups were written before the catch-alls — that reading is wrong, and two pull requests proved
+# it (`eslint` on 2026-08-24, `@types/react-dom` on 2026-08-27; see npm-lint-and-test and npm-scripts below).
+# It is not observable except in the pull requests
+# Dependabot actually opens, and every attempt to model it locally has been wrong. So the file no longer
+# depends on it: each dependency is claimed by exactly one group, and `check-dependabot-groups.mjs` fails the
+# build if that ever stops being true. **Adding a devDependency therefore means naming it in one of the three
+# npm groups** — the gate will tell you, rather than the package quietly joining a batch it does not belong in.
+# A new *production* dependency needs nothing: `npm-runtime` claims those by type and nothing contests it.
+version: 2
+
+updates:
+  # Frontend + build tooling: the widest transitive surface in the repo, and so the tightest cadence.
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # Majors stay ungrouped and separate here: they are the ones that need a human to read a changelog, and on
+    # this ecosystem a major can break quietly — which is the whole reason the rule exists.
+    groups:
+      # These nine ship inside the application. Kept narrow on purpose: a regression in React or i18next is the
+      # least likely to be loud, so attribution is worth more here than anywhere else in the repo.
+      npm-runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+
+      # Gate-only. Nothing here reaches the packaged app, and a break is loud and immediate — lint, typecheck or
+      # the suite fails and the pull request is red. Batching costs almost nothing.
+      #
+      # Grouping is also the only thing that keeps the lockstep pairs honest: `playwright` with
+      # `@playwright/test`, and `vitest` with `@vitest/coverage-v8`. Separate pull requests can land those
+      # mismatched.
+      #
+      # EVERY SCOPED PACKAGE IS NAMED IN FULL, AND THE `@scope/*` WILDCARDS BESIDE THEM CLAIM NOTHING TODAY.
+      # Do not "tidy" the names away. On 2026-08-22 `vitest` came through here while
+      # `@vitest/coverage-v8` — same cycle, same patch bump, listed in this very group as `@vitest/*` — fell
+      # through to the npm-scripts catch-all in a pull request of its own and split the pair. The wildcards are kept because they
+      # cost nothing and would claim a scoped name if the matching were ever what this file assumed.
+      #
+      # WHAT NAMING A PACKAGE DOES *NOT* DO IS DECIDE ITS LANE. `eslint` showed it on 2026-08-24: it matches `eslint*`,
+      # the first pattern here, and still landed in npm-scripts. Being named is necessary and never sufficient.
+      # What decides the lane is that **no package is claimed by two groups at all**,
+      # which is the property `app/scripts/check-dependabot-groups.mjs` gates; see the npm-scripts comment
+      # below for what had to change to get there.
+      npm-lint-and-test:
+        patterns:
+          ["eslint*", "@eslint/*", "@eslint/js", "typescript-eslint", "prettier*", "globals", "knip", "jscpd",
+           "vitest", "@vitest/*", "@vitest/coverage-v8", "@testing-library/*", "@testing-library/jest-dom",
+           "@testing-library/react", "jsdom", "playwright", "@playwright/test", "@axe-core/*", "@axe-core/playwright",
+           "typescript", "@types/*", "@types/node", "@types/react", "@types/react-dom", "@types/proper-lockfile"]
+        update-types: [minor, patch]
+
+      # These shape the artefact rather than the gate, so the thing that covers them is the smoke suite driving
+      # the *packaged* app — not the renderer unit tests. Separated from the lane above so a red batch says
+      # which kind of failure it is before anything is opened.
+      #
+      # Scoped names spelled out for the reason given on npm-lint-and-test above.
+      npm-build:
+        patterns:
+          ["electron", "electron-builder", "@electron/*", "@electron/fuses", "vite", "@vitejs/*",
+           "@vitejs/plugin-react", "tailwindcss", "@tailwindcss/*", "@tailwindcss/vite"]
+        update-types: [minor, patch]
+
+      # The remaining devDependencies — script utilities. Named individually rather than swept up by
+      # `dependency-type: development`.
+      #
+      # THAT CATCH-ALL WOULD BREAK THE THREE LANES ABOVE. It claimed *every* devDependency,
+      # including every member of npm-lint-and-test and npm-build — 29 of the 45 dependencies were claimed
+      # twice — so which lane won was decided by Dependabot's precedence rather than by this file. It did not
+      # go the way the file assumed: `eslint` (2026-08-24) and `@types/react-dom` (2026-08-27) both landed here
+      # despite being named above, and npm-lint-and-test raised exactly one pull request ever (`vitest`,
+      # 2026-08-22). Naming the
+      # seven members removes the overlap, so no lane depends on precedence at all.
+      #
+      # `@resvg/resvg-js` is named here for the same reason every other scoped package is named — the earlier
+      # instruction *not* to name it was sound only while this group selected by `dependency-type`.
+      # `@microsoft/signalr` still needs no name: npm-runtime is the only group claiming production
+      # dependencies, so nothing contests it.
+      # `openapi-typescript` is here rather than beside `typescript` because a bump changes *generated output*:
+      # `schema.d.ts is up to date` (check.ps1, frontend group) regenerates and diffs, so the batch goes red
+      # until the file is regenerated and committed. That is the loud, attributable failure this lane assumes.
+      npm-scripts:
+        patterns:
+          ["png-to-ico", "selfsigned", "proper-lockfile", "tree-kill", "yaml", "@resvg/resvg-js",
+           "pdfjs-dist", "openapi-typescript"]
+        update-types: [minor, patch]
+    ignore:
+      # Pinned to the 4.x line on purpose: 5.x is a Rust rewrite, and the duplication gate is gated on the
+      # clone count it reads out of the 4.x report. A major here is the quiet kind of break — jscpd would run
+      # and the step would pass while the number it gates on came from a report shape nobody had checked. The
+      # reasoning is in docs/reference/design.md ("A tool a gate runs is a pinned dependency"), indexed in
+      # docs/reference/rejected.md; minor and patch still arrive through npm-lint-and-test.
+      #
+      # Without this the proposal returns every release, and the argument against it lives in a commit message
+      # nobody re-reads — which is how a settled decision gets re-litigated.
+      - dependency-name: jscpd
+        update-types: [version-update:semver-major]
+
+  # Backend. Central Package Management is supported — Dependabot reads Directory.Packages.props directly, so
+  # versions stay in the one file the repo already treats as the source of truth.
+  #
+  # Deliberately left as two groups. `dotnet-platform` also keeps
+  # Microsoft.AspNetCore.OpenApi, Microsoft.Extensions.ApiDescription.Server and Microsoft.OpenApi moving
+  # together, which the `ignore` below records as a hard requirement — splitting them would be actively harmful.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      dotnet-platform:
+        patterns: ["Microsoft.*", "System.*"]
+        update-types: [minor, patch]
+      test-stack:
+        patterns: ["xunit*", "NSubstitute", "coverlet*", "NetArchTest*"]
+    ignore:
+      # Pinned to the 2.x line on purpose: AspNetCore.OpenApi 10.x needs 2.x, and the pin also holds the floor
+      # above GHSA-v5pm-xwqc-g5wc. A major bump here breaks the build, so do not offer one — the comment
+      # in Directory.Packages.props is the full reasoning.
+      - dependency-name: Microsoft.OpenApi
+        update-types: [version-update:semver-major]
+
+  # The workflows' own actions. Monthly: they change rarely, and each is pinned to a commit SHA, so these updates
+  # are the only thing that moves one — and a pin nobody moves goes stale, which is a supply-chain risk of its own.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      # One pull request for every action, majors included — and that last part is a deliberate departure from
+      # the majors-stay-separate rule above rather than an oversight.
+      #
+      # That rule exists because a major can break something *quietly*. Nothing here can: every action is
+      # first-party (`actions/*`, `github/*`), none of it reaches the product, and the blast radius is CI
+      # itself — a broken `checkout` or `setup-dotnet` means nothing runs and nothing merges. "CI is green" is
+      # therefore a complete verification, which is not true of any other ecosystem in this file.
+      #
+      # The one case worth a glance rather than a separate pull request is a major on `upload-artifact` or
+      # `cache`, where a run can stay green while retention or collision behaviour changes underneath it.
+      ci-actions:
+        patterns: ["*"]

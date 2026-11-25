@@ -1,0 +1,24 @@
+{
+  "protocol": "Protocol",
+  "role": "Role",
+  "roles": {
+    "Client": "Client",
+    "Server": "Server"
+  },
+  "host": "Host",
+  "hostPlaceholder": "IP or host name",
+  "port": "Port",
+  "path": "Path",
+  "framing": "Framing",
+  "encrypted": "Encrypted (TLS / HTTPS)",
+  "certsUnavailable": "Could not read the certificate store — this list may be incomplete.",
+  "certsFromDirectory": "Certificates are read from {{path}} — put a PEM file there to offer it here.",
+  "serverCert": "Server certificate",
+  "serverCertOptional": "Pin server certificate (optional)",
+  "clientCert": "Client cert (mTLS)",
+  "requireClientCert": "Require client cert",
+  "expectedClientCert": "Accept only this client certificate",
+  "anyClientCert": "Any certificate the client presents",
+  "validateServerCert": "Validate server cert",
+  "none": "(none)"
+}

@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
+
+    /* `allowJs` is on only so a test importing an Electron main-process module (CommonJS .cjs, outside src)
+       gets the types its JSDoc declares; `checkJs` stays off here because tsconfig.electron.json is what checks
+       those files. src itself is TypeScript only, and that is held by lint, not by this setting. */
+    "allowJs": true,
+    "checkJs": false,
+
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

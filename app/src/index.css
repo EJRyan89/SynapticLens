@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+
+/* Semantic color tokens exposed as Tailwind utilities (bg-surface, text-content, border-edge, …).
+   Values are CSS variables overridden per theme below, so utilities resolve live at runtime. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-surface-selected: var(--surface-selected);
+  --color-edge: var(--border);
+  --color-content: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  /* Syntax highlighting for the raw HL7 view. A palette of its own rather than borrowed status colours: a
+     field separator is not a warning, and a role that has to mean "escape sequence" cannot also mean "error"
+     the next time one is needed. Contrast against --surface is gated by syntaxTokens.test.ts. */
+  --color-syntax-segment: var(--syntax-segment);
+  --color-syntax-field: var(--syntax-field);
+  --color-syntax-component: var(--syntax-component);
+  --color-syntax-escape: var(--syntax-escape);
+  --color-syntax-encoding: var(--syntax-encoding);
+}
+
+/* Light theme (default) — traditional white/soft-gray with a graphite accent. */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #e9ebef;
+  /* The selected feed row. The accent's own hue (272° against the accent's 271°), moved toward the accent's
+     lightness — which is downward here and upward in dark, so the pair is one rule rather than two values. */
+  --surface-selected: #d4e3ff;
+  --border: #d4d7dd;
+  --text: #14171c;
+  --text-muted: #5b626c;
+  --accent: #374151;
+  --accent-hover: #1f2937;
+  --accent-fg: #ffffff;
+  --ok: #166534;
+  --warn: #92400e;
+  --err: #b91c1c;
+  --syntax-segment: #0f766e;
+  --syntax-field: #b45309;
+  --syntax-component: #6b7280;
+  --syntax-escape: #7c3aed;
+  --syntax-encoding: #be185d;
+}
+
+/* Dark theme — neutral graphite, not navy. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1e1f22;
+  --surface: #2a2c31;
+  --surface-2: #232529;
+  --surface-selected: #133249;
+  --border: #3a3d44;
+  --text: #e6e7ea;
+  --text-muted: #9aa0a8;
+  --accent: #d1d5db;
+  --accent-hover: #e5e7eb;
+  --accent-fg: #1f2937;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --err: #f87171;
+  --syntax-segment: #5eead4;
+  --syntax-field: #f59e0b;
+  --syntax-component: #9aa0a8;
+  --syntax-escape: #a78bfa;
+  --syntax-encoding: #f472b6;
+}
+
+body {
+  margin: 0;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}

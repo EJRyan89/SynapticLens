@@ -1,0 +1,20 @@
+{
+  "name": "synapticlens-repo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Repo-root convenience scripts that delegate into the app/ workspace.",
+  "scripts": {
+    "start": "cd app && npm start",
+    "dev": "cd app && npm run dev",
+    "build": "cd app && npm run build",
+    "test": "cd app && npm test",
+    "electron": "cd app && npm run electron",
+    "icon": "cd app && npm run icon",
+    "fleet": "cd app && npm run fleet",
+    "worktree": "node app/scripts/new-worktree.mjs",
+    "docs:measure": "cd app && npm run docs:measure",
+    "dist": "cd app && npm run dist",
+    "package": "cd app && npm run package",
+    "postinstall": "cd app && npm install"
+  }
+}

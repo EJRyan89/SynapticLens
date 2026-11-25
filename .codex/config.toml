@@ -1,0 +1,10 @@
+#:schema https://developers.openai.com/codex/config-schema.json
+
+# CLAUDE.md remains the repository's canonical agent guidance.
+project_doc_fallback_filenames = ["CLAUDE.md"]
+
+# Codex's own default, stated rather than raised. `check-ai-config.mjs` fails if CLAUDE.md exceeds this *or*
+# if this exceeds 32768, so the root is held to what an unconfigured Codex reads rather than to what this file
+# permits — a session that never picks up this config still gets the whole document. Room is made by moving a
+# section into a nested CLAUDE.md named in the root's directory-guidance table, never by raising the number.
+project_doc_max_bytes = 32768

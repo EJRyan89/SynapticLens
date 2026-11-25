@@ -1,0 +1,98 @@
+{
+  "errors_one": "{{count}} error",
+  "errors_other": "{{count}} errors",
+  "warnings_one": "{{count}} warning",
+  "warnings_other": "{{count}} warnings",
+  "filterAll": "All",
+  "severity": {
+    "Error": "Error",
+    "Warning": "Warning"
+  },
+  "noIssues": "No issues.",
+  "hl7Version": "HL7 version",
+  "appTarget": {
+    "imports": "Imports are checked against {{target}}.",
+    "received": "Each message is checked against {{target}}.",
+    "acks": "Acknowledgements are checked against {{target}}.",
+    "change": "Change"
+  },
+  "versions": {
+    "v251": "HL7 v2.5.1",
+    "v26": "HL7 v2.6"
+  },
+  "profiles": {
+    "iti-common": { "short": "ITI", "name": "IHE ITI common constraints" },
+    "iti-pdq": { "short": "PDQ", "name": "Patient Demographics Query" },
+    "iti-pix": { "short": "PIX", "name": "Patient Identifier Cross-referencing" },
+    "iti-pam-identity": { "short": "PAM ID", "name": "Patient Identity Management" },
+    "iti-pam-encounter": { "short": "PAM ENC", "name": "Patient Encounter Management" },
+    "pcd-common": { "short": "PCD", "name": "IHE PCD common constraints" },
+    "pcd-dec": { "short": "DEC", "name": "Communicate PCD Data" },
+    "pcd-acm": { "short": "ACM", "name": "Alert Communication" },
+    "pcd-ipec": { "short": "IPEC", "name": "Infusion Pump Event Communication" },
+    "pcd-idco": { "short": "IDCO", "name": "Implantable Device Cardiac Observation" },
+    "pcd-piv": { "short": "PIV", "name": "Point-of-care Infusion Verification" },
+    "pcd-memdmc": { "short": "MEMDMC", "name": "Device Management Communication" },
+    "pcd-memls": { "short": "MEMLS", "name": "Location Services" },
+    "pcd-pcim": { "short": "PCIM", "name": "Patient Care Device Infrastructure Management" }
+  },
+  "modules": {
+    "wcm": { "short": "WCM", "name": "Waveform content" }
+  },
+  "target": {
+    "commonLayers": "Common layers",
+    "transactions": "Transactions",
+    "contentModules": "Content modules",
+    "implied": "Applied by {{profile}}",
+    "notDefinedOverVersion": "Defined over {{version}}, so it cannot be applied over the selected version.",
+    "unavailable": "The profile catalogue could not be loaded, so no profile can be applied."
+  },
+  "targetWarnings": {
+    "heading": "Part of the selected target was not applied:",
+    "UnknownProfile": "Profile \"{{id}}\" is not implemented in this build, so none of its constraints were checked.",
+    "UnknownContentModule": "Content module \"{{id}}\" is not implemented in this build, so nothing was checked for it within {{profile}}.",
+    "ModuleNotHostedByProfile": "Content module \"{{id}}\" is not published for {{profile}}, so it was not applied there.",
+    "ProfileNotDefinedOverVersion": "Profile \"{{id}}\" is defined over {{version}}, so applying it over the selected version is not a claim this build can honour."
+  },
+  "failures": {
+    "UnknownWorkspace": "That workspace is no longer open.",
+    "UnknownStream": "Stream \"{{id}}\" no longer exists.",
+    "UnknownTemplate": "Source \"{{id}}\" no longer exists.",
+    "UnknownSource": "Source \"{{id}}\" no longer exists.",
+    "UnknownReceiver": "Receiver \"{{id}}\" no longer exists.",
+    "NoMessageAtIndex": "There is no message {{index}}; the set holds {{count}}.",
+    "ScheduleRequired": "Build a schedule for \"{{name}}\" before starting.",
+    "BlockingTimingWarnings": "Resolve the blocking timing warnings on \"{{name}}\" before starting.",
+    "TransportRequired": "Configure a connection for \"{{name}}\" before starting.",
+    "StreamNotStopped": "Stop the stream before changing it; it is {{status}}.",
+    "StreamNotRunning": "The stream is not running, so there is nothing to pause or resume; it is {{status}}.",
+    "ReceiverNotStopped": "Stop the receiver before changing its connection; it is {{status}}.",
+    "ImportContentRequired": "Paste some content or choose a file that exists.",
+    "GenerationSpecRequired": "Choose what to generate first.",
+    "NothingToPromote": "Nothing has been captured yet, so there is no set to promote.",
+    "LibraryDirRequired": "Choose a library folder first.",
+    "LibraryDirNotFound": "The library folder {{path}} does not exist. Choose another in Settings, or create it.",
+    "LibrarySourceRequired": "Choose a source, or paste some content to save.",
+    "LibraryFileNameRequired": "Enter a file name to save under.",
+    "ConnectFailed": "Could not connect to {{host}}:{{port}}; nothing answered after several attempts.",
+    "HostRequired": "Enter a host to connect to.",
+    "HostNotBindable": "Cannot listen on \"{{host}}\". Use an IP address, localhost, + or * for every interface, or leave it empty for this machine only.",
+    "ServerCertificateUnavailable": "Choose a server certificate that is installed on this machine.",
+    "BindTimedOut": "The listener did not start within {{seconds}} seconds.",
+    "MessageTooLarge": "Refused a message larger than {{maxBytes}} bytes.",
+    "EncryptionUnsupported": "{{protocol}} cannot be encrypted. Turn encryption off, or use TCP (TLS) or HTTP (HTTPS).",
+    "backendUnreachable": "The SynapticLens service is not answering."
+  },
+  "checked_one": "{{count}} message checked",
+  "checked_other": "{{count}} messages checked",
+  "openMessage": "Open message",
+  "openFailedTitle": "This message could not be opened",
+  "openFailed": "The service gave no reason.",
+  "dismiss": "Dismiss",
+  "openMessageCapped": "Open message — first {{shown}} of {{count}}",
+  "a11y": {
+    "severityFilter": "Severity filter",
+    "openMessage": "Open message #{{index}}",
+    "openSegment": "Show {{path}} in the message"
+  }
+}

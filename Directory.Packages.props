@@ -1,0 +1,46 @@
+<Project>
+  <!-- Central Package Management: package versions are declared here; project files reference
+       packages by name only (no Version attribute). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Allow a PackageVersion here to override a transitive dependency (used to patch the vulnerable
+         Microsoft.OpenApi pulled in by Microsoft.AspNetCore.OpenApi). -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Web / API -->
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.15" /> <!-- build-time OpenAPI doc generation -->
+    <!-- Transitive pin, and the third member of the trio above: all three move together. AspNetCore.OpenApi
+         10.0.15 requires [2.13.0, 3.0.0), and ApiDescription.Server's build-time GetDocument tool binds the
+         same assembly version, so a pin below that floor fails the build at OpenAPI generation. The floor is
+         also above GHSA-v5pm-xwqc-g5wc (affects <=2.7.4). Stays within 2.x for AspNetCore.OpenApi 10.x compat. -->
+    <PackageVersion Include="Microsoft.OpenApi" Version="2.13.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" /> <!-- MIT: the soak harness subscribes to the hub the renderer uses -->
+
+    <!-- File system seam: MessageLibrary reports file length and timestamps, so the test double has to model
+         metadata rather than just bytes. -->
+    <PackageVersion Include="Fhir.Metrics" Version="1.4.1" /> <!-- BSD-3-Clause: UCUM expression parsing and conversion; no dependencies of its own -->
+    <PackageVersion Include="System.IO.Abstractions" Version="22.3.0" />
+    <PackageVersion Include="System.IO.Abstractions.TestingHelpers" Version="22.3.0" />
+
+    <!-- Test stack -->
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" /> <!-- in-memory host for endpoint tests -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" /> <!-- MIT: layering/architecture tests -->
+    <!-- MIT: syntax trees for the Architecture.Tests layout rules. Matches the SDK's own compiler version. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Include="NSubstitute" Version="6.2.0" /> <!-- MIT: mocking framework for interaction-style test doubles -->
+    <PackageVersion Include="CsCheck" Version="5.0.1" /> <!-- Apache-2.0, no dependencies: property-based generators and shrinking for the adversarial-input tests -->
+  </ItemGroup>
+
+  <!-- Analyzers applied to every project (build-time only). -->
+  <ItemGroup>
+    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
+    <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+  </ItemGroup>
+</Project>

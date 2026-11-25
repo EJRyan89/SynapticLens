@@ -1,0 +1,53 @@
+{
+  "target": "Conformance target",
+  "targetHint": "What to check against. Starts from the app-wide target in Settings; changing it here applies to this check only.",
+  "validate": "Validate",
+  "pickASource": "Pick a source and choose what to check it against.",
+  "rollup": {
+    "title": "Across the set",
+    "conforming_one": "{{count}} message conforms",
+    "conforming_other": "{{count}} messages conform",
+    "nonConforming_one": "{{count}} does not",
+    "nonConforming_other": "{{count}} do not",
+    "ofTotal_one": "of {{count}} checked",
+    "ofTotal_other": "of {{count}} checked",
+    "messageType": "Message type",
+    "conformingHeader": "Conforms",
+    "nonConformingHeader": "Does not"
+  },
+  "devices": {
+    "title": "Devices",
+    "hint": "Pick one to see only what it sent",
+    "nonConforming": "non-conforming",
+    "messages_one": "{{count}} message",
+    "messages_other": "{{count}} messages",
+    "metrics": {
+      "title": "Observations",
+      "hint": "Numeric values this device reported, by metric",
+      "metric": "Metric",
+      "unit": "Unit",
+      "count": "n",
+      "min": "Min",
+      "max": "Max",
+      "mean": "Mean"
+    }
+  },
+  "timing": {
+    "title": "Intervals",
+    "notEnough": "Not enough messages to measure an interval.",
+    "min": "min",
+    "median": "median",
+    "p95": "p95",
+    "p99": "p99",
+    "max": "max",
+    "spread": "mean {{mean}}ms, standard deviation {{stdDev}}ms",
+    "suspectedMissing_one": "{{count}} message may be missing, assuming a ~{{interval}}ms interval",
+    "suspectedMissing_other": "{{count}} messages may be missing, assuming a ~{{interval}}ms interval",
+    "outliers": "Unusually long silences",
+    "gapOf": "{{ms}}ms gap"
+  },
+  "error": "Validation failed.",
+  "claimOffer": "These messages claim {{target}}.",
+  "useClaimedTarget": "Use it",
+  "claimApplied": "Checking against the target these messages claim: {{target}}."
+}

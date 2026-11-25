@@ -1,0 +1,38 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+
+    // Knip infers most of this from vite.config.js, package.json and the tsconfig — `src/main.tsx`, the config
+    // files and the vitest test files are all found without being listed, and knip reports a redundant entry
+    // pattern if one is added back. Only the files it *cannot* infer are named here.
+    //
+    // .jsonc rather than .json so each exception carries its reason. An unexplained exception is one nobody can
+    // later tell from an oversight, which is the same argument the named file exceptions in eslint.config.js make.
+    "entry": [
+        // Node scripts invoked from package.json/CI, each its own root.
+        "scripts/*.mjs",
+        // Loaded by Electron itself, not imported by anything in the graph.
+        "electron/preload.cjs",
+        // main.cjs consumes this through a dynamic `import()` and then a namespace access (`store.createStores(…)`),
+        // which no static analysis can follow. Without this every export here reports as unused.
+        "electron/settingsStore.cjs",
+        // Playwright loads these; nothing imports them. Its config lives under smoke/ rather than at the
+        // package root, so knip’s Playwright plugin does not find it on its own.
+        "smoke/pairs/*.spec.ts",
+    ],
+
+    // smoke/ included so the suite is subject to the same dead-code gate as everything else — it was outside
+    //  entirely, which meant both its unused exports and its own dependencies went unexamined.
+    "project": ["src/**/*.{ts,tsx}", "electron/**/*.cjs", "scripts/**/*.mjs", "smoke/**/*.ts"],
+
+    // Tailwind is pulled in by `@import 'tailwindcss'` in src/index.css. Knip does not follow CSS imports (it says
+    // so itself in the configuration hints), so the dependency looks unused while the entire UI depends on it.
+    "ignoreDependencies": ["tailwindcss"],
+
+    // `npm run package` shells out to pwsh, which is a documented prerequisite (README/CLAUDE.md) rather than
+    // something npm installs.
+    "ignoreBinaries": ["pwsh"],
+
+    // An export tagged `@public` is a deliberate keep: named API that nothing imports *yet*. Tagging at the site
+    // beats an ignore list here, because the reason travels with the code. Everything untagged is fair game.
+    "tags": ["-public"],
+}

@@ -1,0 +1,202 @@
+name: Release
+
+# Cut a release by pushing a version tag (e.g. `v1.2.3`). Manual dispatch runs the build job and skips the
+# attest-and-publish job — a real dry-run of the pipeline, which is why it takes a version of its own: without
+# one the version-sync step below has nothing to stamp, and gating it off on a dispatch would leave it a step
+# that can never run at all.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to stamp, e.g. 0.0.1-rc.1. Dry run — packages and smoke-tests, never publishes."
+        required: true
+
+# Read-only at this level; each write is granted on the job that uses it, where check-workflow-rules.mjs
+# requires it to be.
+permissions:
+  contents: read
+
+# Serialized, and **never cancelled** — the opposite of ci.yml and smoke.yml, where a superseded run is
+# discardable by construction because only the newest commit can merge. Nothing here is discardable: the run
+# syncs the version, packages the installer, attests it and creates a GitHub Release, across two jobs, so a run
+# stopped partway can leave an attestation for an installer that was never released, or a release whose notes
+# promise an attestation the run never finished.
+#
+# The group is deliberately constant rather than keyed on `github.ref`, so two *different* tags queue rather
+# than publish at once. Note GitHub keeps at most one run pending per group: a third release arriving while one
+# runs and one waits would displace the waiting one, which is acceptable at this cadence and would not be if
+# releases were frequent.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+# Two jobs, split on what each may hold. `windows-installer` runs the project's code — `npm ci`, a NuGet restore,
+# the gate and the packaging toolchain — so it holds nothing but `contents: read`. `publish` holds the writes and
+# runs no project code at all: it checks nothing out and only downloads the artifact the first job built. A job
+# granted `id-token: write` puts the means to mint an OIDC token in every step's environment, so with the two in
+# one job any dependency code the gate ran could sign provenance for bytes this workflow never built.
+# check-workflow-rules.mjs refuses a job that holds `contents`, `id-token` or `attestations` write and also checks
+# out, provisions a toolchain or runs npm, node, dotnet or a project script.
+jobs:
+  windows-installer:
+    name: Package Windows Installer
+    runs-on: windows-latest # electron-builder's NSIS target + package.ps1 (pwsh) need Windows
+    timeout-minutes: 45 # deadlock guard; verifies, packages and smoke-tests
+    permissions:
+      contents: read # runs dependency code, so it holds no write; publish does
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # Is this *commit* good? The same gating set a pull request is judged on, run against the pristine
+      # checkout before the version is rewritten. A tag can point at any commit, and nothing else in this run
+      # would notice: the app packages and launches perfectly well with a failing test suite behind it, so the
+      # smoke step below cannot stand in for this one.
+      - name: Verify the commit
+        shell: pwsh
+        run: ./scripts/check.ps1
+
+      # Make the installer version match what is being released (electron-builder reads app/package.json).
+      #
+      # **The tag is read first, and the dispatch input only as the fallback.** The ordering is the point: on a
+      # tag push the version resolves from `github.ref_name` and the `inputs` context is never consulted, so the
+      # one path that actually publishes cannot be affected by a context that is only defined for the other
+      # event. `inputs.version || github.ref_name` reads the same on a good day and stakes the published version
+      # on `inputs` being empty on a `push`.
+      #
+      # Passed through `env:` rather than interpolated into the script body, because a `workflow_dispatch` input
+      # pasted straight into a `run:` block is a script-injection seam. `github.ref_name` was interpolated that
+      # way until this line was rewritten; there is no reason to keep the shape now an input shares it.
+      - name: Sync version
+        working-directory: app
+        shell: pwsh
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+        run: npm version ($env:VERSION -replace '^v', '') --no-git-tag-version --allow-same-version
+
+      # Is this *artefact* good? `-Group smoke` invokes scripts/package.ps1 itself — the source of truth for
+      # packaging, which publishes API + Worker (self-contained win-x64) and builds the NSIS installer under
+      # app/release — and then drives that packaged app through every partnered-pair flow. So this *replaces*
+      # the old Package step rather than adding to it: the marginal cost is the Playwright run, and because it
+      # comes after the version sync, the thing being tested is the exact artefact about to be published — or,
+      # on a dispatch, the exact artefact that would be.
+      # No GH_TOKEN is in scope here, and the job's token can write nothing, so electron-builder only builds.
+      #
+      # Known trade, deliberately taken: this couples a release to the smoke suite, so a flake blocks a release
+      # rather than merely reddening a pull request. A blocked release still beats a bad one.
+      - name: Package and smoke-test the installer
+        shell: pwsh
+        run: ./scripts/check.ps1 -Group smoke
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem app/release -Filter '*Setup*.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'No *Setup*.exe found in app/release.' }
+          "$((Get-FileHash $exe.FullName -Algorithm SHA256).Hash)  $($exe.Name)" |
+            Set-Content "$($exe.FullName).sha256"
+
+      # The hand-over to publish, so it is load-bearing for a release and not only for diagnosis: publish attests
+      # and releases exactly what this uploads. `if: always()` keeps a failed run's installer to inspect; a failed
+      # job never reaches publish, which needs this one to succeed.
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: |
+            app/release/*Setup*.exe
+            app/release/*Setup*.exe.sha256
+
+  publish:
+    name: Attest & Publish Release
+    needs: windows-installer
+    # Tag-gated as a whole: an attestation is itself published, so a dispatch's artefact, never released, is not
+    # made verifiable as if it had been. A dispatch therefore rehearses everything up to the artifact upload, and
+    # the one step here it leaves unexercised is the download — a pinned action fetching by name what the same
+    # run uploaded.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest # runs no project code, so it needs nothing Windows has
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the GitHub Release and upload assets
+      id-token: write # mint the OIDC token the provenance attestation is signed under
+      attestations: write # store that attestation against this repository
+    steps:
+      - name: Download the installer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+          path: installer
+
+      # Sign a build-provenance attestation for the installer and the checksum: a statement, signed under this
+      # workflow's OIDC identity and stored by GitHub against this repository, that this workflow built these
+      # exact bytes from this commit — the run's workflow and commit, which both jobs share. The checksum beside
+      # it is computed on the build runner and attached to the same page, so it proves only that a download is
+      # intact, never where it came from; the attestation does.
+      #
+      # **It needs a public repository**: GitHub offers attestations to a private one only on Enterprise Cloud,
+      # so on a user-owned private repository the step would fail every release rather than skip it. A failure
+      # here skips the publish, so a public release is never published unattested.
+      - name: Attest build provenance
+        id: attest
+        if: github.event.repository.visibility == 'public'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            installer/*Setup*.exe
+            installer/*Setup*.exe.sha256
+
+      # Publish a GitHub Release for the tag; attach the installer + checksum, auto-generate notes.
+      #
+      # Nothing is checked out, so `gh` takes the repository from GH_REPO rather than from a git remote; the tag
+      # already exists, so `gh release create` reads it from the API and needs no target commit.
+      #
+      # `gh release create` does not infer prerelease status from the tag name, so `v1.2.3-rc.1` would otherwise
+      # publish as the project's *latest* release. The flag is added for a semver prerelease — everything from
+      # the first hyphen — and the arguments are built as an array because a `$null` in a native command's
+      # argument list reaches the exe as an empty string rather than being dropped.
+      #
+      # The verify command is prepended to the generated notes when — and only when — the attest step actually
+      # ran, so the notes never offer a check that would find nothing. It goes through a file rather than
+      # `--notes` so a multi-line argument never depends on how pwsh quotes one for a native command.
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ATTESTED: ${{ steps.attest.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem installer -Filter '*Setup*.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'No *Setup*.exe in the installer artifact.' }
+          $ghArgs = @($env:GITHUB_REF_NAME, '--title', $env:GITHUB_REF_NAME, '--generate-notes')
+          if ($env:GITHUB_REF_NAME -match '-') { $ghArgs += '--prerelease' }
+          if ($env:ATTESTED -eq 'true') {
+            $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+            @(
+              '## Verify the download'
+              ''
+              'The installer and its `.sha256` carry a build-provenance attestation: a signed statement that'
+              "this repository's release workflow built them from this tag. Check one with the GitHub CLI:"
+              ''
+              '```'
+              # Quoted: electron-builder names the installer `SynapticLens Setup <version>.exe`.
+              'gh attestation verify "' + $exe.Name + '" --repo ' + $env:GITHUB_REPOSITORY
+              '```'
+            ) | Set-Content $notes
+            $ghArgs += '--notes-file', $notes
+          }
+          gh release create @ghArgs $exe.FullName "$($exe.FullName).sha256"

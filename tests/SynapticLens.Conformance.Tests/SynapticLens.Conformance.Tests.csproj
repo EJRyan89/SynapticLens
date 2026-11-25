@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- Conformance tests exercise the real implementations end-to-end; they never mock the thing under test. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SynapticLens.Core\SynapticLens.Core.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Core\SynapticLens.Hl7.Core.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Simulator\SynapticLens.Hl7.Simulator.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Analyzer\SynapticLens.Hl7.Analyzer.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Generator\SynapticLens.Hl7.Generator.csproj" />
+  </ItemGroup>
+
+</Project>

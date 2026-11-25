@@ -1,0 +1,14 @@
+{
+  "stryker-config": {
+    "reporters": [
+      "html",
+      "json",
+      "progress"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 70
+    }
+  }
+}

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- Not a test project, said two ways, because either one alone has let a host try to run this assembly.
+         `IsTestProject` is what `dotnet test` reads; a reference to a *test framework* is what an IDE test
+         explorer reads, and it does not consult this property. A host that gets that far dies on the deps.json
+         rather than on a missing adapter: a library sets `CopyLocalLockFileAssemblies` false and emits no
+         probing paths, so every package assembly the manifest names is absent from the output. -->
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <!-- Shared helpers for the test projects: transport doubles, a wait helper, the repository-root locator.
+       Deliberately no test framework of any kind — not xunit, not Microsoft.NET.Test.Sdk, not
+       xunit.runner.visualstudio. Assertions belong to the suite that makes them, so a helper here takes
+       arguments and returns values; it never asserts. Gated by
+       Architecture.Tests/TestSupportHoldsNoTestsTests, since a [Fact] added here would read correctly and
+       never run. -->
+  <!-- CsCheck is a generator library, not a test framework: it neither discovers nor hosts tests, so it leaves
+       this project a plain library. The HL7 input generators live here because two suites sample them. -->
+  <ItemGroup>
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SynapticLens.Core\SynapticLens.Core.csproj" />
+  </ItemGroup>
+
+</Project>

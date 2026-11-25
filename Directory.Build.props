@@ -1,0 +1,26 @@
+<Project>
+  <!-- Common settings inherited by every project in src/ and tests/. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The NuGet vulnerability audit (NU1901-NU1904) stays a *warning*. It is worth flagging loudly, but it
+         fires at restore, so promoting it to an error halts the build outright — including while you are part
+         way through fixing the very advisory it is reporting. A warning still shows in every build and in CI;
+         what it no longer does is make the codebase uncompilable until the bump lands. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Doc file on so IDE0005 (unused usings) reports in build; silence the missing-XML-doc noise. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Raise the bar on the built-in .NET quality analyzers (CAxxxx). -->
+    <AnalysisLevel>latest-Recommended</AnalysisLevel>
+  </PropertyGroup>
+
+  <!-- Domain guardrails: banned APIs (e.g. DateTime.Now) checked across all projects. -->
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+  </ItemGroup>
+</Project>

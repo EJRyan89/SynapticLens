@@ -1,0 +1,9212 @@
+{
+ "profileId": "pcd-pcim",
+ "messageType": "ORU^R01^ORU_R01",
+ "revision": "PCD Revision 10.0 2025",
+ "structure": [
+  {
+   "kind": "segment",
+   "usage": "R",
+   "min": 1,
+   "max": "1",
+   "ref": "MSH_DEV52"
+  },
+  {
+   "kind": "segment",
+   "usage": "O",
+   "min": 0,
+   "max": "*",
+   "ref": "SFT"
+  },
+  {
+   "kind": "segment",
+   "usage": "O",
+   "min": 0,
+   "max": "1",
+   "ref": "UAC"
+  },
+  {
+   "kind": "group",
+   "usage": "R",
+   "min": 1,
+   "max": "*",
+   "name": "PATIENT_RESULT",
+   "children": [
+    {
+     "kind": "group",
+     "usage": "O",
+     "min": 0,
+     "max": "1",
+     "name": "PATIENT",
+     "children": [
+      {
+       "kind": "segment",
+       "usage": "R",
+       "min": 1,
+       "max": "1",
+       "ref": "PID"
+      },
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "1",
+       "ref": "PD1"
+      },
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "ref": "NTE"
+      },
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "ref": "NK1"
+      },
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "ref": "OBX"
+      },
+      {
+       "kind": "group",
+       "usage": "O",
+       "min": 0,
+       "max": "1",
+       "name": "VISIT",
+       "children": [
+        {
+         "kind": "segment",
+         "usage": "R",
+         "min": 1,
+         "max": "1",
+         "ref": "PV1_PCD"
+        },
+        {
+         "kind": "segment",
+         "usage": "O",
+         "min": 0,
+         "max": "1",
+         "ref": "PV2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "group",
+     "usage": "R",
+     "min": 1,
+     "max": "*",
+     "name": "ORDER_OBSERVATION",
+     "children": [
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "1",
+       "ref": "ORC"
+      },
+      {
+       "kind": "segment",
+       "usage": "R",
+       "min": 1,
+       "max": "1",
+       "ref": "OBR_DEV_51"
+      },
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "ref": "NTE"
+      },
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "ref": "ROL"
+      },
+      {
+       "kind": "group",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "name": "TIMING_QTY",
+       "children": [
+        {
+         "kind": "segment",
+         "usage": "R",
+         "min": 1,
+         "max": "1",
+         "ref": "TQ1"
+        },
+        {
+         "kind": "segment",
+         "usage": "O",
+         "min": 0,
+         "max": "*",
+         "ref": "TQ2"
+        }
+       ]
+      },
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "1",
+       "ref": "CTD"
+      },
+      {
+       "kind": "group",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "name": "OBSERVATION",
+       "children": [
+        {
+         "kind": "segment",
+         "usage": "R",
+         "min": 1,
+         "max": "1",
+         "ref": "OBX_DEV_52"
+        },
+        {
+         "kind": "segment",
+         "usage": "O",
+         "min": 0,
+         "max": "*",
+         "ref": "NTE"
+        },
+        {
+         "kind": "segment",
+         "usage": "R",
+         "min": 2,
+         "max": "3",
+         "ref": "PRT_PCD17_2-8-2"
+        }
+       ]
+      },
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "ref": "FT1"
+      },
+      {
+       "kind": "segment",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "ref": "CTI"
+      },
+      {
+       "kind": "group",
+       "usage": "O",
+       "min": 0,
+       "max": "*",
+       "name": "SPECIMEN",
+       "children": [
+        {
+         "kind": "segment",
+         "usage": "R",
+         "min": 1,
+         "max": "1",
+         "ref": "SPM"
+        },
+        {
+         "kind": "segment",
+         "usage": "O",
+         "min": 0,
+         "max": "*",
+         "ref": "OBX"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "segment",
+   "usage": "O",
+   "min": 0,
+   "max": "1",
+   "ref": "DSC"
+  }
+ ],
+ "segments": {
+  "CTD": {
+   "name": "CTD",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Contact Role",
+     "datatype": "CWE"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Contact Name",
+     "datatype": "XPN"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Contact Address",
+     "datatype": "XAD"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Contact Location",
+     "datatype": "PL"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Contact Communication Information",
+     "datatype": "XTN"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Preferred Method of Contact",
+     "datatype": "CWE"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Contact Identifiers",
+     "datatype": "PLN"
+    }
+   ]
+  },
+  "CTI": {
+   "name": "CTI",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Sponsor Study ID",
+     "datatype": "EI"
+    },
+    {
+     "position": 2,
+     "usage": "C",
+     "name": "Study Phase Identifier",
+     "datatype": "CWE"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Study Scheduled Time Point",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "DSC": {
+   "name": "DSC",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Continuation Pointer",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Continuation Style",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "FT1": {
+   "name": "FT1",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Set ID - FT1",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Transaction ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Transaction Batch ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Transaction Date",
+     "datatype": "DR"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Transaction Posting Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 6,
+     "usage": "R",
+     "name": "Transaction Type",
+     "datatype": "IS"
+    },
+    {
+     "position": 7,
+     "usage": "R",
+     "name": "Transaction Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 8,
+     "usage": "W",
+     "name": "Transaction Description",
+     "datatype": "-"
+    },
+    {
+     "position": 9,
+     "usage": "W",
+     "name": "Transaction Description - Alt",
+     "datatype": "-"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Transaction Quantity",
+     "datatype": "NM"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Transaction Amount - Extended",
+     "datatype": "CP"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Transaction amount - unit",
+     "datatype": "CP"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Department Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Insurance Plan ID",
+     "datatype": "CWE"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Insurance Amount",
+     "datatype": "CP"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Assigned Patient Location",
+     "datatype": "PL"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Fee Schedule",
+     "datatype": "IS"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Patient Type",
+     "datatype": "IS"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Diagnosis Code - FT1",
+     "datatype": "CWE"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Performed By Code",
+     "datatype": "XCN"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Ordered By Code",
+     "datatype": "XCN"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Unit Cost",
+     "datatype": "CP"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Filler Order Number",
+     "datatype": "EI"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Entered By Code",
+     "datatype": "XCN"
+    },
+    {
+     "position": 25,
+     "usage": "O",
+     "name": "Procedure Code",
+     "datatype": "CNE"
+    },
+    {
+     "position": 26,
+     "usage": "O",
+     "name": "Procedure Code Modifier",
+     "datatype": "CNE"
+    },
+    {
+     "position": 27,
+     "usage": "O",
+     "name": "Advanced Beneficiary Notice Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 28,
+     "usage": "O",
+     "name": "Medically Necessary Duplicate Procedure Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 29,
+     "usage": "O",
+     "name": "NDC Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 30,
+     "usage": "O",
+     "name": "Payment Reference ID",
+     "datatype": "CX"
+    },
+    {
+     "position": 31,
+     "usage": "O",
+     "name": "Transaction Reference Key",
+     "datatype": "SI"
+    }
+   ]
+  },
+  "MSH_DEV52": {
+   "name": "MSH",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Field Separator",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Encoding Characters",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Sending Application",
+     "datatype": "HD_PCD"
+    },
+    {
+     "position": 4,
+     "usage": "RE",
+     "name": "Sending Facility",
+     "datatype": "HD_PCD"
+    },
+    {
+     "position": 5,
+     "usage": "RE",
+     "name": "Receiving Application",
+     "datatype": "HD_PCD"
+    },
+    {
+     "position": 6,
+     "usage": "RE",
+     "name": "Receiving Facility",
+     "datatype": "HD_PCD"
+    },
+    {
+     "position": 7,
+     "usage": "R",
+     "name": "Date/Time of Message",
+     "datatype": "DTM_PCD"
+    },
+    {
+     "position": 8,
+     "usage": "X",
+     "name": "Security",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "R",
+     "name": "Message Type",
+     "datatype": "MSG_PCD"
+    },
+    {
+     "position": 10,
+     "usage": "R",
+     "name": "Message Control ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 11,
+     "usage": "R",
+     "name": "Processing ID",
+     "datatype": "PT"
+    },
+    {
+     "position": 12,
+     "usage": "R",
+     "name": "Version ID",
+     "datatype": "VID"
+    },
+    {
+     "position": 13,
+     "usage": "RE",
+     "name": "Sequence Number",
+     "datatype": "NM"
+    },
+    {
+     "position": 14,
+     "usage": "X",
+     "name": "Continuation Pointer",
+     "datatype": "ST"
+    },
+    {
+     "position": 15,
+     "usage": "R",
+     "name": "Accept Acknowledgment Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 16,
+     "usage": "R",
+     "name": "Application Acknowledgment Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 17,
+     "usage": "RE",
+     "name": "Country Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 18,
+     "usage": "RE",
+     "name": "Character Set",
+     "datatype": "ID"
+    },
+    {
+     "position": 19,
+     "usage": "RE",
+     "name": "Principal Language Of Message",
+     "datatype": "CWE_PCD"
+    },
+    {
+     "position": 20,
+     "usage": "X",
+     "name": "Alternate Character Set Handling Scheme",
+     "datatype": "ID"
+    },
+    {
+     "position": 21,
+     "usage": "R",
+     "name": "Message Profile Identifier",
+     "datatype": "EI_PCD_MSH"
+    },
+    {
+     "position": 22,
+     "usage": "X",
+     "name": "Sending Responsible Organization",
+     "datatype": "XON"
+    },
+    {
+     "position": 23,
+     "usage": "X",
+     "name": "Receiving Responsible Organization",
+     "datatype": "XON"
+    },
+    {
+     "position": 24,
+     "usage": "X",
+     "name": "Sending Network Address",
+     "datatype": "HD"
+    },
+    {
+     "position": 25,
+     "usage": "X",
+     "name": "Receiving Network Address",
+     "datatype": "HD"
+    }
+   ]
+  },
+  "NK1": {
+   "name": "NK1",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Set ID - NK1",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Name",
+     "datatype": "XPN"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Relationship",
+     "datatype": "CWE"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Address",
+     "datatype": "XAD"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Phone Number",
+     "datatype": "XTN"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Business Phone Number",
+     "datatype": "XTN"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Contact Role",
+     "datatype": "CWE"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Start Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "End Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Next of Kin / Associated Parties Job Title",
+     "datatype": "ST"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Next of Kin / Associated Parties Job Code/Class",
+     "datatype": "JCC"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Next of Kin / Associated Parties Employee Number",
+     "datatype": "CX"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Organization Name - NK1",
+     "datatype": "XON"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Marital Status",
+     "datatype": "CWE"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Administrative Sex",
+     "datatype": "IS"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Date/Time of Birth",
+     "datatype": "DTM"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Living Dependency",
+     "datatype": "IS"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Ambulatory Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Citizenship",
+     "datatype": "CWE"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Primary Language",
+     "datatype": "CWE"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Living Arrangement",
+     "datatype": "IS"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Publicity Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Protection Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Student Indicator",
+     "datatype": "IS"
+    },
+    {
+     "position": 25,
+     "usage": "O",
+     "name": "Religion",
+     "datatype": "CWE"
+    },
+    {
+     "position": 26,
+     "usage": "O",
+     "name": "Mother's Maiden Name",
+     "datatype": "XPN"
+    },
+    {
+     "position": 27,
+     "usage": "O",
+     "name": "Nationality",
+     "datatype": "CWE"
+    },
+    {
+     "position": 28,
+     "usage": "O",
+     "name": "Ethnic Group",
+     "datatype": "CWE"
+    },
+    {
+     "position": 29,
+     "usage": "O",
+     "name": "Contact Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 30,
+     "usage": "O",
+     "name": "Contact Person's Name",
+     "datatype": "XPN"
+    },
+    {
+     "position": 31,
+     "usage": "O",
+     "name": "Contact Person's Telephone Number",
+     "datatype": "XTN"
+    },
+    {
+     "position": 32,
+     "usage": "O",
+     "name": "Contact Person's Address",
+     "datatype": "XAD"
+    },
+    {
+     "position": 33,
+     "usage": "O",
+     "name": "Next of Kin/Associated Party's Identifiers",
+     "datatype": "CX"
+    },
+    {
+     "position": 34,
+     "usage": "O",
+     "name": "Job Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 35,
+     "usage": "O",
+     "name": "Race",
+     "datatype": "CWE"
+    },
+    {
+     "position": 36,
+     "usage": "O",
+     "name": "Handicap",
+     "datatype": "IS"
+    },
+    {
+     "position": 37,
+     "usage": "O",
+     "name": "Contact Person Social Security Number",
+     "datatype": "ST"
+    },
+    {
+     "position": 38,
+     "usage": "O",
+     "name": "Next of Kin Birth Place",
+     "datatype": "ST"
+    },
+    {
+     "position": 39,
+     "usage": "O",
+     "name": "VIP Indicator",
+     "datatype": "IS"
+    }
+   ]
+  },
+  "NTE": {
+   "name": "NTE",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Set ID - NTE",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Source of Comment",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Comment",
+     "datatype": "FT"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Comment Type",
+     "datatype": "CWE"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Entered By",
+     "datatype": "XCN"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Entered Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Effective Start Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DTM"
+    }
+   ]
+  },
+  "OBR_DEV_51": {
+   "name": "OBR",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Set ID - OBR",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "C",
+     "name": "Placer Order Number",
+     "datatype": "EI_PCD"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Filler Order Number",
+     "datatype": "EI_PCD"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Universal Service Identifier",
+     "datatype": "CWE_PCD"
+    },
+    {
+     "position": 5,
+     "usage": "X",
+     "name": "Priority",
+     "datatype": "ID"
+    },
+    {
+     "position": 6,
+     "usage": "X",
+     "name": "Requested Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 7,
+     "usage": "RE",
+     "name": "Observation Date/Time #",
+     "datatype": "DTM_PCD"
+    },
+    {
+     "position": 8,
+     "usage": "RE",
+     "name": "Observation End Date/Time #",
+     "datatype": "DTM_PCD"
+    },
+    {
+     "position": 9,
+     "usage": "X",
+     "name": "Collection Volume *",
+     "datatype": "CQ"
+    },
+    {
+     "position": 10,
+     "usage": "RE",
+     "name": "Collector Identifier *",
+     "datatype": "XCN"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Specimen Action Code *",
+     "datatype": "ID"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Danger Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Relevant Clinical Information",
+     "datatype": "ST"
+    },
+    {
+     "position": 14,
+     "usage": "B",
+     "name": "Specimen Received Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 15,
+     "usage": "B",
+     "name": "Specimen Source",
+     "datatype": "SPS"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Ordering Provider",
+     "datatype": "XCN"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Order Callback Phone Number",
+     "datatype": "XTN"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Placer Field 1",
+     "datatype": "ST"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Placer Field 2",
+     "datatype": "ST"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Filler Field 1 +",
+     "datatype": "ST"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Filler Field 2 +",
+     "datatype": "ST"
+    },
+    {
+     "position": 22,
+     "usage": "C",
+     "name": "Results Rpt/Status Chng - Date/Time +",
+     "datatype": "DTM"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Charge to Practice +",
+     "datatype": "MOC"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Diagnostic Serv Sect ID",
+     "datatype": "ID"
+    },
+    {
+     "position": 25,
+     "usage": "C",
+     "name": "Result Status +",
+     "datatype": "ID"
+    },
+    {
+     "position": 26,
+     "usage": "O",
+     "name": "Parent Result +",
+     "datatype": "PRL"
+    },
+    {
+     "position": 27,
+     "usage": "B",
+     "name": "Quantity/Timing",
+     "datatype": "TQ"
+    },
+    {
+     "position": 28,
+     "usage": "O",
+     "name": "Result Copies To",
+     "datatype": "XCN"
+    },
+    {
+     "position": 29,
+     "usage": "O",
+     "name": "Parent",
+     "datatype": "EIP_PCD"
+    },
+    {
+     "position": 30,
+     "usage": "O",
+     "name": "Transportation Mode",
+     "datatype": "ID"
+    },
+    {
+     "position": 31,
+     "usage": "O",
+     "name": "Reason for Study",
+     "datatype": "CWE"
+    },
+    {
+     "position": 32,
+     "usage": "B",
+     "name": "Principal Result Interpreter +",
+     "datatype": "NDL"
+    },
+    {
+     "position": 33,
+     "usage": "B",
+     "name": "Assistant Result Interpreter +",
+     "datatype": "NDL"
+    },
+    {
+     "position": 34,
+     "usage": "B",
+     "name": "Technician +",
+     "datatype": "NDL"
+    },
+    {
+     "position": 35,
+     "usage": "B",
+     "name": "Transcriptionist +",
+     "datatype": "NDL"
+    },
+    {
+     "position": 36,
+     "usage": "O",
+     "name": "Scheduled Date/Time +",
+     "datatype": "DTM"
+    },
+    {
+     "position": 37,
+     "usage": "O",
+     "name": "Number of Sample Containers *",
+     "datatype": "NM"
+    },
+    {
+     "position": 38,
+     "usage": "O",
+     "name": "Transport Logistics of Collected Sample *",
+     "datatype": "CWE"
+    },
+    {
+     "position": 39,
+     "usage": "O",
+     "name": "Collector's Comment *",
+     "datatype": "CWE"
+    },
+    {
+     "position": 40,
+     "usage": "O",
+     "name": "Transport Arrangement Responsibility",
+     "datatype": "CWE"
+    },
+    {
+     "position": 41,
+     "usage": "O",
+     "name": "Transport Arranged",
+     "datatype": "ID"
+    },
+    {
+     "position": 42,
+     "usage": "O",
+     "name": "Escort Required",
+     "datatype": "ID"
+    },
+    {
+     "position": 43,
+     "usage": "O",
+     "name": "Planned Patient Transport Comment",
+     "datatype": "CWE"
+    },
+    {
+     "position": 44,
+     "usage": "O",
+     "name": "Procedure Code",
+     "datatype": "CNE"
+    },
+    {
+     "position": 45,
+     "usage": "O",
+     "name": "Procedure Code Modifier",
+     "datatype": "CNE"
+    },
+    {
+     "position": 46,
+     "usage": "O",
+     "name": "Placer Supplemental Service Information",
+     "datatype": "CWE"
+    },
+    {
+     "position": 47,
+     "usage": "O",
+     "name": "Filler Supplemental Service Information",
+     "datatype": "CWE"
+    },
+    {
+     "position": 48,
+     "usage": "C",
+     "name": "Medically Necessary Duplicate Procedure Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 49,
+     "usage": "O",
+     "name": "Result Handling",
+     "datatype": "IS"
+    },
+    {
+     "position": 50,
+     "usage": "O",
+     "name": "Parent Universal Service Identifier",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "OBX": {
+   "name": "OBX",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Set ID - OBX",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "C",
+     "name": "Value Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Observation Identifier",
+     "datatype": "CWE"
+    },
+    {
+     "position": 4,
+     "usage": "C",
+     "name": "Observation Sub-ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "C",
+     "name": "Observation Value",
+     "datatype": "var"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Units",
+     "datatype": "CWE"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "References Range",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Abnormal Flags",
+     "datatype": "IS"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Probability",
+     "datatype": "NM"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Nature of Abnormal Test",
+     "datatype": "ID"
+    },
+    {
+     "position": 11,
+     "usage": "R",
+     "name": "Observation Result Status",
+     "datatype": "ID"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Effective Date of Reference Range",
+     "datatype": "DTM"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "User Defined Access Checks",
+     "datatype": "ST"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Date/Time of the Observation",
+     "datatype": "DTM"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Producer's ID",
+     "datatype": "CWE"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Responsible Observer",
+     "datatype": "XCN"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Observation Method",
+     "datatype": "CWE"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Equipment Instance Identifier",
+     "datatype": "EI"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Date/Time of the Analysis",
+     "datatype": "DTM"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Observation Site",
+     "datatype": "CWE"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Observation Instance Identifier",
+     "datatype": "EI"
+    },
+    {
+     "position": 22,
+     "usage": "C",
+     "name": "Mood Code",
+     "datatype": "CNE"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Performing Organization Name",
+     "datatype": "XON"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Performing Organization Address",
+     "datatype": "XAD"
+    },
+    {
+     "position": 25,
+     "usage": "O",
+     "name": "Performing Organization Medical Director",
+     "datatype": "XCN"
+    }
+   ]
+  },
+  "OBX_DEV_52": {
+   "name": "OBX",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Set ID - OBX",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Value Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Observation Identifier",
+     "datatype": "CWE_PCD"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Observation Sub-ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "R",
+     "name": "Observation Value",
+     "datatype": "CWE_PCD"
+    },
+    {
+     "position": 6,
+     "usage": "C",
+     "name": "Units",
+     "datatype": "CWE_PCD"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "References Range",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Abnormal Flags",
+     "datatype": "IS"
+    },
+    {
+     "position": 9,
+     "usage": "X",
+     "name": "Probability",
+     "datatype": "NM"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Nature of Abnormal Test",
+     "datatype": "ID"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Observation Result Status",
+     "datatype": "ID"
+    },
+    {
+     "position": 12,
+     "usage": "X",
+     "name": "Effective Date of Reference Range",
+     "datatype": "DTM"
+    },
+    {
+     "position": 13,
+     "usage": "X",
+     "name": "User Defined Access Checks",
+     "datatype": "ST"
+    },
+    {
+     "position": 14,
+     "usage": "RE",
+     "name": "Date/Time of the Observation",
+     "datatype": "DTM"
+    },
+    {
+     "position": 15,
+     "usage": "RE",
+     "name": "Producer's ID",
+     "datatype": "CWE_PCD"
+    },
+    {
+     "position": 16,
+     "usage": "RE",
+     "name": "Responsible Observer",
+     "datatype": "XCN"
+    },
+    {
+     "position": 17,
+     "usage": "RE",
+     "name": "Observation Method",
+     "datatype": "CWE_PCD"
+    },
+    {
+     "position": 18,
+     "usage": "RE",
+     "name": "Equipment Instance Identifier",
+     "datatype": "EI_PCD"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Date/Time of the Analysis",
+     "datatype": "DTM"
+    },
+    {
+     "position": 20,
+     "usage": "RE",
+     "name": "Observation Site",
+     "datatype": "CWE"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Observation Instance Identifier",
+     "datatype": "EI"
+    },
+    {
+     "position": 22,
+     "usage": "C",
+     "name": "Mood Code",
+     "datatype": "CNE"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Performing Organization Name",
+     "datatype": "XON"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Performing Organization Address",
+     "datatype": "XAD"
+    },
+    {
+     "position": 25,
+     "usage": "O",
+     "name": "Performing Organization Medical Director",
+     "datatype": "XCN"
+    }
+   ]
+  },
+  "ORC": {
+   "name": "ORC",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Order Control",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "C",
+     "name": "Placer Order Number",
+     "datatype": "EI"
+    },
+    {
+     "position": 3,
+     "usage": "C",
+     "name": "Filler Order Number",
+     "datatype": "EI"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Placer Group Number",
+     "datatype": "EI"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Order Status",
+     "datatype": "ID"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Response Flag",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "B",
+     "name": "Quantity/Timing",
+     "datatype": "TQ"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Parent",
+     "datatype": "EIP"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Date/Time of Transaction",
+     "datatype": "DTM"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Entered By",
+     "datatype": "XCN"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Verified By",
+     "datatype": "XCN"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Ordering Provider",
+     "datatype": "XCN"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Enterer's Location",
+     "datatype": "PL"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Call Back Phone Number",
+     "datatype": "XTN"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Order Effective Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Order Control Code Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Entering Organization",
+     "datatype": "CWE"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Entering Device",
+     "datatype": "CWE"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Action By",
+     "datatype": "XCN"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Advanced Beneficiary Notice Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Ordering Facility Name",
+     "datatype": "XON"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Ordering Facility Address",
+     "datatype": "XAD"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Ordering Facility Phone Number",
+     "datatype": "XTN"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Ordering Provider Address",
+     "datatype": "XAD"
+    },
+    {
+     "position": 25,
+     "usage": "O",
+     "name": "Order Status Modifier",
+     "datatype": "CWE"
+    },
+    {
+     "position": 26,
+     "usage": "C",
+     "name": "Advanced Beneficiary Notice Override Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 27,
+     "usage": "O",
+     "name": "Filler's Expected Availability Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 28,
+     "usage": "O",
+     "name": "Confidentiality Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 29,
+     "usage": "O",
+     "name": "Order Type",
+     "datatype": "CWE"
+    },
+    {
+     "position": 30,
+     "usage": "O",
+     "name": "Enterer Authorization Mode",
+     "datatype": "CNE"
+    },
+    {
+     "position": 31,
+     "usage": "O",
+     "name": "Parent Universal Service Identifier",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "PD1": {
+   "name": "PD1",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Living Dependency",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Living Arrangement",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Patient Primary Facility",
+     "datatype": "XON"
+    },
+    {
+     "position": 4,
+     "usage": "B",
+     "name": "Patient Primary Care Provider Name & ID No.",
+     "datatype": "XCN"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Student Indicator",
+     "datatype": "IS"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Handicap",
+     "datatype": "IS"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Living Will Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Organ Donor Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Separate Bill",
+     "datatype": "ID"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Duplicate Patient",
+     "datatype": "CX"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Publicity Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 12,
+     "usage": "B",
+     "name": "Protection Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 13,
+     "usage": "B",
+     "name": "Protection Indicator Effective Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Place of Worship",
+     "datatype": "XON"
+    },
+    {
+     "position": 15,
+     "usage": "C",
+     "name": "Advance Directive Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Immunization Registry Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Immunization Registry Status Effective Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Publicity Code Effective Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Military Branch",
+     "datatype": "IS"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Military Rank/Grade",
+     "datatype": "IS"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Military Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Advance Directive Last Verified Date",
+     "datatype": "DT"
+    }
+   ]
+  },
+  "PID": {
+   "name": "PID",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Set ID - PID",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "B",
+     "name": "Patient ID",
+     "datatype": "CX"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Patient Identifier List",
+     "datatype": "CX"
+    },
+    {
+     "position": 4,
+     "usage": "B",
+     "name": "Alternate Patient ID - PID",
+     "datatype": "CX"
+    },
+    {
+     "position": 5,
+     "usage": "R",
+     "name": "Patient Name",
+     "datatype": "XPN"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Mother's Maiden Name",
+     "datatype": "XPN"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Date/Time of Birth",
+     "datatype": "DTM"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Administrative Sex",
+     "datatype": "IS"
+    },
+    {
+     "position": 9,
+     "usage": "B",
+     "name": "Patient Alias",
+     "datatype": "XPN"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Race",
+     "datatype": "CWE"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Patient Address",
+     "datatype": "XAD"
+    },
+    {
+     "position": 12,
+     "usage": "B",
+     "name": "County Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Phone Number - Home",
+     "datatype": "XTN"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Phone Number - Business",
+     "datatype": "XTN"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Primary Language",
+     "datatype": "CWE"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Marital Status",
+     "datatype": "CWE"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Religion",
+     "datatype": "CWE"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Patient Account Number",
+     "datatype": "CX"
+    },
+    {
+     "position": 19,
+     "usage": "B",
+     "name": "SSN Number - Patient",
+     "datatype": "ST"
+    },
+    {
+     "position": 20,
+     "usage": "B",
+     "name": "Driver's License Number - Patient",
+     "datatype": "DLN"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Mother's Identifier",
+     "datatype": "CX"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Ethnic Group",
+     "datatype": "CWE"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Birth Place",
+     "datatype": "ST"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Multiple Birth Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 25,
+     "usage": "O",
+     "name": "Birth Order",
+     "datatype": "NM"
+    },
+    {
+     "position": 26,
+     "usage": "O",
+     "name": "Citizenship",
+     "datatype": "CWE"
+    },
+    {
+     "position": 27,
+     "usage": "O",
+     "name": "Veterans Military Status",
+     "datatype": "CWE"
+    },
+    {
+     "position": 28,
+     "usage": "B",
+     "name": "Nationality",
+     "datatype": "CWE"
+    },
+    {
+     "position": 29,
+     "usage": "O",
+     "name": "Patient Death Date and Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 30,
+     "usage": "O",
+     "name": "Patient Death Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 31,
+     "usage": "O",
+     "name": "Identity Unknown Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 32,
+     "usage": "O",
+     "name": "Identity Reliability Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 33,
+     "usage": "O",
+     "name": "Last Update Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 34,
+     "usage": "O",
+     "name": "Last Update Facility",
+     "datatype": "HD"
+    },
+    {
+     "position": 35,
+     "usage": "C",
+     "name": "Species Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 36,
+     "usage": "C",
+     "name": "Breed Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 37,
+     "usage": "O",
+     "name": "Strain",
+     "datatype": "ST"
+    },
+    {
+     "position": 38,
+     "usage": "O",
+     "name": "Production Class Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 39,
+     "usage": "O",
+     "name": "Tribal Citizenship",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "PRT_PCD17_2-8-2": {
+   "name": "PRT",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "C",
+     "name": "Participation Instance ID",
+     "datatype": "EI_PCD_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Action Code",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Action Reason",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Participation",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 5,
+     "usage": "C",
+     "name": "Participation Person",
+     "datatype": "XCN_2-8-2"
+    },
+    {
+     "position": 6,
+     "usage": "C",
+     "name": "Participation Person Provider Type",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Participant Organization Unit Type",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 8,
+     "usage": "C",
+     "name": "Participation Organization",
+     "datatype": "XON_2-8-2"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Participant Location",
+     "datatype": "PL_2-8-2"
+    },
+    {
+     "position": 10,
+     "usage": "C",
+     "name": "Participation Device",
+     "datatype": "EI_PCD_2-8-2"
+    },
+    {
+     "position": 11,
+     "usage": "C",
+     "name": "Participation Begin Date/Time (arrival time)",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 12,
+     "usage": "C",
+     "name": "Participation End Date/Time (departure time)",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Participation Qualitative Duration",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Participation Address",
+     "datatype": "XAD_2-8-2"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Participant Telecommunication Address",
+     "datatype": "XTN_2-8-2"
+    },
+    {
+     "position": 16,
+     "usage": "RE",
+     "name": "Participant Device Identifier",
+     "datatype": "EI_PCD_2-8-2"
+    },
+    {
+     "position": 17,
+     "usage": "RE",
+     "name": "Participant Device Manufacture Date",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Participant Device Expiry Date",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Participant Device Lot Number",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Participant Device Serial Number",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 21,
+     "usage": "RE",
+     "name": "Participant Device Donation Identification",
+     "datatype": "EI_PCD_2-8-2"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Participation Device Type",
+     "datatype": "CNE_2-8-2"
+    }
+   ]
+  },
+  "PV1_PCD": {
+   "name": "PV1",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "X",
+     "name": "Set ID - PV1",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Patient Class",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "RE",
+     "name": "Assigned Patient Location",
+     "datatype": "PL_PCD"
+    },
+    {
+     "position": 4,
+     "usage": "X",
+     "name": "Admission Type",
+     "datatype": "IS"
+    },
+    {
+     "position": 5,
+     "usage": "X",
+     "name": "Preadmit Number",
+     "datatype": "CX"
+    },
+    {
+     "position": 6,
+     "usage": "X",
+     "name": "Prior Patient Location",
+     "datatype": "PL"
+    },
+    {
+     "position": 7,
+     "usage": "X",
+     "name": "Attending Doctor",
+     "datatype": "XCN"
+    },
+    {
+     "position": 8,
+     "usage": "X",
+     "name": "Referring Doctor",
+     "datatype": "XCN"
+    },
+    {
+     "position": 9,
+     "usage": "X",
+     "name": "Consulting Doctor",
+     "datatype": "XCN"
+    },
+    {
+     "position": 10,
+     "usage": "X",
+     "name": "Hospital Service",
+     "datatype": "IS"
+    },
+    {
+     "position": 11,
+     "usage": "X",
+     "name": "Temporary Location",
+     "datatype": "PL"
+    },
+    {
+     "position": 12,
+     "usage": "X",
+     "name": "Preadmit Test Indicator",
+     "datatype": "IS"
+    },
+    {
+     "position": 13,
+     "usage": "X",
+     "name": "Re-admission Indicator",
+     "datatype": "IS"
+    },
+    {
+     "position": 14,
+     "usage": "X",
+     "name": "Admit Source",
+     "datatype": "IS"
+    },
+    {
+     "position": 15,
+     "usage": "X",
+     "name": "Ambulatory Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 16,
+     "usage": "X",
+     "name": "VIP Indicator",
+     "datatype": "IS"
+    },
+    {
+     "position": 17,
+     "usage": "X",
+     "name": "Admitting Doctor",
+     "datatype": "XCN"
+    },
+    {
+     "position": 18,
+     "usage": "X",
+     "name": "Patient Type",
+     "datatype": "IS"
+    },
+    {
+     "position": 19,
+     "usage": "RE",
+     "name": "Visit Number",
+     "datatype": "CX"
+    },
+    {
+     "position": 20,
+     "usage": "X",
+     "name": "Financial Class",
+     "datatype": "FC"
+    },
+    {
+     "position": 21,
+     "usage": "X",
+     "name": "Charge Price Indicator",
+     "datatype": "IS"
+    },
+    {
+     "position": 22,
+     "usage": "X",
+     "name": "Courtesy Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 23,
+     "usage": "X",
+     "name": "Credit Rating",
+     "datatype": "IS"
+    },
+    {
+     "position": 24,
+     "usage": "X",
+     "name": "Contract Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 25,
+     "usage": "X",
+     "name": "Contract Effective Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 26,
+     "usage": "X",
+     "name": "Contract Amount",
+     "datatype": "NM"
+    },
+    {
+     "position": 27,
+     "usage": "X",
+     "name": "Contract Period",
+     "datatype": "NM"
+    },
+    {
+     "position": 28,
+     "usage": "X",
+     "name": "Interest Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 29,
+     "usage": "X",
+     "name": "Transfer to Bad Debt Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 30,
+     "usage": "X",
+     "name": "Transfer to Bad Debt Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 31,
+     "usage": "X",
+     "name": "Bad Debt Agency Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 32,
+     "usage": "X",
+     "name": "Bad Debt Transfer Amount",
+     "datatype": "NM"
+    },
+    {
+     "position": 33,
+     "usage": "X",
+     "name": "Bad Debt Recovery Amount",
+     "datatype": "NM"
+    },
+    {
+     "position": 34,
+     "usage": "X",
+     "name": "Delete Account Indicator",
+     "datatype": "IS"
+    },
+    {
+     "position": 35,
+     "usage": "X",
+     "name": "Delete Account Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 36,
+     "usage": "X",
+     "name": "Discharge Disposition",
+     "datatype": "IS"
+    },
+    {
+     "position": 37,
+     "usage": "X",
+     "name": "Discharged to Location",
+     "datatype": "DLD"
+    },
+    {
+     "position": 38,
+     "usage": "X",
+     "name": "Diet Type",
+     "datatype": "CWE"
+    },
+    {
+     "position": 39,
+     "usage": "X",
+     "name": "Servicing Facility",
+     "datatype": "IS"
+    },
+    {
+     "position": 40,
+     "usage": "X",
+     "name": "Bed Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 41,
+     "usage": "X",
+     "name": "Account Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 42,
+     "usage": "X",
+     "name": "Pending Location",
+     "datatype": "PL"
+    },
+    {
+     "position": 43,
+     "usage": "X",
+     "name": "Prior Temporary Location",
+     "datatype": "PL"
+    },
+    {
+     "position": 44,
+     "usage": "RE",
+     "name": "Admit Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 45,
+     "usage": "X",
+     "name": "Discharge Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 46,
+     "usage": "X",
+     "name": "Current Patient Balance",
+     "datatype": "NM"
+    },
+    {
+     "position": 47,
+     "usage": "X",
+     "name": "Total Charges",
+     "datatype": "NM"
+    },
+    {
+     "position": 48,
+     "usage": "X",
+     "name": "Total Adjustments",
+     "datatype": "NM"
+    },
+    {
+     "position": 49,
+     "usage": "X",
+     "name": "Total Payments",
+     "datatype": "NM"
+    },
+    {
+     "position": 50,
+     "usage": "X",
+     "name": "Alternate Visit ID",
+     "datatype": "CX"
+    },
+    {
+     "position": 51,
+     "usage": "RE",
+     "name": "Visit Indicator",
+     "datatype": "IS"
+    },
+    {
+     "position": 52,
+     "usage": "X",
+     "name": "Other Healthcare Provider",
+     "datatype": "XCN"
+    }
+   ]
+  },
+  "PV2": {
+   "name": "PV2",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "C",
+     "name": "Prior Pending Location",
+     "datatype": "PL"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Accommodation Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Admit Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Transfer Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Patient Valuables",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Patient Valuables Location",
+     "datatype": "ST"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Visit User Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Expected Admit Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Expected Discharge Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Estimated Length of Inpatient Stay",
+     "datatype": "NM"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Actual Length of Inpatient Stay",
+     "datatype": "NM"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Visit Description",
+     "datatype": "ST"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Referral Source Code",
+     "datatype": "XCN"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Previous Service Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Employment Illness Related Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Purge Status Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Purge Status Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Special Program Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Retention Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Expected Number of Insurance Plans",
+     "datatype": "NM"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Visit Publicity Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 22,
+     "usage": "B",
+     "name": "Visit Protection Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Clinic Organization Name",
+     "datatype": "XON"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Patient Status Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 25,
+     "usage": "O",
+     "name": "Visit Priority Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 26,
+     "usage": "O",
+     "name": "Previous Treatment Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 27,
+     "usage": "O",
+     "name": "Expected Discharge Disposition",
+     "datatype": "IS"
+    },
+    {
+     "position": 28,
+     "usage": "O",
+     "name": "Signature on File Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 29,
+     "usage": "O",
+     "name": "First Similar Illness Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 30,
+     "usage": "O",
+     "name": "Patient Charge Adjustment Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 31,
+     "usage": "O",
+     "name": "Recurring Service Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 32,
+     "usage": "O",
+     "name": "Billing Media Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 33,
+     "usage": "O",
+     "name": "Expected Surgery Date and Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 34,
+     "usage": "O",
+     "name": "Military Partnership Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 35,
+     "usage": "O",
+     "name": "Military Non-Availability Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 36,
+     "usage": "O",
+     "name": "Newborn Baby Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 37,
+     "usage": "O",
+     "name": "Baby Detained Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 38,
+     "usage": "O",
+     "name": "Mode of Arrival Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 39,
+     "usage": "O",
+     "name": "Recreational Drug Use Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 40,
+     "usage": "O",
+     "name": "Admission Level of Care Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 41,
+     "usage": "O",
+     "name": "Precaution Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 42,
+     "usage": "O",
+     "name": "Patient Condition Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 43,
+     "usage": "O",
+     "name": "Living Will Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 44,
+     "usage": "O",
+     "name": "Organ Donor Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 45,
+     "usage": "C",
+     "name": "Advance Directive Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 46,
+     "usage": "O",
+     "name": "Patient Status Effective Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 47,
+     "usage": "C",
+     "name": "Expected LOA Return Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 48,
+     "usage": "O",
+     "name": "Expected Pre-admission Testing Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 49,
+     "usage": "O",
+     "name": "Notify Clergy Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 50,
+     "usage": "O",
+     "name": "Advance Directive Last Verified Date",
+     "datatype": "DT"
+    }
+   ]
+  },
+  "ROL": {
+   "name": "ROL",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "C",
+     "name": "Role Instance ID",
+     "datatype": "EI"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Action Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Role-ROL",
+     "datatype": "CWE"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Role Person",
+     "datatype": "XCN"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Role Begin Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Role End Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Role Duration",
+     "datatype": "CWE"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Role Action Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Provider Type",
+     "datatype": "CWE"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Organization Unit Type",
+     "datatype": "CWE"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Office/Home Address/Birthplace",
+     "datatype": "XAD"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Phone",
+     "datatype": "XTN"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Person's Location",
+     "datatype": "PL"
+    }
+   ]
+  },
+  "SFT": {
+   "name": "SFT",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Software Vendor Organization",
+     "datatype": "XON"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Software Certified Version or Release Number",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Software Product Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Software Binary ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Software Product Information",
+     "datatype": "TX"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Software Install Date",
+     "datatype": "DTM"
+    }
+   ]
+  },
+  "SPM": {
+   "name": "SPM",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Set ID - SPM",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Specimen ID",
+     "datatype": "EIP"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Specimen Parent IDs",
+     "datatype": "EIP"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Specimen Type",
+     "datatype": "CWE"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Specimen Type Modifier",
+     "datatype": "CWE"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Specimen Additives",
+     "datatype": "CWE"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Specimen Collection Method",
+     "datatype": "CWE"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Specimen Source Site",
+     "datatype": "CWE"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Specimen Source Site Modifier",
+     "datatype": "CWE"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Specimen Collection Site",
+     "datatype": "CWE"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Specimen Role",
+     "datatype": "CWE"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Specimen Collection Amount",
+     "datatype": "CQ"
+    },
+    {
+     "position": 13,
+     "usage": "C",
+     "name": "Grouped Specimen Count",
+     "datatype": "NM"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Specimen Description",
+     "datatype": "ST"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Specimen Handling Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Specimen Risk Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Specimen Collection Date/Time",
+     "datatype": "DR"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Specimen Received Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Specimen Expiration Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Specimen Availability",
+     "datatype": "ID"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Specimen Reject Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Specimen Quality",
+     "datatype": "CWE"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Specimen Appropriateness",
+     "datatype": "CWE"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Specimen Condition",
+     "datatype": "CWE"
+    },
+    {
+     "position": 25,
+     "usage": "O",
+     "name": "Specimen Current Quantity",
+     "datatype": "CQ"
+    },
+    {
+     "position": 26,
+     "usage": "O",
+     "name": "Number of Specimen Containers",
+     "datatype": "NM"
+    },
+    {
+     "position": 27,
+     "usage": "O",
+     "name": "Container Type",
+     "datatype": "CWE"
+    },
+    {
+     "position": 28,
+     "usage": "O",
+     "name": "Container Condition",
+     "datatype": "CWE"
+    },
+    {
+     "position": 29,
+     "usage": "O",
+     "name": "Specimen Child Role",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "TQ1": {
+   "name": "TQ1",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Set ID - TQ1",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Quantity",
+     "datatype": "CQ"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Repeat Pattern",
+     "datatype": "RPT"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Explicit Time",
+     "datatype": "TM"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Relative Time and Units",
+     "datatype": "CQ"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Service Duration",
+     "datatype": "CQ"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Start date/time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "End date/time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Priority",
+     "datatype": "CWE"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Condition text",
+     "datatype": "TX"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Text instruction",
+     "datatype": "TX"
+    },
+    {
+     "position": 12,
+     "usage": "C",
+     "name": "Conjunction",
+     "datatype": "ID"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Occurrence duration",
+     "datatype": "CQ"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Total occurrences",
+     "datatype": "NM"
+    }
+   ]
+  },
+  "TQ2": {
+   "name": "TQ2",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Set ID - TQ2",
+     "datatype": "SI"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Sequence/Results Flag",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "C",
+     "name": "Related Placer Number",
+     "datatype": "EI"
+    },
+    {
+     "position": 4,
+     "usage": "C",
+     "name": "Related Filler Number",
+     "datatype": "EI"
+    },
+    {
+     "position": 5,
+     "usage": "C",
+     "name": "Related Placer Group Number",
+     "datatype": "EI"
+    },
+    {
+     "position": 6,
+     "usage": "C",
+     "name": "Sequence Condition Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Cyclic Entry/Exit Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Sequence Condition Time Interval",
+     "datatype": "CQ"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Cyclic Group Maximum Number of Repeats",
+     "datatype": "NM"
+    },
+    {
+     "position": 10,
+     "usage": "C",
+     "name": "Special Service Request Relationship",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "UAC": {
+   "name": "UAC",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "User Authentication Credential Type Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "User Authentication Credential",
+     "datatype": "ED"
+    }
+   ]
+  }
+ },
+ "datatypes": {
+  "-": {
+   "name": "-",
+   "components": []
+  },
+  "-_2-8-2": {
+   "name": "-",
+   "components": []
+  },
+  "CNE": {
+   "name": "CNE",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Name of Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Alternate Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Alternate Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Name of Alternate Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Alternate Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Original Text",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "CNE_2-8-2": {
+   "name": "CNE",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Identifier",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Text",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Name of Coding System",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Alternate Identifier",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Alternate Text",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Name of Alternate Coding System",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Coding System Version ID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Alternate Coding System Version ID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Original Text",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Second Alternate Identifier",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Second Alternate Text",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Name of Second Alternate Coding System",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 13,
+     "usage": "C",
+     "name": "Second Alternate Coding System Version ID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 14,
+     "usage": "C",
+     "name": "Coding System OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Value Set OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 16,
+     "usage": "C",
+     "name": "Value Set Version ID",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 17,
+     "usage": "C",
+     "name": "Alternate Coding System OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Alternate Value Set OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 19,
+     "usage": "C",
+     "name": "Alternate Value Set Version ID",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 20,
+     "usage": "C",
+     "name": "Second Alternate Coding System OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Second Alternate Value Set OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 22,
+     "usage": "C",
+     "name": "Second Alternate Value Set Version ID",
+     "datatype": "DTM_2-8-2"
+    }
+   ]
+  },
+  "CNN": {
+   "name": "CNN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "ID Number",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Family Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Given Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Second and Further Given Names or Initials Thereof",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Suffix (e.g., JR or III)",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Prefix (e.g., DR)",
+     "datatype": "ST"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Degree (e.g., MD",
+     "datatype": "IS"
+    },
+    {
+     "position": 8,
+     "usage": "C",
+     "name": "Source Table",
+     "datatype": "IS"
+    },
+    {
+     "position": 9,
+     "usage": "C",
+     "name": "Assigning Authority   - Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 10,
+     "usage": "C",
+     "name": "Assigning Authority  - Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 11,
+     "usage": "C",
+     "name": "Assigning Authority  - Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "CP": {
+   "name": "CP",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Price",
+     "datatype": "MO"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Price Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "From Value",
+     "datatype": "NM"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "To Value",
+     "datatype": "NM"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Range Units",
+     "datatype": "CWE"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Range Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "CQ": {
+   "name": "CQ",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Quantity",
+     "datatype": "NM"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Units",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "CQ_NIST": {
+   "name": "CQ_NIST",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Quantity",
+     "datatype": "NM"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Units",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "CWE": {
+   "name": "CWE",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Name of Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Alternate Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Alternate Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Name of Alternate Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Alternate Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Original Text",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "CWE_2-8-2": {
+   "name": "CWE",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Identifier",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Text",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "C",
+     "name": "Name of Coding System",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Alternate Identifier",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Alternate Text",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 6,
+     "usage": "C",
+     "name": "Name of Alternate Coding System",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Coding System Version ID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Alternate Coding System Version ID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Original Text",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Second Alternate Identifier",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Second Alternate Text",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 12,
+     "usage": "C",
+     "name": "Name of Second Alternate Coding System",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Second Alternate Coding System Version ID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 14,
+     "usage": "C",
+     "name": "Coding System OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Value Set OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 16,
+     "usage": "C",
+     "name": "Value Set Version ID",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 17,
+     "usage": "C",
+     "name": "Alternate Coding System OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Alternate Value Set OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 19,
+     "usage": "C",
+     "name": "Alternate Value Set Version ID",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 20,
+     "usage": "C",
+     "name": "Second Alternate Coding System OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Second Alternate Value Set OID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 22,
+     "usage": "C",
+     "name": "Second Alternate Value Set Version ID",
+     "datatype": "DTM_2-8-2"
+    }
+   ]
+  },
+  "CWE_PCD": {
+   "name": "CWE",
+   "components": [
+    {
+     "position": 1,
+     "usage": "RE",
+     "name": "Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "RE",
+     "name": "Name of Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "RE",
+     "name": "Alternate Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "RE",
+     "name": "Alternate Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "RE",
+     "name": "Name of Alternate Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Alternate Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Original Text",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "CX": {
+   "name": "CX",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "ID Number",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Identifier Check Digit",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Check Digit Scheme",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Assigning Authority",
+     "datatype": "HD"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Identifier Type Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Assigning Facility",
+     "datatype": "HD"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Effective Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DT"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Assigning Jurisdiction",
+     "datatype": "CWE"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Assigning Agency or Department",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "DLD": {
+   "name": "DLD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Discharge to Location",
+     "datatype": "CWE"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Effective Date",
+     "datatype": "DTM"
+    }
+   ]
+  },
+  "DLN": {
+   "name": "DLN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "License Number",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Issuing State, Province, Country",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DT"
+    }
+   ]
+  },
+  "DR": {
+   "name": "DR",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Range Start Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Range End Date/Time",
+     "datatype": "DTM"
+    }
+   ]
+  },
+  "DT": {
+   "name": "DT",
+   "components": []
+  },
+  "DTM": {
+   "name": "DTM",
+   "components": []
+  },
+  "DTM_2-8-2": {
+   "name": "DTM",
+   "components": []
+  },
+  "DTM_PCD": {
+   "name": "DTM",
+   "components": []
+  },
+  "ED": {
+   "name": "ED",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Source Application",
+     "datatype": "HD"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Type of Data",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Data Subtype",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Encoding",
+     "datatype": "ID"
+    },
+    {
+     "position": 5,
+     "usage": "R",
+     "name": "Data",
+     "datatype": "TX"
+    }
+   ]
+  },
+  "EI": {
+   "name": "EI",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Entity Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "C",
+     "name": "Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "C",
+     "name": "Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "EI_2-8-2": {
+   "name": "EI",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Entity Identifier",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Namespace ID",
+     "datatype": "IS_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "C",
+     "name": "Universal ID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "C",
+     "name": "Universal ID Type",
+     "datatype": "ID_2-8-2"
+    }
+   ]
+  },
+  "EI_PCD": {
+   "name": "EI",
+   "components": [
+    {
+     "position": 1,
+     "usage": "RE",
+     "name": "Entity Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "C",
+     "name": "Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "RE",
+     "name": "Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "RE",
+     "name": "Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "EI_PCD_2-8-2": {
+   "name": "EI",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Entity Identifier",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Namespace ID",
+     "datatype": "IS_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "C",
+     "name": "Universal ID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "C",
+     "name": "Universal ID Type",
+     "datatype": "ID_2-8-2"
+    }
+   ]
+  },
+  "EI_PCD_MSH": {
+   "name": "EI",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Entity Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "EIP": {
+   "name": "EIP",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Placer Assigned Identifier",
+     "datatype": "EI"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Filler Assigned Identifier",
+     "datatype": "EI"
+    }
+   ]
+  },
+  "EIP_PCD": {
+   "name": "EIP",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Placer Assigned Identifier",
+     "datatype": "EI_PCD"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Filler Assigned Identifier",
+     "datatype": "EI_PCD"
+    }
+   ]
+  },
+  "FC": {
+   "name": "FC",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Financial Class Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Effective Date",
+     "datatype": "DTM"
+    }
+   ]
+  },
+  "FN": {
+   "name": "FN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Surname",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Own Surname Prefix",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Own Surname",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Surname Prefix from Partner/Spouse",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Surname from Partner/Spouse",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "FN_2-8-2": {
+   "name": "FN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Surname",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Own Surname Prefix",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Own Surname",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Surname Prefix from Partner/Spouse",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Surname from Partner/Spouse",
+     "datatype": "ST_2-8-2"
+    }
+   ]
+  },
+  "FT": {
+   "name": "FT",
+   "components": []
+  },
+  "GTS": {
+   "name": "GTS",
+   "components": []
+  },
+  "HD": {
+   "name": "HD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "C",
+     "name": "Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "C",
+     "name": "Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "HD_2-8-2": {
+   "name": "HD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Namespace ID",
+     "datatype": "IS_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "C",
+     "name": "Universal ID",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "C",
+     "name": "Universal ID Type",
+     "datatype": "ID_2-8-2"
+    }
+   ]
+  },
+  "HD_PCD": {
+   "name": "HD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "RE",
+     "name": "Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "RE",
+     "name": "Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "RE",
+     "name": "Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "ID": {
+   "name": "ID",
+   "components": []
+  },
+  "ID_2-8-2": {
+   "name": "ID",
+   "components": []
+  },
+  "IS": {
+   "name": "IS",
+   "components": []
+  },
+  "IS_2-8-2": {
+   "name": "IS",
+   "components": []
+  },
+  "JCC": {
+   "name": "JCC",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Job Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Job Class",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Job Description Text",
+     "datatype": "TX"
+    }
+   ]
+  },
+  "MO": {
+   "name": "MO",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Quantity",
+     "datatype": "NM"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Denomination",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "MOC": {
+   "name": "MOC",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Monetary Amount",
+     "datatype": "MO"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Charge Code",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "MSG_PCD": {
+   "name": "MSG",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Message Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Trigger Event",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Message Structure",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "NDL": {
+   "name": "NDL",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Name",
+     "datatype": "CNN"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Start Date/time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "End Date/time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Point of Care",
+     "datatype": "IS"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Room",
+     "datatype": "IS"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Bed",
+     "datatype": "IS"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Facility",
+     "datatype": "HD"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Location Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Patient Location Type",
+     "datatype": "IS"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Building",
+     "datatype": "IS"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Floor",
+     "datatype": "IS"
+    }
+   ]
+  },
+  "NM": {
+   "name": "NM",
+   "components": []
+  },
+  "NM_2-8-2": {
+   "name": "NM",
+   "components": []
+  },
+  "OSD": {
+   "name": "OSD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Sequence/Results Flag",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Placer Order Number: Entity Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Placer Order Number: Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Filler Order Number: Entity Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Filler Order Number: Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Sequence Condition Value",
+     "datatype": "ST"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Maximum Number of Repeats",
+     "datatype": "NM"
+    },
+    {
+     "position": 8,
+     "usage": "R",
+     "name": "Placer Order Number: Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Placer Order Number: Universal ID Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 10,
+     "usage": "R",
+     "name": "Filler Order Number: Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Filler Order Number: Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "PL": {
+   "name": "PL",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Point of Care",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Room",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Bed",
+     "datatype": "IS"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Facility",
+     "datatype": "HD"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Location Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 6,
+     "usage": "C",
+     "name": "Person Location Type",
+     "datatype": "IS"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Building",
+     "datatype": "IS"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Floor",
+     "datatype": "IS"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Location Description",
+     "datatype": "ST"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Comprehensive Location Identifier",
+     "datatype": "EI"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Assigning Authority for Location",
+     "datatype": "HD"
+    }
+   ]
+  },
+  "PL_2-8-2": {
+   "name": "PL",
+   "components": [
+    {
+     "position": 1,
+     "usage": "C",
+     "name": "Point of Care",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Room",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Bed",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Facility",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Location Status",
+     "datatype": "IS_2-8-2"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Person Location Type",
+     "datatype": "IS_2-8-2"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Building",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Floor",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Location Description",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Comprehensive Location Identifier",
+     "datatype": "EI_2-8-2"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Assigning Authority for Location",
+     "datatype": "HD_2-8-2"
+    }
+   ]
+  },
+  "PL_PCD": {
+   "name": "PL",
+   "components": [
+    {
+     "position": 1,
+     "usage": "RE",
+     "name": "Point of Care",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "RE",
+     "name": "Room",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "RE",
+     "name": "Bed",
+     "datatype": "IS"
+    },
+    {
+     "position": 4,
+     "usage": "RE",
+     "name": "Facility",
+     "datatype": "HD"
+    },
+    {
+     "position": 5,
+     "usage": "RE",
+     "name": "Location Status",
+     "datatype": "IS"
+    },
+    {
+     "position": 6,
+     "usage": "C",
+     "name": "Person Location Type",
+     "datatype": "IS"
+    },
+    {
+     "position": 7,
+     "usage": "RE",
+     "name": "Building",
+     "datatype": "IS"
+    },
+    {
+     "position": 8,
+     "usage": "RE",
+     "name": "Floor",
+     "datatype": "IS"
+    },
+    {
+     "position": 9,
+     "usage": "RE",
+     "name": "Location Description",
+     "datatype": "ST"
+    },
+    {
+     "position": 10,
+     "usage": "RE",
+     "name": "Comprehensive Location Identifier",
+     "datatype": "EI"
+    },
+    {
+     "position": 11,
+     "usage": "RE",
+     "name": "Assigning Authority for Location",
+     "datatype": "HD"
+    }
+   ]
+  },
+  "PLN": {
+   "name": "PLN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "ID Number",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Type of ID Number",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "State/other Qualifying Information",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DT"
+    }
+   ]
+  },
+  "PRL": {
+   "name": "PRL",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Parent Observation Identifier",
+     "datatype": "CWE"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Parent Observation Sub-identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Parent Observation Value Descriptor",
+     "datatype": "TX"
+    }
+   ]
+  },
+  "PT": {
+   "name": "PT",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Processing ID",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Processing Mode",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "RI": {
+   "name": "RI",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Repeat Pattern",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Explicit Time Interval",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "RPT": {
+   "name": "RPT",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Repeat Pattern Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Calendar Alignment",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Phase Range Begin Value",
+     "datatype": "NM"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Phase Range End Value",
+     "datatype": "NM"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Period Quantity",
+     "datatype": "NM"
+    },
+    {
+     "position": 6,
+     "usage": "C",
+     "name": "Period Units",
+     "datatype": "IS"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Institution Specified Time",
+     "datatype": "ID"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Event",
+     "datatype": "ID"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Event Offset Quantity",
+     "datatype": "NM"
+    },
+    {
+     "position": 10,
+     "usage": "C",
+     "name": "Event Offset Units",
+     "datatype": "IS"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "General Timing Specification",
+     "datatype": "GTS"
+    }
+   ]
+  },
+  "SAD": {
+   "name": "SAD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Street or Mailing Address",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Street Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Dwelling Number",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "SAD_2-8-2": {
+   "name": "SAD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Street or Mailing Address",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Street Name",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Dwelling Number",
+     "datatype": "ST_2-8-2"
+    }
+   ]
+  },
+  "SI": {
+   "name": "SI",
+   "components": []
+  },
+  "SNM_2-8-2": {
+   "name": "SNM",
+   "components": []
+  },
+  "SPS": {
+   "name": "SPS",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Specimen Source Name or Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Additives",
+     "datatype": "CWE"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Specimen Collection Method",
+     "datatype": "TX"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Body Site",
+     "datatype": "CWE"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Site Modifier",
+     "datatype": "CWE"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Collection Method Modifier Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Specimen Role",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "ST": {
+   "name": "ST",
+   "components": []
+  },
+  "ST_2-8-2": {
+   "name": "ST",
+   "components": []
+  },
+  "TM": {
+   "name": "TM",
+   "components": []
+  },
+  "TQ": {
+   "name": "TQ",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Quantity",
+     "datatype": "CQ_NIST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Interval",
+     "datatype": "RI"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Duration",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Start Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "End Date/Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Priority",
+     "datatype": "ST"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Condition",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Text",
+     "datatype": "TX"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Conjunction",
+     "datatype": "ID"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Order Sequencing",
+     "datatype": "OSD"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Occurrence Duration",
+     "datatype": "CWE"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Total Occurrences",
+     "datatype": "NM"
+    }
+   ]
+  },
+  "TX": {
+   "name": "TX",
+   "components": []
+  },
+  "var": {
+   "name": "var",
+   "components": []
+  },
+  "VID": {
+   "name": "VID",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Version ID",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Internationalization Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "International Version ID",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "XAD": {
+   "name": "XAD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Street Address",
+     "datatype": "SAD"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Other Designation",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "City",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "State or Province",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Zip or Postal Code",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Country",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Address Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Other Geographic Designation",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "County/Parish Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Census Tract",
+     "datatype": "IS"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Address Representation Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 12,
+     "usage": "B",
+     "name": "Address Validity Range",
+     "datatype": "DR"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Effective Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Expiration Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Temporary Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Bad Address Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Address Usage",
+     "datatype": "ID"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Addressee",
+     "datatype": "ST"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Comment",
+     "datatype": "ST"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Preference Order",
+     "datatype": "NM"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Protection Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Address Identifier",
+     "datatype": "EI"
+    }
+   ]
+  },
+  "XAD_2-8-2": {
+   "name": "XAD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Street Address",
+     "datatype": "SAD_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Other Designation",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "City",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "State or Province",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Zip or Postal Code",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Country",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Address Type",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Other Geographic Designation",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "County/Parish Code",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Census Tract",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Address Representation Code",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 12,
+     "usage": "W",
+     "name": "Address Validity Range",
+     "datatype": "-_2-8-2"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Effective Date",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Expiration Reason",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Temporary Indicator",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Bad Address Indicator",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Address Usage",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Addressee",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Comment",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Preference Order",
+     "datatype": "NM_2-8-2"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Protection Code",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Address Identifier",
+     "datatype": "EI_2-8-2"
+    }
+   ]
+  },
+  "XCN": {
+   "name": "XCN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "ID Number",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Family Name",
+     "datatype": "FN"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Given Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Second and Further Given Names or Initials Thereof",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Suffix (e.g., JR or III)",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Prefix (e.g., DR)",
+     "datatype": "ST"
+    },
+    {
+     "position": 7,
+     "usage": "B",
+     "name": "Degree (e.g., MD)",
+     "datatype": "IS"
+    },
+    {
+     "position": 8,
+     "usage": "C",
+     "name": "Source Table",
+     "datatype": "IS"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Assigning Authority",
+     "datatype": "HD"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Name Type Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Identifier Check Digit",
+     "datatype": "ST"
+    },
+    {
+     "position": 12,
+     "usage": "C",
+     "name": "Check Digit Scheme",
+     "datatype": "ID"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Identifier Type Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Assigning Facility",
+     "datatype": "HD"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Name Representation Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Name Context",
+     "datatype": "CWE"
+    },
+    {
+     "position": 17,
+     "usage": "B",
+     "name": "Name Validity Range",
+     "datatype": "DR"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Name Assembly Order",
+     "datatype": "ID"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Effective Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Professional Suffix",
+     "datatype": "ST"
+    },
+    {
+     "position": 22,
+     "usage": "O",
+     "name": "Assigning Jurisdiction",
+     "datatype": "CWE"
+    },
+    {
+     "position": 23,
+     "usage": "O",
+     "name": "Assigning Agency or Department",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "XCN_2-8-2": {
+   "name": "XCN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "C",
+     "name": "Person Identifier",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "C",
+     "name": "Family Name",
+     "datatype": "FN_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Given Name",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Second and Further Given Names or Initials Thereof",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Suffix (e.g., JR or III)",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Prefix (e.g., DR)",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 7,
+     "usage": "W",
+     "name": "Degree (e.g., MD)",
+     "datatype": "-_2-8-2"
+    },
+    {
+     "position": 8,
+     "usage": "B",
+     "name": "Source Table",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 9,
+     "usage": "C",
+     "name": "Assigning Authority",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 10,
+     "usage": "C",
+     "name": "Name Type Code",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Identifier Check Digit",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 12,
+     "usage": "C",
+     "name": "Check Digit Scheme",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 13,
+     "usage": "C",
+     "name": "Identifier Type Code",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Assigning Facility",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Name Representation Code",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Name Context",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 17,
+     "usage": "W",
+     "name": "Name Validity Range",
+     "datatype": "-_2-8-2"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Name Assembly Order",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 19,
+     "usage": "O",
+     "name": "Effective Date",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 20,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 21,
+     "usage": "O",
+     "name": "Professional Suffix",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 22,
+     "usage": "C",
+     "name": "Assigning Jurisdiction",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 23,
+     "usage": "C",
+     "name": "Assigning Agency or Department",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 24,
+     "usage": "O",
+     "name": "Security Check",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 25,
+     "usage": "O",
+     "name": "Security Check Scheme",
+     "datatype": "ID_2-8-2"
+    }
+   ]
+  },
+  "XON": {
+   "name": "XON",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Organization Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Organization Name Type Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "B",
+     "name": "ID Number",
+     "datatype": "NM"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Identifier Check Digit",
+     "datatype": "NM"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Check Digit Scheme",
+     "datatype": "ID"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Assigning Authority",
+     "datatype": "HD"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Identifier Type Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Assigning Facility",
+     "datatype": "HD"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Name Representation Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Organization Identifier",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "XON_2-8-2": {
+   "name": "XON",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Organization Name",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Organization Name Type Code",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "W",
+     "name": "ID Number",
+     "datatype": "-_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "W",
+     "name": "Identifier Check Digit",
+     "datatype": "-_2-8-2"
+    },
+    {
+     "position": 5,
+     "usage": "W",
+     "name": "Check Digit Scheme",
+     "datatype": "-_2-8-2"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Assigning Authority",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Identifier Type Code",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Assigning Facility",
+     "datatype": "HD_2-8-2"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Name Representation Code",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Organization Identifier",
+     "datatype": "ST_2-8-2"
+    }
+   ]
+  },
+  "XPN": {
+   "name": "XPN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Family Name",
+     "datatype": "FN"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Given Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Second and Further Given Names or Initials Thereof",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Suffix (e.g., JR or III)",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Prefix (e.g., DR)",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "B",
+     "name": "Degree (e.g., MD)",
+     "datatype": "IS"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Name Type Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Name Representation Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Name Context",
+     "datatype": "CWE"
+    },
+    {
+     "position": 10,
+     "usage": "B",
+     "name": "Name Validity Range",
+     "datatype": "DR"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Name Assembly Order",
+     "datatype": "ID"
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "name": "Effective Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Professional Suffix",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "XTN": {
+   "name": "XTN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "W",
+     "name": "Telephone Number",
+     "datatype": "-"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Telecommunication Use Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Telecommunication Equipment Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Communication Address",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Country Code",
+     "datatype": "NM"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Area/City Code",
+     "datatype": "NM"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Local Number",
+     "datatype": "NM"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Extension",
+     "datatype": "NM"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Any Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Extension Prefix",
+     "datatype": "ST"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Speed Dial Code",
+     "datatype": "ST"
+    },
+    {
+     "position": 12,
+     "usage": "C",
+     "name": "Unformatted Telephone number",
+     "datatype": "ST"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Effective Start Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DTM"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Expiration Reason",
+     "datatype": "CWE"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Protection Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Shared Telecommunication Identifier",
+     "datatype": "EI"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Preference Order",
+     "datatype": "NM"
+    }
+   ]
+  },
+  "XTN_2-8-2": {
+   "name": "XTN",
+   "components": [
+    {
+     "position": 1,
+     "usage": "W",
+     "name": "Telephone Number",
+     "datatype": "-_2-8-2"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Telecommunication Use Code",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Telecommunication Equipment Type",
+     "datatype": "ID_2-8-2"
+    },
+    {
+     "position": 4,
+     "usage": "C",
+     "name": "Communication Address",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Country Code",
+     "datatype": "SNM_2-8-2"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Area/City Code",
+     "datatype": "SNM_2-8-2"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Local Number",
+     "datatype": "SNM_2-8-2"
+    },
+    {
+     "position": 8,
+     "usage": "C",
+     "name": "Extension",
+     "datatype": "SNM_2-8-2"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Any Text",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Extension Prefix",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "name": "Speed Dial Code",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 12,
+     "usage": "C",
+     "name": "Unformatted Telephone number",
+     "datatype": "ST_2-8-2"
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "name": "Effective Start Date",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 14,
+     "usage": "O",
+     "name": "Expiration Date",
+     "datatype": "DTM_2-8-2"
+    },
+    {
+     "position": 15,
+     "usage": "O",
+     "name": "Expiration Reason",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 16,
+     "usage": "O",
+     "name": "Protection Code",
+     "datatype": "CWE_2-8-2"
+    },
+    {
+     "position": 17,
+     "usage": "O",
+     "name": "Shared Telecommunication Identifier",
+     "datatype": "EI_2-8-2"
+    },
+    {
+     "position": 18,
+     "usage": "O",
+     "name": "Preference Order",
+     "datatype": "NM_2-8-2"
+    }
+   ]
+  }
+ },
+ "bindings": {
+  "OBR_DEV_51": [
+   {
+    "field": 11,
+    "component": null,
+    "valueSet": "HL70065"
+   },
+   {
+    "field": 24,
+    "component": null,
+    "valueSet": "HL70074"
+   },
+   {
+    "field": 25,
+    "component": null,
+    "valueSet": "HL70123"
+   },
+   {
+    "field": 30,
+    "component": null,
+    "valueSet": "HL70124"
+   },
+   {
+    "field": 41,
+    "component": null,
+    "valueSet": "HL70224"
+   },
+   {
+    "field": 42,
+    "component": null,
+    "valueSet": "HL70225"
+   }
+  ],
+  "NK1": [
+   {
+    "field": 23,
+    "component": null,
+    "valueSet": "HL70136"
+   }
+  ],
+  "PV2": [
+   {
+    "field": 15,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 19,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 22,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 32,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 34,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 35,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 36,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 37,
+    "component": null,
+    "valueSet": "HL70136"
+   }
+  ],
+  "DSC": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70398"
+   }
+  ],
+  "UAC": [
+   {
+    "field": 1,
+    "component": 1,
+    "valueSet": "HL70615"
+   }
+  ],
+  "ORC": [
+   {
+    "field": 1,
+    "component": null,
+    "valueSet": "HL70119"
+   },
+   {
+    "field": 5,
+    "component": null,
+    "valueSet": "HL70038"
+   },
+   {
+    "field": 6,
+    "component": null,
+    "valueSet": "HL70121"
+   },
+   {
+    "field": 29,
+    "component": 1,
+    "valueSet": "HL70482"
+   },
+   {
+    "field": 30,
+    "component": 1,
+    "valueSet": "HL70483"
+   }
+  ],
+  "SPM": [
+   {
+    "field": 6,
+    "component": 1,
+    "valueSet": "HL70371"
+   },
+   {
+    "field": 7,
+    "component": 1,
+    "valueSet": "HL70488"
+   },
+   {
+    "field": 20,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 21,
+    "component": 1,
+    "valueSet": "HL70490"
+   },
+   {
+    "field": 29,
+    "component": 1,
+    "valueSet": "HL70494"
+   }
+  ],
+  "PRT_PCD17_2-8-2": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70206_PCIM v2.8.2"
+   },
+   {
+    "field": 4,
+    "component": 1,
+    "valueSet": "HL70912 v2.8.2"
+   }
+  ],
+  "OBX_DEV_52": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70125_PCD"
+   },
+   {
+    "field": 5,
+    "component": 1,
+    "valueSet": "PCIM_OBX_5"
+   },
+   {
+    "field": 10,
+    "component": null,
+    "valueSet": "HL70080"
+   },
+   {
+    "field": 11,
+    "component": null,
+    "valueSet": "HL70085_PCIM"
+   },
+   {
+    "field": 20,
+    "component": 1,
+    "valueSet": "HL70163"
+   },
+   {
+    "field": 22,
+    "component": 1,
+    "valueSet": "HL70725"
+   }
+  ],
+  "PD1": [
+   {
+    "field": 9,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 12,
+    "component": null,
+    "valueSet": "HL70136"
+   }
+  ],
+  "MSH_DEV52": [
+   {
+    "field": 15,
+    "component": null,
+    "valueSet": "HL70155"
+   },
+   {
+    "field": 16,
+    "component": null,
+    "valueSet": "HL70155"
+   },
+   {
+    "field": 18,
+    "component": null,
+    "valueSet": "HL70211"
+   },
+   {
+    "field": 20,
+    "component": null,
+    "valueSet": "HL70356"
+   }
+  ],
+  "OBX": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70125"
+   },
+   {
+    "field": 10,
+    "component": null,
+    "valueSet": "HL70080"
+   },
+   {
+    "field": 11,
+    "component": null,
+    "valueSet": "HL70085"
+   },
+   {
+    "field": 20,
+    "component": 1,
+    "valueSet": "HL70163"
+   },
+   {
+    "field": 22,
+    "component": 1,
+    "valueSet": "HL70725"
+   }
+  ],
+  "NTE": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70105"
+   }
+  ],
+  "TQ1": [
+   {
+    "field": 12,
+    "component": null,
+    "valueSet": "HL70472"
+   }
+  ],
+  "CTD": [
+   {
+    "field": 6,
+    "component": 1,
+    "valueSet": "HL70185"
+   }
+  ],
+  "TQ2": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70503"
+   },
+   {
+    "field": 6,
+    "component": null,
+    "valueSet": "HL70504"
+   },
+   {
+    "field": 7,
+    "component": null,
+    "valueSet": "HL70505"
+   },
+   {
+    "field": 10,
+    "component": null,
+    "valueSet": "HL70506"
+   }
+  ],
+  "ROL": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70287"
+   }
+  ],
+  "PID": [
+   {
+    "field": 24,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 30,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 31,
+    "component": null,
+    "valueSet": "HL70136"
+   }
+  ]
+ },
+ "datatypeBindings": {
+  "TQ": [
+   {
+    "field": 9,
+    "component": null,
+    "valueSet": "HL70472"
+   }
+  ],
+  "ED": [
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70291"
+   },
+   {
+    "field": 4,
+    "component": null,
+    "valueSet": "HL70299"
+   }
+  ],
+  "EI": [
+   {
+    "field": 4,
+    "component": null,
+    "valueSet": "HL70301"
+   }
+  ],
+  "MSG_PCD": [
+   {
+    "field": 1,
+    "component": null,
+    "valueSet": "HL70076"
+   },
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70003_PCD"
+   },
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70354_PCD"
+   }
+  ],
+  "XTN": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70201"
+   },
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70202"
+   }
+  ],
+  "VID": [
+   {
+    "field": 1,
+    "component": null,
+    "valueSet": "HL70104"
+   }
+  ],
+  "EI_2-8-2": [
+   {
+    "field": 4,
+    "component": null,
+    "valueSet": "HL70301 v2.8.2"
+   }
+  ],
+  "HD_2-8-2": [
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70301 v2.8.2"
+   }
+  ],
+  "XAD_2-8-2": [
+   {
+    "field": 7,
+    "component": null,
+    "valueSet": "HL70190 v2.8.2"
+   },
+   {
+    "field": 11,
+    "component": null,
+    "valueSet": "HL70465 v2.8.2"
+   },
+   {
+    "field": 16,
+    "component": null,
+    "valueSet": "HL70136 v2.8.2"
+   },
+   {
+    "field": 17,
+    "component": null,
+    "valueSet": "HL70136 v2.8.2"
+   },
+   {
+    "field": 18,
+    "component": null,
+    "valueSet": "HL70617 v2.8.2"
+   }
+  ],
+  "CX": [
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70061"
+   }
+  ],
+  "XON_2-8-2": [
+   {
+    "field": 9,
+    "component": null,
+    "valueSet": "HL70465 v2.8.2"
+   }
+  ],
+  "XAD": [
+   {
+    "field": 7,
+    "component": null,
+    "valueSet": "HL70190"
+   },
+   {
+    "field": 11,
+    "component": null,
+    "valueSet": "HL70465"
+   },
+   {
+    "field": 16,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 17,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 18,
+    "component": null,
+    "valueSet": "HL70617"
+   }
+  ],
+  "CNN": [
+   {
+    "field": 11,
+    "component": null,
+    "valueSet": "HL70301"
+   }
+  ],
+  "XTN_2-8-2": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70201 v2.8.2"
+   },
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70202 v2.8.2"
+   }
+  ],
+  "XPN": [
+   {
+    "field": 7,
+    "component": null,
+    "valueSet": "HL70200"
+   },
+   {
+    "field": 8,
+    "component": null,
+    "valueSet": "HL70465"
+   },
+   {
+    "field": 11,
+    "component": null,
+    "valueSet": "HL70444"
+   }
+  ],
+  "OSD": [
+   {
+    "field": 1,
+    "component": null,
+    "valueSet": "HL70524"
+   },
+   {
+    "field": 9,
+    "component": null,
+    "valueSet": "HL70301"
+   },
+   {
+    "field": 11,
+    "component": null,
+    "valueSet": "HL70301"
+   }
+  ],
+  "SPS": [
+   {
+    "field": 2,
+    "component": 1,
+    "valueSet": "HL70371"
+   },
+   {
+    "field": 4,
+    "component": 1,
+    "valueSet": "HL70163"
+   },
+   {
+    "field": 5,
+    "component": 1,
+    "valueSet": "HL70495"
+   }
+  ],
+  "EI_PCD_MSH": [
+   {
+    "field": 4,
+    "component": null,
+    "valueSet": "HL70301"
+   }
+  ],
+  "EI_PCD_2-8-2": [
+   {
+    "field": 4,
+    "component": null,
+    "valueSet": "HL70301_PCD282"
+   }
+  ],
+  "XCN_2-8-2": [
+   {
+    "field": 10,
+    "component": null,
+    "valueSet": "HL70200 v2.8.2"
+   },
+   {
+    "field": 12,
+    "component": null,
+    "valueSet": "HL70061 v2.8.2"
+   },
+   {
+    "field": 15,
+    "component": null,
+    "valueSet": "HL70465 v2.8.2"
+   },
+   {
+    "field": 18,
+    "component": null,
+    "valueSet": "HL70444 v2.8.2"
+   },
+   {
+    "field": 25,
+    "component": null,
+    "valueSet": "HL70904 v2.8.2"
+   }
+  ],
+  "XCN": [
+   {
+    "field": 10,
+    "component": null,
+    "valueSet": "HL70200"
+   },
+   {
+    "field": 12,
+    "component": null,
+    "valueSet": "HL70061"
+   },
+   {
+    "field": 15,
+    "component": null,
+    "valueSet": "HL70465"
+   },
+   {
+    "field": 18,
+    "component": null,
+    "valueSet": "HL70444"
+   }
+  ],
+  "HD": [
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70301"
+   }
+  ],
+  "CP": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70205"
+   },
+   {
+    "field": 6,
+    "component": null,
+    "valueSet": "HL70298"
+   }
+  ],
+  "XON": [
+   {
+    "field": 5,
+    "component": null,
+    "valueSet": "HL70061"
+   },
+   {
+    "field": 9,
+    "component": null,
+    "valueSet": "HL70465"
+   }
+  ],
+  "RPT": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70527"
+   },
+   {
+    "field": 7,
+    "component": null,
+    "valueSet": "HL70136"
+   },
+   {
+    "field": 8,
+    "component": null,
+    "valueSet": "HL70528"
+   }
+  ],
+  "EI_PCD": [
+   {
+    "field": 4,
+    "component": null,
+    "valueSet": "HL70301_PCD"
+   }
+  ],
+  "HD_PCD": [
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70301_PCD"
+   }
+  ],
+  "PT": [
+   {
+    "field": 1,
+    "component": null,
+    "valueSet": "HL70103"
+   },
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70207"
+   }
+  ]
+ },
+ "valueSets": {
+  "HL70003_PCD": {
+   "name": "Event type",
+   "codes": [
+    "K24",
+    "Z66",
+    "I01",
+    "A13",
+    "Q05",
+    "U03",
+    "A05",
+    "N02",
+    "C03",
+    "M03",
+    "B07",
+    "R44",
+    "ROR",
+    "O17",
+    "B04",
+    "PCL",
+    "A41",
+    "O35",
+    "T06",
+    "A31",
+    "Q13",
+    "Q17",
+    "A10",
+    "M02",
+    "U01",
+    "A25",
+    "R31",
+    "A07",
+    "A24",
+    "O02",
+    "A47",
+    "V02",
+    "A39",
+    "S04",
+    "M14",
+    "P07",
+    "R45",
+    "PCF",
+    "B02",
+    "W01",
+    "I15",
+    "R21",
+    "PCK",
+    "O06",
+    "R22",
+    "K13",
+    "O37",
+    "S11",
+    "Q06",
+    "O07",
+    "A08",
+    "PC6",
+    "U06",
+    "O23",
+    "C12",
+    "A42",
+    "Q29",
+    "O16",
+    "I14",
+    "A48",
+    "E31",
+    "PCA",
+    "S25",
+    "M16",
+    "A34",
+    "S06",
+    "A21",
+    "O28",
+    "I09",
+    "S36",
+    "O11",
+    "O27",
+    "N01",
+    "E04",
+    "O12",
+    "S10",
+    "E30",
+    "O29",
+    "W02",
+    "Q01",
+    "Q03",
+    "A19",
+    "M08",
+    "R04",
+    "P05",
+    "E22",
+    "Q21",
+    "E12",
+    "S37",
+    "A01",
+    "B08",
+    "O04",
+    "O14",
+    "T09",
+    "C01",
+    "K22",
+    "A53",
+    "A11",
+    "B03",
+    "I13",
+    "PCD",
+    "K15",
+    "A04",
+    "A40",
+    "P12",
+    "A23",
+    "A18",
+    "O03",
+    "PC7",
+    "Q22",
+    "R24",
+    "O36",
+    "U13",
+    "M10",
+    "O19",
+    "O34",
+    "S17",
+    "R25",
+    "O10",
+    "U04",
+    "T03",
+    "U09",
+    "E01",
+    "A61",
+    "E20",
+    "S20",
+    "PC8",
+    "V01",
+    "S22",
+    "A26",
+    "A09",
+    "A14",
+    "J02",
+    "A45",
+    "P01",
+    "Q31",
+    "A43",
+    "PCH",
+    "A36",
+    "B01",
+    "O08",
+    "U07",
+    "O30",
+    "Q24",
+    "O01",
+    "U11",
+    "A38",
+    "B06",
+    "O09",
+    "M07",
+    "P06",
+    "O25",
+    "I06",
+    "M05",
+    "K25",
+    "S23",
+    "S29",
+    "K23",
+    "M04",
+    "C11",
+    "S30",
+    "P11",
+    "S34",
+    "A32",
+    "Q23",
+    "A33",
+    "Q16",
+    "S18",
+    "A27",
+    "S26",
+    "A49",
+    "A50",
+    "U10",
+    "A20",
+    "R42",
+    "PCC",
+    "PCJ",
+    "S02",
+    "T04",
+    "A44",
+    "A12",
+    "I05",
+    "P02",
+    "R40",
+    "A62",
+    "O24",
+    "S35",
+    "PC5",
+    "E03",
+    "P09",
+    "I10",
+    "I02",
+    "C02",
+    "O38",
+    "PCB",
+    "V04",
+    "R32",
+    "S32",
+    "U05",
+    "E24",
+    "I03",
+    "O13",
+    "S09",
+    "O26",
+    "M09",
+    "U02",
+    "Q02",
+    "T11",
+    "S05",
+    "A15",
+    "A51",
+    "PC1",
+    "Q30",
+    "E10",
+    "R30",
+    "P03",
+    "I07",
+    "C07",
+    "C06",
+    "Q15",
+    "P04",
+    "U12",
+    "S12",
+    "PC3",
+    "M06",
+    "S24",
+    "O05",
+    "K11",
+    "PC2",
+    "A54",
+    "B05",
+    "O32",
+    "A22",
+    "R02",
+    "O20",
+    "M11",
+    "J66",
+    "E15",
+    "M13",
+    "Q26",
+    "A28",
+    "S19",
+    "T01",
+    "PC4",
+    "K21",
+    "Q28",
+    "PC9",
+    "E02",
+    "S15",
+    "S31",
+    "A46",
+    "V03",
+    "O22",
+    "P08",
+    "M12",
+    "E13",
+    "A30",
+    "E21",
+    "J01",
+    "S33",
+    "A06",
+    "S07",
+    "I11",
+    "A16",
+    "I12",
+    "PCE",
+    "M01",
+    "S21",
+    "P10",
+    "O31",
+    "T12",
+    "S01",
+    "R23",
+    "Q11",
+    "O18",
+    "S03",
+    "T02",
+    "A35",
+    "S16",
+    "A29",
+    "S14",
+    "S28",
+    "C05",
+    "C09",
+    "K31",
+    "A17",
+    "PCG",
+    "Q27",
+    "S08",
+    "A03",
+    "C10",
+    "O15",
+    "S13",
+    "CNQ",
+    "U08",
+    "I04",
+    "Q25",
+    "M17",
+    "T08",
+    "A60",
+    "C04",
+    "R01",
+    "T07",
+    "A55",
+    "M15",
+    "A37",
+    "C08",
+    "O33",
+    "A02",
+    "T10",
+    "O21",
+    "T05",
+    "I08",
+    "A52"
+   ]
+  },
+  "HL70038": {
+   "name": "Order status",
+   "codes": [
+    "HD",
+    "DC",
+    "ER",
+    "RP",
+    "CM",
+    "A",
+    "SC",
+    "IP",
+    "CA"
+   ]
+  },
+  "HL70061": {
+   "name": "Check digit scheme",
+   "codes": [
+    "ISO",
+    "M11",
+    "M10",
+    "NPI",
+    "BCV"
+   ]
+  },
+  "HL70061 v2.8.2": {
+   "name": "Check Digit Scheme",
+   "codes": [
+    "M11",
+    "M10",
+    "BCV",
+    "NPI",
+    "ISO"
+   ]
+  },
+  "HL70065": {
+   "name": "Specimen Action Code",
+   "codes": [
+    "A",
+    "O",
+    "P",
+    "S",
+    "G",
+    "R",
+    "L"
+   ]
+  },
+  "HL70074": {
+   "name": "Diagnostic Service Section ID",
+   "codes": [
+    "RC",
+    "RAD",
+    "PF",
+    "EC",
+    "EN",
+    "NRS",
+    "CT",
+    "CTH",
+    "TX",
+    "RT",
+    "NMR",
+    "CH",
+    "OT",
+    "BG",
+    "BLB",
+    "AU",
+    "IMM",
+    "VUS",
+    "HM",
+    "XRC",
+    "MB",
+    "OTH",
+    "LAB",
+    "MYC",
+    "PT",
+    "NMS",
+    "CP",
+    "MCB",
+    "OSL",
+    "OUS",
+    "ICU",
+    "PHR",
+    "SP",
+    "CUS",
+    "RX",
+    "VR",
+    "PHY",
+    "SR",
+    "RUS"
+   ]
+  },
+  "HL70076": {
+   "name": "Message type",
+   "codes": [
+    "QCN",
+    "RDY",
+    "OMN",
+    "PPV",
+    "REF",
+    "RAS",
+    "OML",
+    "PPP",
+    "OPR",
+    "SRR",
+    "PMU",
+    "VXR",
+    "RDS",
+    "ORI",
+    "RQC",
+    "RCI",
+    "ORF",
+    "ORL",
+    "MFK",
+    "BPS",
+    "OPU",
+    "OMG",
+    "EAC",
+    "DSR",
+    "VXX",
+    "RDE",
+    "QBP",
+    "SQM",
+    "EHC",
+    "BAR",
+    "RER",
+    "SIU",
+    "ORD",
+    "ADT",
+    "OMB",
+    "ORS",
+    "ORR",
+    "SRM",
+    "UDM",
+    "QSX",
+    "LSR",
+    "PTR",
+    "OUL",
+    "ESR",
+    "NMQ",
+    "ORN",
+    "ORM",
+    "MFQ",
+    "OSR",
+    "SMD",
+    "CSU",
+    "MFN",
+    "SLN",
+    "SSR",
+    "QVR",
+    "SUR",
+    "SDN",
+    "PIN",
+    "MFD",
+    "RCL",
+    "SQR",
+    "CRM",
+    "SSU",
+    "MDM",
+    "PRR",
+    "MFR",
+    "BTS",
+    "QRY",
+    "TBR",
+    "OPL",
+    "ORP",
+    "RRG",
+    "SCN",
+    "STC",
+    "QCK",
+    "ESU",
+    "DOC",
+    "EAN",
+    "TCU",
+    "VXQ",
+    "NMR",
+    "EAR",
+    "ORU",
+    "RDR",
+    "RPR",
+    "OMD",
+    "ORG",
+    "TCR",
+    "PGL",
+    "NMD",
+    "RTB",
+    "OSQ",
+    "LSU",
+    "RQA",
+    "PPR",
+    "OMP",
+    "RGR",
+    "ROR",
+    "RRE",
+    "RRD",
+    "PPG",
+    "OMI",
+    "INR",
+    "RSP",
+    "INU",
+    "RRI",
+    "RGV",
+    "RPA",
+    "RPI",
+    "OMS",
+    "PPT",
+    "QSB",
+    "SDR",
+    "BRP",
+    "RQP",
+    "BRT",
+    "SLR",
+    "RPL",
+    "ACK",
+    "PEX",
+    "RRA",
+    "STI",
+    "ADR",
+    "VXU",
+    "RAR",
+    "RQI",
+    "DFT",
+    "ORB"
+   ]
+  },
+  "HL70080": {
+   "name": "Nature of Abnormal Testing",
+   "codes": [
+    "S",
+    "B",
+    "R",
+    "ST",
+    "A",
+    "N",
+    "SP"
+   ]
+  },
+  "HL70085": {
+   "name": "Observation result status codes interpretation",
+   "codes": [
+    "W",
+    "I",
+    "X",
+    "F",
+    "S",
+    "N",
+    "R",
+    "D",
+    "C",
+    "O",
+    "U",
+    "P"
+   ]
+  },
+  "HL70085_PCIM": {
+   "name": "Observation result status codes interpretation",
+   "codes": [
+    "R",
+    "C",
+    "D",
+    "F",
+    "W"
+   ]
+  },
+  "HL70103": {
+   "name": "Processing ID",
+   "codes": [
+    "P",
+    "D",
+    "T"
+   ]
+  },
+  "HL70104": {
+   "name": "Version ID",
+   "codes": [
+    "2.5.1",
+    "2.0",
+    "2.2",
+    "2.3.1",
+    "2.5",
+    "2.1",
+    "2.4",
+    "2.6",
+    "2.0D",
+    "2.3"
+   ]
+  },
+  "HL70105": {
+   "name": "Source of comment",
+   "codes": [
+    "P",
+    "O",
+    "L"
+   ]
+  },
+  "HL70119": {
+   "name": "Order control codes",
+   "codes": [
+    "DE",
+    "HD",
+    "CR",
+    "RU",
+    "RE",
+    "SS",
+    "RQ",
+    "AF",
+    "CN",
+    "XR",
+    "UX",
+    "DR",
+    "FU",
+    "OC",
+    "LI",
+    "OK",
+    "OE",
+    "OP",
+    "RL",
+    "NA",
+    "SR",
+    "UN",
+    "PA",
+    "HR",
+    "SC",
+    "PR",
+    "UA",
+    "RF",
+    "XX",
+    "SN",
+    "NW",
+    "RR",
+    "DC",
+    "OR",
+    "UC",
+    "UR",
+    "UH",
+    "RO",
+    "OH",
+    "CA",
+    "CH",
+    "OD",
+    "UF",
+    "PY",
+    "RP",
+    "UD",
+    "UM",
+    "DF",
+    "MC",
+    "OF",
+    "XO"
+   ]
+  },
+  "HL70121": {
+   "name": "Response flag",
+   "codes": [
+    "F",
+    "D",
+    "E",
+    "N",
+    "R"
+   ]
+  },
+  "HL70123": {
+   "name": "Result Status",
+   "codes": [
+    "P",
+    "Z",
+    "I",
+    "R",
+    "X",
+    "S",
+    "A",
+    "C",
+    "F",
+    "O",
+    "Y"
+   ]
+  },
+  "HL70124": {
+   "name": "Transportation Mode",
+   "codes": [
+    "WALK",
+    "CART",
+    "PORT",
+    "WHLC"
+   ]
+  },
+  "HL70125": {
+   "name": "Value type",
+   "codes": [
+    "CWE",
+    "NM",
+    "XCN",
+    "CF",
+    "XAD",
+    "RP",
+    "XPN",
+    "TM",
+    "CX",
+    "FT",
+    "XON",
+    "XTN",
+    "TX",
+    "ED",
+    "CP",
+    "ST",
+    "SN",
+    "MO",
+    "DTM",
+    "AD",
+    "DT"
+   ]
+  },
+  "HL70125_PCD": {
+   "name": "Value type",
+   "codes": [
+    "PL",
+    "TM",
+    "XAD",
+    "XTN",
+    "DTM",
+    "XCN",
+    "CNE",
+    "MO",
+    "FT",
+    "RP",
+    "NM",
+    "ED",
+    "SN",
+    "CF",
+    "ST",
+    "XPN",
+    "CX",
+    "TX",
+    "XON",
+    "EI",
+    "CWE",
+    "DT",
+    "NA"
+   ]
+  },
+  "HL70136": {
+   "name": "Yes/no indicator",
+   "codes": [
+    "N",
+    "Y"
+   ]
+  },
+  "HL70136 v2.8.2": {
+   "name": "Yes/no Indicator",
+   "codes": [
+    "N",
+    "Y"
+   ]
+  },
+  "HL70155": {
+   "name": "Accept/application acknowledgment conditions",
+   "codes": [
+    "SU",
+    "NE",
+    "ER",
+    "AL"
+   ]
+  },
+  "HL70163": {
+   "name": "Body site",
+   "codes": [
+    "RN",
+    "LEJ",
+    "NB",
+    "PA",
+    "LIJ",
+    "OS",
+    "LACF",
+    "RACF",
+    "RT",
+    "LAC",
+    "RLFA",
+    "LG",
+    "REJ",
+    "RH",
+    "RF",
+    "LLFA",
+    "RAC",
+    "RUFA",
+    "RA",
+    "RG",
+    "LT",
+    "CT",
+    "BE",
+    "LVG",
+    "BU",
+    "LUAQ",
+    "RVG",
+    "LE",
+    "LF",
+    "PERIN",
+    "RMFA",
+    "LN",
+    "LVL",
+    "LA",
+    "LMFA",
+    "RIJ",
+    "OD",
+    "BN",
+    "OU",
+    "RPC",
+    "LSC",
+    "RLAQ",
+    "LLAQ",
+    "LUFA",
+    "LD",
+    "RE",
+    "RVL",
+    "LPC",
+    "RSC",
+    "RUAQ",
+    "LH",
+    "RUA",
+    "RD",
+    "LUA"
+   ]
+  },
+  "HL70185": {
+   "name": "Preferred method of contact",
+   "codes": [
+    "O",
+    "H",
+    "C",
+    "F",
+    "E",
+    "B"
+   ]
+  },
+  "HL70190": {
+   "name": "Address type",
+   "codes": [
+    "SH",
+    "RH",
+    "BI",
+    "L",
+    "O",
+    "BA",
+    "N",
+    "S",
+    "B",
+    "M",
+    "H",
+    "P",
+    "BR",
+    "BDL",
+    "F",
+    "C",
+    "V"
+   ]
+  },
+  "HL70190 v2.8.2": {
+   "name": "Address Type",
+   "codes": [
+    "B",
+    "F",
+    "M",
+    "RH",
+    "V",
+    "P",
+    "BI",
+    "BR",
+    "O",
+    "S",
+    "SH",
+    "BDL",
+    "BA",
+    "H",
+    "L",
+    "C",
+    "N",
+    "TM"
+   ]
+  },
+  "HL70200": {
+   "name": "Name type",
+   "codes": [
+    "A",
+    "D",
+    "L",
+    "N",
+    "K",
+    "P",
+    "R",
+    "U",
+    "C",
+    "M",
+    "I",
+    "S",
+    "B",
+    "T"
+   ]
+  },
+  "HL70200 v2.8.2": {
+   "name": "Name Type",
+   "codes": [
+    "A",
+    "D",
+    "MSK",
+    "NAV",
+    "T",
+    "NB",
+    "M",
+    "NOUSE",
+    "C",
+    "I",
+    "R",
+    "TEMP",
+    "F",
+    "BAD",
+    "N",
+    "K",
+    "L",
+    "U",
+    "...",
+    "REL",
+    "B",
+    "P",
+    "S"
+   ]
+  },
+  "HL70201": {
+   "name": "Telecommunication use code",
+   "codes": [
+    "VHN",
+    "ORN",
+    "PRS",
+    "BPN",
+    "PRN",
+    "EMR",
+    "ASN",
+    "NET",
+    "WPN"
+   ]
+  },
+  "HL70201 v2.8.2": {
+   "name": "Telecommunication Use Code",
+   "codes": [
+    "EMR",
+    "NET",
+    "WPN",
+    "BPN",
+    "VHN",
+    "PRN",
+    "ORN",
+    "ASN",
+    "PRS"
+   ]
+  },
+  "HL70202": {
+   "name": "Telecommunication equipment type",
+   "codes": [
+    "BP",
+    "MD",
+    "Internet",
+    "X.400",
+    "TDD",
+    "TTY",
+    "PH",
+    "CP",
+    "FX",
+    "SAT"
+   ]
+  },
+  "HL70202 v2.8.2": {
+   "name": "Telecommunication Equipment Type",
+   "codes": [
+    "TDD",
+    "CP",
+    "PH",
+    "MD",
+    "Internet",
+    "FX",
+    "BP",
+    "TTY",
+    "X.400",
+    "SAT"
+   ]
+  },
+  "HL70205": {
+   "name": "Price type",
+   "codes": [
+    "TF",
+    "UP",
+    "PF",
+    "TP",
+    "DC",
+    "AP",
+    "IC"
+   ]
+  },
+  "HL70206_PCIM v2.8.2": {
+   "name": "Segment Action Code",
+   "codes": [
+    "U",
+    "UC",
+    "D",
+    "X",
+    "A"
+   ]
+  },
+  "HL70207": {
+   "name": "Processing mode",
+   "codes": [
+    "I",
+    "Not present",
+    "R",
+    "A",
+    "T"
+   ]
+  },
+  "HL70211": {
+   "name": "Alternate character sets",
+   "codes": [
+    "BIG-5",
+    "KS X 1001",
+    "8859/4",
+    "ISO IR159",
+    "8859/6",
+    "ASCII",
+    "8859/15",
+    "8859/5",
+    "ISO IR14",
+    "ISO IR87",
+    "8859/1",
+    "8859/8",
+    "UNICODE UTF-32",
+    "8859/2",
+    "8859/3",
+    "CNS 11643-1992",
+    "UNICODE",
+    "UNICODE UTF-16",
+    "UNICODE UTF-8",
+    "8859/7",
+    "GB 18030-2000",
+    "8859/9"
+   ]
+  },
+  "HL70224": {
+   "name": "Transport Arranged",
+   "codes": [
+    "N",
+    "U",
+    "A"
+   ]
+  },
+  "HL70225": {
+   "name": "Escort Required",
+   "codes": [
+    "R",
+    "U",
+    "N"
+   ]
+  },
+  "HL70287": {
+   "name": "Problem/goal action code",
+   "codes": [
+    "DE",
+    "UP",
+    "AD",
+    "UN",
+    "LI",
+    "CO",
+    "UC"
+   ]
+  },
+  "HL70291": {
+   "name": "Subtype of referenced data",
+   "codes": [
+    "JPEG",
+    "DICOM",
+    "...",
+    "JOT",
+    "PICT",
+    "FAX",
+    "SGML",
+    "RTF",
+    "GIF",
+    "TIFF",
+    "x-hl7-cda-level-one",
+    "XML",
+    "Octet-stream",
+    "HTML",
+    "PostScript",
+    "BASIC"
+   ]
+  },
+  "HL70298": {
+   "name": "CP range type",
+   "codes": [
+    "F",
+    "P"
+   ]
+  },
+  "HL70299": {
+   "name": "Encoding",
+   "codes": [
+    "A",
+    "Base64",
+    "Hex"
+   ]
+  },
+  "HL70301": {
+   "name": "Universal ID type",
+   "codes": [
+    "HL7",
+    "Random",
+    "x500",
+    "DNS",
+    "UUID",
+    "GUID",
+    "L",
+    "URI",
+    "N",
+    "L,M,N",
+    "HCD",
+    "x400",
+    "ISO",
+    "M"
+   ]
+  },
+  "HL70301 v2.8.2": {
+   "name": "Universal ID Type",
+   "codes": [
+    "L,M,N",
+    "EUI64",
+    "URI",
+    "HL7",
+    "N",
+    "Random",
+    "DNS",
+    "M",
+    "CLIA",
+    "UUID",
+    "CLIP",
+    "HCD",
+    "ISO",
+    "x400",
+    "L",
+    "GUID",
+    "x500"
+   ]
+  },
+  "HL70301_PCD": {
+   "name": "Universal ID type",
+   "codes": [
+    "M",
+    "ISO",
+    "HL7",
+    "Random",
+    "UUID",
+    "x500",
+    "EUI64",
+    "DNS",
+    "HCD",
+    "x400",
+    "GUID",
+    "N",
+    "EUI-64",
+    "L",
+    "URI"
+   ]
+  },
+  "HL70301_PCD282": {
+   "name": "Universal ID Type",
+   "codes": [
+    "CLIP",
+    "x400",
+    "ISO",
+    "EUI64",
+    "CLIA",
+    "HL7",
+    "Random",
+    "x500",
+    "M",
+    "UUID",
+    "URI",
+    "EUI-64",
+    "L",
+    "HCD",
+    "GUID",
+    "DNS",
+    "N"
+   ]
+  },
+  "HL70354_PCD": {
+   "name": "Message structure",
+   "codes": [
+    "EHC_E21",
+    "BAR_P02",
+    "QRF_W02",
+    "TCU_U10",
+    "RPL_I02",
+    "SSU_U03",
+    "ORP_O10",
+    "RGR_RGR",
+    "NMQ_N01",
+    "ORL_O36",
+    "EHC_E10",
+    "OMD_O03",
+    "QRY_R02",
+    "RPR_I03",
+    "CRM_C01",
+    "QBP_E03",
+    "ADT_A30",
+    "CSU_C09",
+    "QSB_Q16",
+    "RRA_O18",
+    "ADT_A43",
+    "STC_S33",
+    "RCL_I06",
+    "RER_RER",
+    "QRY_A19",
+    "ADT_A02",
+    "ADT_A09",
+    "MFN_M11",
+    "ADT_A17",
+    "ORF_R04",
+    "DFT_P11",
+    "ORN_O08",
+    "OUL_R22",
+    "PTR_PCF",
+    "RDR_RDR",
+    "RSP_K31",
+    "ORD_O04",
+    "ADT_A20",
+    "VXU_V04",
+    "EHC_E04",
+    "MFN_M09",
+    "RAS_O17",
+    "RCI_I05",
+    "BAR_P06",
+    "LSU_U12",
+    "SUR_P09",
+    "ADT_A12",
+    "ORL_O34",
+    "ORR_O02",
+    "ORS_O06",
+    "ORM_O01",
+    "ORU_R45",
+    "ADT_A37",
+    "ORU_R30",
+    "PEX_P07",
+    "MFN_M17",
+    "BAR_P05",
+    "MFK_M01",
+    "RRG_O16",
+    "BAR_P12",
+    "OUL_R21",
+    "ADT_A38",
+    "EHC_E13",
+    "RQA_I08",
+    "SQM_S25",
+    "ADT_A45",
+    "PMU_B04",
+    "RQP_I04",
+    "ADT_A03",
+    "OMP_O09",
+    "ADT_A21",
+    "RSP_K11",
+    "RDY_K15",
+    "ADT_A52",
+    "ADR_A19",
+    "MFN_M02",
+    "MFR_M04",
+    "PMU_B07",
+    "ADT_A54",
+    "OPR_O38",
+    "ADT_A18",
+    "OMG_O19",
+    "MDM_T01",
+    "MFR_M07",
+    "PMU_B01",
+    "ORU_W01",
+    "RRD_O14",
+    "PGL_PC6",
+    "PMU_B08",
+    "DSR_Q03",
+    "SDR_S31",
+    "ADT_A24",
+    "BPS_O29",
+    "SIU_S12",
+    "RPA_I08",
+    "RDE_O11",
+    "PPG_PCG",
+    "DSR_Q01",
+    "RSP_K21",
+    "OMB_O27",
+    "BTS_O31",
+    "OML_O21",
+    "MFN_M07",
+    "RQC_I05",
+    "MFR_M01",
+    "QBP_Q21",
+    "RSP_E22",
+    "RPI_I04",
+    "RAR_RAR",
+    "ORU_R40",
+    "RDS_O13",
+    "EAR_U08",
+    "OSQ_Q06",
+    "RRI_I12",
+    "RSP_Q11",
+    "QCK_Q02",
+    "RRE_O12",
+    "SLR_S28",
+    "EHC_E15",
+    "PPR_PC1",
+    "EAN_U09",
+    "ORI_O24",
+    "MFN_M01",
+    "ADT_A06",
+    "ADT_A16",
+    "ORU_R44",
+    "QBP_Q13",
+    "INR_U06",
+    "OPL_O37",
+    "EHC_E02",
+    "MFN_M13",
+    "ADT_A60",
+    "ORG_O20",
+    "BAR_P10",
+    "MFN_M12",
+    "DFT_P03",
+    "ESU_U01",
+    "RGV_O15",
+    "QBP_Q11",
+    "BRP_O30",
+    "PMU_B03",
+    "EHC_E20",
+    "QRY_Q02",
+    "VXQ_V01",
+    "ORB_O28",
+    "MFN_M08",
+    "ROR_ROR",
+    "QVR_Q17",
+    "EHC_E12",
+    "QBP_E22",
+    "MFN_M10",
+    "QCN_J01",
+    "RSP_K25",
+    "BRT_O32",
+    "OUL_R24",
+    "OUL_R23",
+    "EAC_U07",
+    "OML_O35",
+    "OMS_O05",
+    "QRY_Q01",
+    "ADT_A39",
+    "VXR_V03",
+    "MFN_M15",
+    "ADT_A01",
+    "QRY_PC4",
+    "ADT_A05",
+    "SDR_S32",
+    "PPV_PCA",
+    "MDM_T02",
+    "MFR_M06",
+    "MFN_M04",
+    "QBP_Q15",
+    "QSX_J01",
+    "ORL_O22",
+    "OML_O33",
+    "SSR_U04",
+    "EHC_E01",
+    "OPU_R25",
+    "INU_U05",
+    "PRR_PC5",
+    "RSP_K23",
+    "SRM_S01",
+    "MFN_PRT",
+    "PPP_PCB",
+    "ACK",
+    "RQI_I01",
+    "MFR_M05",
+    "OSR_Q06",
+    "UDM_Q05",
+    "BAR_P01",
+    "NMD_N02",
+    "SRR_S01",
+    "QRY_T12",
+    "DOC_T12",
+    "OMN_O07",
+    "OMI_O23",
+    "ADT_A50",
+    "ADT_A15",
+    "PPT_PCL",
+    "RTB_K13",
+    "ADT_A61",
+    "MFN_M16",
+    "MFN_M05",
+    "VXX_V02",
+    "MFN_M03",
+    "SQR_S25",
+    "MFN_M06",
+    "EHC_E24",
+    "MFQ_M01",
+    "ORU_R01",
+    "NMR_N01",
+    "REF_I12",
+    "RSP_E03",
+    "RPI_I01",
+    "ESR_U02"
+   ]
+  },
+  "HL70356": {
+   "name": "Alternate character set handling scheme",
+   "codes": [
+    "ISO 2022-1994",
+    "2.3",
+    "&lt;null&gt;"
+   ]
+  },
+  "HL70371": {
+   "name": "Additive/Preservative",
+   "codes": [
+    "SPS",
+    "ACDB",
+    "EDTN",
+    "MICHTM",
+    "F10",
+    "CARS",
+    "BACTM",
+    "ENT+",
+    "BOUIN",
+    "THROM",
+    "KOX",
+    "ACDA",
+    "C38",
+    "EDTK15",
+    "ENT",
+    "NONE",
+    "EDTK75",
+    "NAF",
+    "HEPL",
+    "M5",
+    "URETM",
+    "HEPN",
+    "THYMOL",
+    "CARY",
+    "CTAD",
+    "FDP",
+    "BOR",
+    "STUTM",
+    "KARN",
+    "PHENOL",
+    "AMIES",
+    "C32",
+    "M4RT",
+    "BSKM",
+    "HEPA",
+    "SILICA",
+    "ACET",
+    "VIRTM",
+    "HNO3",
+    "FL10",
+    "LIA",
+    "M4",
+    "CHLTM",
+    "JKM",
+    "PVA",
+    "RLM",
+    "HCL6",
+    "THYO",
+    "NAPS",
+    "FL100",
+    "MMDTM",
+    "BF10",
+    "PAGE",
+    "WEST",
+    "TOLU",
+    "EDTK",
+    "SST"
+   ]
+  },
+  "HL70398": {
+   "name": "Continuation style code",
+   "codes": [
+    "F",
+    "I"
+   ]
+  },
+  "HL70444": {
+   "name": "Name assembly order",
+   "codes": [
+    "G",
+    "F"
+   ]
+  },
+  "HL70444 v2.8.2": {
+   "name": "Name Assembly Order",
+   "codes": [
+    "G",
+    "F"
+   ]
+  },
+  "HL70465": {
+   "name": "Name/address representation",
+   "codes": [
+    "P",
+    "A",
+    "I"
+   ]
+  },
+  "HL70465 v2.8.2": {
+   "name": "Name/Address Representation",
+   "codes": [
+    "A",
+    "I",
+    "P"
+   ]
+  },
+  "HL70472": {
+   "name": "TQ conjunction ID",
+   "codes": [
+    "C",
+    "A",
+    "S"
+   ]
+  },
+  "HL70482": {
+   "name": "Order Type",
+   "codes": [
+    "I",
+    "O"
+   ]
+  },
+  "HL70483": {
+   "name": "Authorization Mode",
+   "codes": [
+    "MA",
+    "PA",
+    "VO",
+    "PH",
+    "VC",
+    "FX",
+    "IP",
+    "EL",
+    "EM",
+    "RE"
+   ]
+  },
+  "HL70488": {
+   "name": "Specimen Collection Method",
+   "codes": [
+    "PUMP",
+    "ESWA",
+    "TMUP",
+    "SWD",
+    "SHA",
+    "PIN",
+    "TMMY",
+    "CVP",
+    "BCAN",
+    "ML11",
+    "QC5",
+    "TMPV",
+    "PNA",
+    "EPLA",
+    "TMAN",
+    "SCLP",
+    "TMOT",
+    "TMCH",
+    "KOFFP",
+    "TMVI",
+    "LNV",
+    "LNA",
+    "ANP",
+    "CAP",
+    "CATH",
+    "PACE",
+    "SCRAPS",
+    "BCPD",
+    "SWA",
+    "BCAE",
+    "MLP",
+    "MARTL",
+    "BIO",
+    "FNA",
+    "PRIME",
+    "NYP",
+    "TMP",
+    "BAP",
+    "WOOD",
+    "TMSC",
+    "TMM4",
+    "VENIP"
+   ]
+  },
+  "HL70490": {
+   "name": "Specimen Reject Reason",
+   "codes": [
+    "RM",
+    "EX",
+    "RS",
+    "RC",
+    "RI",
+    "RE",
+    "RR",
+    "RN",
+    "RD",
+    "RA",
+    "QS",
+    "RH",
+    "RP",
+    "RB"
+   ]
+  },
+  "HL70494": {
+   "name": "Specimen Child Role",
+   "codes": [
+    "C",
+    "M",
+    "A"
+   ]
+  },
+  "HL70495": {
+   "name": "Body Site Modifier",
+   "codes": [
+    "EXT",
+    "LAT",
+    "BIL",
+    "LOW",
+    "MED",
+    "L",
+    "PRO",
+    "R",
+    "DIS",
+    "POS",
+    "UPP",
+    "LUQ",
+    "RLQ",
+    "RUQ",
+    "LLQ",
+    "ANT"
+   ]
+  },
+  "HL70503": {
+   "name": "Sequence/Results Flag",
+   "codes": [
+    "C",
+    "R",
+    "S"
+   ]
+  },
+  "HL70504": {
+   "name": "Sequence Condition Code",
+   "codes": [
+    "SS",
+    "SE",
+    "EE",
+    "ES"
+   ]
+  },
+  "HL70505": {
+   "name": "Cyclic Entry/Exit Indicator",
+   "codes": [
+    "*",
+    "#"
+   ]
+  },
+  "HL70506": {
+   "name": "Service Request Relationship",
+   "codes": [
+    "E",
+    "T",
+    "C",
+    "N",
+    "S"
+   ]
+  },
+  "HL70524": {
+   "name": "Sequence condition",
+   "codes": [
+    "C",
+    "S",
+    "R"
+   ]
+  },
+  "HL70527": {
+   "name": "Calendar alignment",
+   "codes": [
+    "DM",
+    "SN",
+    "WY",
+    "MY",
+    "HD",
+    "NH",
+    "DW",
+    "DY"
+   ]
+  },
+  "HL70528": {
+   "name": "Event related period",
+   "codes": [
+    "ACM",
+    "HS",
+    "PCV",
+    "ACD",
+    "PCD",
+    "ACV",
+    "ICV",
+    "AC",
+    "ICM",
+    "PCM",
+    "IC",
+    "ICD",
+    "PC"
+   ]
+  },
+  "HL70615": {
+   "name": "User Authentication Credential Type Code",
+   "codes": [
+    "SAML",
+    "KERB"
+   ]
+  },
+  "HL70617": {
+   "name": "Address Usage",
+   "codes": [
+    "M",
+    "C",
+    "V"
+   ]
+  },
+  "HL70617 v2.8.2": {
+   "name": "Address Usage",
+   "codes": [
+    "M",
+    "C",
+    "V"
+   ]
+  },
+  "HL70725": {
+   "name": "Mood Codes",
+   "codes": [
+    "INT",
+    "RQO",
+    "PRMS",
+    "EVN.CRT",
+    "ARQ",
+    "APT",
+    "EVN",
+    "EXP",
+    "PRP"
+   ]
+  },
+  "HL70904 v2.8.2": {
+   "name": "Security Check Scheme",
+   "codes": [
+    "VID",
+    "BCV",
+    "CCS"
+   ]
+  },
+  "HL70912 v2.8.2": {
+   "name": "Participation",
+   "codes": [
+    "DP",
+    "FHCP",
+    "AD",
+    "WAY",
+    "RO",
+    "TR",
+    "EP",
+    "VPS",
+    "VP",
+    "SC",
+    "VTS",
+    "SB",
+    "POMD",
+    "PO",
+    "AP",
+    "WAYR",
+    "AAP",
+    "EQUIP",
+    "CP",
+    "RCT",
+    "RT",
+    "PP",
+    "TN",
+    "MDIR",
+    "OP",
+    "AI",
+    "PB",
+    "AC",
+    "AT",
+    "PH",
+    "PI",
+    "ARI",
+    "RP",
+    "OS",
+    "AUT",
+    "PRI"
+   ]
+  },
+  "PCIM_OBX_5": {
+   "name": "",
+   "codes": [
+    "198332",
+    "198334"
+   ]
+  }
+ },
+ "constraints": {
+  "segment": {
+   "OBR_DEV_51": [
+    {
+     "id": "OBR_DEV51_4",
+     "description": "( OBR-4.1 (Identifier) shall contain the value '69136' (Case Sensitive). AND OBR-4.2 (Text) shall contain the value 'MDC_OBS_ASSOCIATION_PATIENT_DEVICE' (Case Sensitive). AND OBR-4.3 (Name of Coding System) shall contain the value 'MDC' (Case Sensitive). )",
+     "assertion": {
+      "kind": "and",
+      "operands": [
+       {
+        "kind": "plainText",
+        "path": "4[1].1[1]",
+        "text": "69136",
+        "ignoreCase": false,
+        "atLeastOnce": false,
+        "notPresent": "pass"
+       },
+       {
+        "kind": "plainText",
+        "path": "4[1].3[1]",
+        "text": "MDC",
+        "ignoreCase": false,
+        "atLeastOnce": false,
+        "notPresent": "pass"
+       },
+       {
+        "kind": "plainText",
+        "path": "4[1].2[1]",
+        "text": "MDC_OBS_ASSOCIATION_PATIENT_DEVICE",
+        "ignoreCase": false,
+        "atLeastOnce": false,
+        "notPresent": "pass"
+       }
+      ]
+     }
+    }
+   ],
+   "PRT_PCD17_2-8-2": [
+    {
+     "id": "PRT_PCD_PCIM_2",
+     "description": "PRT-2 (Action Code) shall contain the value 'UC'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "2[1]",
+      "text": "UC",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "PRT_PCD_PCIM_4",
+     "description": "( PRT-4.1 (Identifier) shall contain the value 'AUT'. OR PRT-4.1 (Identifier) shall contain the value 'EQUIP'. OR PRT-4.1 (Identifier) shall contain the value 'RO'. )",
+     "assertion": {
+      "kind": "or",
+      "operands": [
+       {
+        "kind": "plainText",
+        "path": "4[1].1[1]",
+        "text": "EQUIP",
+        "ignoreCase": false,
+        "atLeastOnce": false,
+        "notPresent": "pass"
+       },
+       {
+        "kind": "plainText",
+        "path": "4[1].1[1]",
+        "text": "RO",
+        "ignoreCase": false,
+        "atLeastOnce": false,
+        "notPresent": "pass"
+       },
+       {
+        "kind": "plainText",
+        "path": "4[1].1[1]",
+        "text": "AUT",
+        "ignoreCase": false,
+        "atLeastOnce": false,
+        "notPresent": "pass"
+       }
+      ]
+     }
+    }
+   ],
+   "OBX_DEV_52": [
+    {
+     "id": "OBX_PCD_PCIM_3",
+     "description": "( OBX-3.1 (Identifier) shall contain the value '68487'. AND OBX-3.2 (Text) shall contain the value 'MDC_ATTR_EVT_COND'. AND OBX-3.3 (Name of Coding System) shall contain the value 'MDC'. )",
+     "assertion": {
+      "kind": "and",
+      "operands": [
+       {
+        "kind": "plainText",
+        "path": "3[1].1[1]",
+        "text": "68487",
+        "ignoreCase": false,
+        "atLeastOnce": false,
+        "notPresent": "pass"
+       },
+       {
+        "kind": "plainText",
+        "path": "3[1].3[1]",
+        "text": "MDC",
+        "ignoreCase": false,
+        "atLeastOnce": false,
+        "notPresent": "pass"
+       },
+       {
+        "kind": "plainText",
+        "path": "3[1].2[1]",
+        "text": "MDC_ATTR_EVT_COND",
+        "ignoreCase": false,
+        "atLeastOnce": false,
+        "notPresent": "pass"
+       }
+      ]
+     }
+    },
+    {
+     "id": "OBX_PCD_PCIM_2",
+     "description": "OBX-2 (Value Type) shall contain the value 'CWE'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "2[1]",
+      "text": "CWE",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    }
+   ],
+   "MSH_DEV52": [
+    {
+     "id": "MSH_DEV51-9.2",
+     "description": "MSH-9.2 (Trigger Event) shall contain the value 'R01'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "9[1].2[1]",
+      "text": "R01",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV51-9.3",
+     "description": "MSH-9.3 (Message Structure) shall contain the value 'ORU_R01'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "9[1].3[1]",
+      "text": "ORU_R01",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV51-15",
+     "description": "MSH-15 (Accept Acknowledgment Type) shall contain the value 'AL'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "15[1]",
+      "text": "AL",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV51-9.1",
+     "description": "MSH-9.1 (Message Code) shall contain the value 'ORU'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "9[1].1[1]",
+      "text": "ORU",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV51-21",
+     "description": "( At least one occurrence of MSH-21.4 (Universal ID Type) shall contain the value 'ISO' (Case Sensitive). AND At least one occurrence of MSH-21.3 (Universal ID) shall contain the value '1.3.6.1.4.1.19376.1.6.1.52.1' (Case Sensitive). )",
+     "assertion": {
+      "kind": "and",
+      "operands": [
+       {
+        "kind": "plainText",
+        "path": "21[*].4[1]",
+        "text": "ISO",
+        "ignoreCase": false,
+        "atLeastOnce": true,
+        "notPresent": "pass"
+       },
+       {
+        "kind": "plainText",
+        "path": "21[*].3[1]",
+        "text": "1.3.6.1.4.1.19376.1.6.1.52.1",
+        "ignoreCase": false,
+        "atLeastOnce": true,
+        "notPresent": "pass"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MSH_DEV51-1",
+     "description": "MSH-1 (Field Separator) shall contain the value '|'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "1[1]",
+      "text": "|",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV51-2",
+     "description": "MSH-2 (Encoding Characters) shall contain the value '^~\\&'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "2[1]",
+      "text": "^~\\&",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    }
+   ]
+  },
+  "datatype": {
+   "DTM_PCD": [
+    {
+     "id": "DTM_PCD_DateTimeConstraint",
+     "description": "Element 'xxx' SHALL follow the Date/Time pattern 'YYYY[MM[DD[HH[MM[SS[.S[S[S[S]]]]]]]]][+/-ZZZZ]'.",
+     "assertion": {
+      "kind": "format",
+      "path": ".",
+      "regex": "^(\\d{4}|\\d{6}|\\d{8}|\\d{10}|\\d{12}|\\d{14}|\\d{14}\\.\\d|\\d{14}\\.\\d{2}|\\d{14}\\.\\d{3}|\\d{14}\\.\\d{4})([+-]\\d{4})?$",
+      "notPresent": "pass"
+     }
+    }
+   ],
+   "TM": [
+    {
+     "id": "TM_DateTimeConstraint",
+     "description": "The value SHALL follow the Date/Time pattern 'HH[MM[SS[.S[S[S[S]]]]]][+/-ZZZZ]'.",
+     "assertion": {
+      "kind": "format",
+      "path": ".",
+      "regex": "^(\\d{2}|\\d{4}|\\d{6}|\\d{6}\\.\\d|\\d{6}\\.\\d{2}|\\d{6}\\.\\d{3}|\\d{6}\\.\\d{4})([+-]\\d{4})?$",
+      "notPresent": "pass"
+     }
+    }
+   ],
+   "DTM_2-8-2": [
+    {
+     "id": "DTM_DateTimeConstraint",
+     "description": "The value SHALL follow the Date/Time pattern 'YYYY[MM[DD[HH[MM[SS[.S[S[S[S]]]]]]]]][+/-ZZZZ]'.",
+     "assertion": {
+      "kind": "format",
+      "path": ".",
+      "regex": "^(\\d{4}|\\d{6}|\\d{8}|\\d{10}|\\d{12}|\\d{14}|\\d{14}\\.\\d|\\d{14}\\.\\d{2}|\\d{14}\\.\\d{3}|\\d{14}\\.\\d{4})([+-]\\d{4})?$",
+      "notPresent": "pass"
+     }
+    }
+   ],
+   "DT": [
+    {
+     "id": "DT_DateTimeConstraint",
+     "description": "The value SHALL follow the Date/Time pattern 'YYYY[MM[DD]]'.",
+     "assertion": {
+      "kind": "format",
+      "path": ".",
+      "regex": "^(\\d{4}|\\d{6}|\\d{8})$",
+      "notPresent": "pass"
+     }
+    }
+   ],
+   "DTM": [
+    {
+     "id": "DTM_DateTimeConstraint",
+     "description": "The value SHALL follow the Date/Time pattern 'YYYY[MM[DD[HH[MM[SS[.S[S[S[S]]]]]]]]][+/-ZZZZ]'.",
+     "assertion": {
+      "kind": "format",
+      "path": ".",
+      "regex": "^(\\d{4}|\\d{6}|\\d{8}|\\d{10}|\\d{12}|\\d{14}|\\d{14}\\.\\d|\\d{14}\\.\\d{2}|\\d{14}\\.\\d{3}|\\d{14}\\.\\d{4})([+-]\\d{4})?$",
+      "notPresent": "pass"
+     }
+    }
+   ],
+   "EI_PCD": [
+    {
+     "id": "EI_1",
+     "description": "EI.4 (Universal ID Type) shall contain one of the values in the list: ['EUI-64','ISO','URN','L'] (Case Sensitive).",
+     "assertion": {
+      "kind": "stringList",
+      "path": "4[1]",
+      "values": [
+       "EUI-64",
+       "ISO",
+       "URN",
+       "L"
+      ],
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    }
+   ]
+  }
+ },
+ "predicates": {
+  "segment": {},
+  "datatype": {
+   "EI_PCD": [
+    {
+     "target": 2,
+     "trueUsage": "O",
+     "falseUsage": "RE",
+     "description": "If EI.4 (Universal ID Type) contain the value 'EUI-64'.",
+     "condition": {
+      "kind": "plainText",
+      "path": "4[1]",
+      "text": "EUI-64",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "fail"
+     }
+    }
+   ]
+  }
+ }
+}

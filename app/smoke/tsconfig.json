@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    // Node-side test code, not renderer code: no DOM globals of its own, but `page.evaluate` callbacks are typed
+    // against the browser lib, so DOM stays in.
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["."]
+}

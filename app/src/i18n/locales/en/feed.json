@@ -1,0 +1,53 @@
+{
+  "messages_one": "{{count}} message",
+  "messages_other": "{{count}} messages",
+  "autoScroll": "auto-scroll",
+  "message": "Message",
+  "gridLabel": {
+    "sent": "Sent messages",
+    "received": "Received messages"
+  },
+  "columns": {
+    "sent": "Sent",
+    "received": "Received",
+    "messageTime": "Message time",
+    "controlId": "Control ID",
+    "stream": "Stream",
+    "connection": "Connection",
+    "sender": "Sender",
+    "receiver": "Receiver",
+    "patientId": "Patient ID",
+    "type": "Type",
+    "bytes": "Bytes",
+    "ack": "ACK"
+  },
+  "aggregate": {
+    "streams": "All streams",
+    "connections": "All connections"
+  },
+  "filter": {
+    "placeholder": "Filter",
+    "label": "Filter messages",
+    "matches": "{{shown}} of {{total}} messages",
+    "noMatches": "No messages match the filter"
+  },
+  "view": {
+    "parsed": "Parsed",
+    "raw": "Raw"
+  },
+  "escapeLegend": "Escape sequences in this message",
+  "selectPrompt": {
+    "stream": "Select a stream to view its messages",
+    "receiver": "Select a connection to view its messages"
+  },
+  "a11y": {
+    "closeViewer": "Close message viewer",
+    "viewMode": "Message view"
+  },
+  "openFailed": {
+    "title": "This message could not be opened",
+    "noReason": "The service gave no reason.",
+    "dismiss": "Dismiss"
+  },
+  "ackSuspect": "{{code}} ({{issues}}!)"
+}

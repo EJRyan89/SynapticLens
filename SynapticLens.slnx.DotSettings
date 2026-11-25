@@ -1,0 +1,54 @@
+<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+
+	<!-- ReSharper/InspectCode inspections turned off for the whole solution, each with its reason.
+
+	     This is the InspectCode counterpart to dialling a rule down in .editorconfig: the repo bans in-source
+	     suppressions (RS0030 blocks [SuppressMessage]; a CI grep blocks #pragma), so a rule that is wrong for
+	     this codebase is turned off in one visible place rather than muted at 13 call sites. Anything not
+	     listed here is expected to be at zero, and the deadcode group gates on exactly that count.
+	-->
+
+	<!-- Every one of these is an `init`/`set` on a DTO deserialized from JSON by System.Text.Json. The accessor
+	     is called by reflection at runtime, which no static analysis can see, so ReSharper reports the property
+	     as never written. Verified rather than assumed: TransportConfigForm sends serverCertThumbprint /
+	     clientCertThumbprint / requireClientCert, and the getters are read by TcpTransport and HttpTransport
+	     when negotiating TLS. -->
+	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=UnusedAutoPropertyAccessor_002EGlobal/@EntryIndexedValue">DO_NOT_SHOW</s:String>
+
+	<!-- Same cause, positional-record form: the private records in IheMessageProfiles carry
+	     [property: JsonPropertyName(...)] and are populated by deserialization. A property nothing reads *yet*
+	     still has to exist for the resource's shape to round-trip, and it documents that schema. -->
+	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=NotAccessedPositionalProperty_002ELocal/@EntryIndexedValue">DO_NOT_SHOW</s:String>
+
+	<!-- Conflicts with a decision this repo already took deliberately. The analyzer audit rejected IDE0010 and
+	     IDE0072 on the grounds that an explicit arm is the record of a choice, not clutter — an unknown worker
+	     event is ignored on purpose, and the comment on the arm says so. Deleting the arm would delete the
+	     statement that the case was considered. -->
+	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=RedundantEmptySwitchSection/@EntryIndexedValue">DO_NOT_SHOW</s:String>
+
+	<!-- The one instance is the standard late-binding pattern: a callback needs the object being constructed,
+	     so the local is declared, captured, then assigned. ScheduleExecutorTests pauses the executor from
+	     inside its own first send, which is the only way to be provably between two slots; the comment there
+	     explains why the alternative (sleep until "about there") was flaky. -->
+	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=AccessToModifiedClosure/@EntryIndexedValue">DO_NOT_SHOW</s:String>
+
+	<!-- `remote?.ToString() ?? "fallback"` is one idiom used at three sites (HttpServerChannel and twice in
+	     TcpTransport) to name a peer for display. Only the HttpListener one trips this, because
+	     HttpListenerRequest.RemoteEndPoint is annotated non-null while Socket.RemoteEndPoint is not. Rewriting
+	     the odd one out to trust that annotation would split a uniform idiom across the transports and trade a
+	     harmless fallback string for a NullReferenceException if the annotation is optimistic. -->
+	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=ConditionalAccessQualifierIsNonNullableAccordingToAPIContract/@EntryIndexedValue">DO_NOT_SHOW</s:String>
+
+	<!-- Asks for `x is { } y` in place of `x is SomeType y`, on the grounds that the type test always succeeds
+	     for a non-null value. That is true, and it is also the opposite of this repo's gated preference for
+	     explicit types (IDE0008): `while (reader.ReadLine() is string line)` says what `line` is, and
+	     `is { } line` makes the reader infer it. The three sites read better with the type spelled out. -->
+	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=ConvertTypeCheckPatternToNullCheck/@EntryIndexedValue">DO_NOT_SHOW</s:String>
+
+	<!-- All eight sites are `.Produces<T>(StatusCodes.Status200OK)` in ApiEndpoints, and every one is followed
+	     on the next line by an explicit `.Produces(StatusCodes.Status404NotFound)` or `...Status400BadRequest`.
+	     The status code is the substance of these calls — they are the REST contract, and they generate
+	     openapi.json. Dropping the 200 because it happens to be the default would leave a pair where one code
+	     is spelled out and the other has to be known, which is harder to read, not easier. -->
+	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=RedundantArgumentDefaultValue/@EntryIndexedValue">DO_NOT_SHOW</s:String>
+</wpf:ResourceDictionary>

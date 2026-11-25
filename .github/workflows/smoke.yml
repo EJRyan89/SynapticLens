@@ -1,0 +1,254 @@
+name: Smoke
+
+# The functional smoke suite: Playwright driving the *packaged* Electron app through each partnered pair.
+# Separate from monitoring.yml because the two have opposite standing — this gates a merge on `windows-latest`,
+# monitoring reports on ubuntu, and keeping them apart is what lets one block while the other cannot.
+#
+# **Pull requests only, deliberately.** The one thing a scheduled run would add is environment drift — a runner
+# image, an Electron or Playwright bump. That gap is accepted: drift only matters when something is about to
+# ship, and a pull request is that moment, so the next one pays the detection cost rather than a weekly run
+# paying it at a 2x multiplier whether or not anything changed.
+#
+# **The macOS job is dispatch-only, and opt-in even then** — see `smoke-macos` for why.
+on:
+  pull_request:
+  # Manual on-demand runs — the way to ask for a drift check deliberately. A plain dispatch runs Windows and
+  # Linux; ticking `macos` adds the macOS job, which nothing else ever runs.
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also run the suite against the packaged macOS app (billed at the macOS rate)
+        type: boolean
+        default: false
+
+# Superseding pays most here, because `windows-latest` bills at **2x**: a superseded run of this workflow is the
+# most expensive wasted work in the pipeline, and that follows from the multiplier rather than from any
+# measurement.
+#
+# **Its share of the bill is deliberately not quoted here**: the cancellation, the Linux job and
+# documentation-only gating all move it. What the Windows job costs is measured on the job itself, where the
+# decision to keep it is argued.
+#
+# Guarded on the event so a deliberate `workflow_dispatch` run is never cancelled by a push to the branch it
+# shares `github.ref` with.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Duplicated from ci.yml rather than shared: a workflow cannot `needs:` a job in another workflow, and the
+  # alternative — a reusable workflow — buys less than it costs for six lines. The decision itself is not
+  # duplicated; both call the same unit-tested script.
+  changes:
+    # Named apart from ci.yml's identical job on purpose: a required status check is matched by job name, so two
+    # jobs sharing one would be ambiguous the moment either is required.
+    name: Evaluate Smoke Test Scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # deadlock guard
+    # The Dependabot gate, and it lives on this job alone. `vars` and the event payload are both readable
+    # before any runner is allocated, so a gated-off pull request allocates nothing: this job skips, every other
+    # job in the file `needs:` it, and a job whose dependency skipped skips too — zero jobs, zero billed
+    # minutes, on every commit and every rebase. Deciding inside this job's *steps* instead would cost a
+    # rounded-up minute per push just to decide to do nothing, and twice over, since smoke.yml carries its own
+    # copy of this job.
+    #
+    # Default-off with no variable created: an unset `vars.RUN_DEPENDABOT_CI` is the empty string. Flip it with
+    # `gh variable set RUN_DEPENDABOT_CI --body true` and re-run — it is read at run time, so no new commit and
+    # no rebase is needed. Keyed on `github.event.pull_request.user.login` rather than `github.actor`, because
+    # on a re-run or a label event the actor is whoever acted, not the pull request's author.
+    #
+    # `app/scripts/check-workflow-rules.mjs` fails the build if any job here stops declaring `needs: changes`.
+    # Such a job would run on a gated-off Dependabot pull request and nothing else would notice.
+    if: >-
+      github.event.pull_request.user.login != 'dependabot[bot]' ||
+      vars.RUN_DEPENDABOT_CI == 'true'
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+          fetch-depth: 0
+      - id: scope
+        run: node app/scripts/changed-scope.mjs ${{ github.event.pull_request.base.sha }}
+
+  smoke:
+    name: Smoke Test
+    # Skipped for a documentation-only change. This is the job the filter exists for: the longest job on a Windows
+    # runner, billed at double, to package an Electron app and drive it — none of which prose can affect. On a
+    # manual `workflow_dispatch` run there is no pull request to compare against, the script answers false, and
+    # the suite runs in full — which is what makes dispatch a usable way to ask for a deliberate drift check.
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    # Windows is required for the *Windows* artefact: win-unpacked and its NSIS installer only exist here, and
+    # that is what this job drives. `smoke-linux` and `smoke-macos` below run the same flows against their own
+    # platforms' artefacts.
+    #
+    # **It stays on every pull request, and what that costs was measured before deciding** — the largest share
+    # of CI spend, at 2x the rate; design.md, "Functional smoke suite", has the figures and how to re-take them.
+    # Kept anyway, because it is the only coverage of the NSIS installer, win-unpacked, the `.exe` apphosts and
+    # `WindowsCertificateStore`, which has no unit coverage at all, and because narrowing it to "only when
+    # Windows-specific paths change" would decide a packaging failure is a thing prose cannot cause — which
+    # documentation-only gating already covers, and further narrowing would have to be argued against a real
+    # miss rather than a saving.
+    #
+    # The packaged branch of apiLauncher.cjs is not a reason for Windows: it takes the platform as an argument,
+    # and both cases are unit-tested.
+    runs-on: windows-latest
+    timeout-minutes: 30 # deadlock guard
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # Electron and winCodeSign are fetched from GitHub releases; on a cold runner that is a reliable source of
+      # intermittent failure which would present as smoke flake rather than as what it is. Cache the downloads
+      # only — never win-unpacked itself, which is ~488 MB and invalidated by every source change, so it would
+      # cost the upload on each run and essentially never hit.
+      - name: Cache electron-builder downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~\AppData\Local\electron-builder\Cache
+          key: electron-builder-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}
+          restore-keys: electron-builder-${{ runner.os }}-
+
+      # Packages first, then runs the suite. Always repackages: packaging is cheap enough that a staleness check
+      # would buy nothing and could be wrong, and smoke-testing a stale build is a correctness
+      # failure wearing a passing badge.
+      - run: ./scripts/check.ps1 -Group smoke
+        shell: pwsh
+
+      # The app's own stdout/stderr and Playwright's traces. A red run with no log is a red run that gets
+      # ignored, and nobody is watching the machine this executes on.
+      - name: Upload Playwright output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-results
+          path: app/test-results/
+
+  # The same suite against the Linux artefact. It packaged here from the start of this job's life; now it runs.
+  #
+  # `xvfb-run` is the whole reason this is not simply the Windows step with a different runs-on: Electron needs
+  # a display, and a headless runner has none. `--auto-servernum` picks a free server number so two jobs on one
+  # runner cannot collide.
+  #
+  # Two things this covers that nothing else does. It is the only end-to-end exercise of
+  # `FileCertificateSource` — every other test of it is a unit test — and it is the only thing that starts a
+  # packaged Linux app at all, which is what proves apiLauncher.cjs resolves the extensionless apphost in
+  # practice rather than only in a unit test.
+  #
+  # `ubuntu-latest` bills at 1x against Windows's 2x, so this is the cheap half of the matrix.
+  smoke-linux:
+    name: Smoke Test (Linux)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    # Deadlock guard, matching the Windows job rather than tuned: this now packages *and* runs the suite, and
+    # there is no measured Linux figure yet to size it against. Worth revisiting once a few runs have reported.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # Electron itself is still fetched from GitHub releases even for a `dir` build, so the same cold-runner
+      # flakiness applies as on the Windows job. Cache the downloads only, never the unpacked output.
+      - name: Cache electron-builder downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/electron-builder
+          key: electron-builder-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}
+          restore-keys: electron-builder-${{ runner.os }}-
+
+      # Packages then runs, exactly as the Windows job does — the group is the same, only the display plumbing
+      # differs. `xvfb-run` wraps the whole thing rather than the Playwright step alone because check.ps1 owns
+      # the ordering, and splitting it here would be the workflow re-deriving what the script already decides.
+      - run: xvfb-run --auto-servernum pwsh -NoProfile -File ./scripts/check.ps1 -Group smoke
+        shell: bash
+
+      # Same reasoning as the Windows job: a red run on a machine nobody watches needs the app's own output.
+      - name: Upload Playwright output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-results-linux
+          path: app/test-results/
+
+  # The same suite against the packaged macOS app — `mac-arm64/SynapticLens.app`, ad-hoc signed. It is the only
+  # thing that starts that bundle at all, so it is what proves the signature lets Apple Silicon launch it, that
+  # apiLauncher.cjs finds the API under `Contents/Resources`, and that the worker apphost resolves there.
+  #
+  # **Dispatch-only, and opt-in even then**: it runs when Smoke is dispatched with `macos` ticked, never on a
+  # pull request, so it is not a merge gate. macOS minutes bill at roughly ten times the Linux rate on a private
+  # repository, and nothing a pull request usually changes is macOS-specific — the backend runs on every pull
+  # request through ci.yml's Linux jobs, and `smoke-linux` drives the same non-Windows paths. Dispatch it
+  # against a branch that touches packaging, the Electron shell or the certificate source:
+  # `gh workflow run smoke.yml --ref <branch> -f macos=true`.
+  #
+  # Otherwise the Linux job's shape, minus `xvfb-run`: a macOS runner has a display.
+  smoke-macos:
+    name: Smoke Test (macOS)
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' && inputs.macos
+    # `macos-latest` is Apple Silicon, which is the only macOS target `build.mac` declares.
+    runs-on: macos-latest
+    # Deadlock guard, matching the other two rather than tuned: there is no macOS figure to size it against.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # Same cold-runner reasoning as the other two jobs. Cache the downloads only, never the packaged bundle.
+      - name: Cache electron-builder downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/electron-builder
+          key: electron-builder-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}
+          restore-keys: electron-builder-${{ runner.os }}-
+
+      # Packages then runs, exactly as the other two jobs do.
+      - run: ./scripts/check.ps1 -Group smoke
+        shell: pwsh
+
+      # Same reasoning as the other two: a red run on a machine nobody watches needs the app's own output.
+      - name: Upload Playwright output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-results-macos
+          path: app/test-results/

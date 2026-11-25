@@ -1,0 +1,136 @@
+{
+  "title": "Settings",
+  "nodes": {
+    "general": "General",
+    "hl7": "HL7"
+  },
+  "tabs": {
+    "general": "General",
+    "simulator": "Simulator",
+    "receiver": "Receiver",
+    "theme": "Theme"
+  },
+  "sections": {
+    "appearance": "Appearance",
+    "language": "Language",
+    "session": "Session",
+    "standard": "Standard",
+    "fieldPath": "Field-path notation",
+    "messageLibrary": "Message library",
+    "connectionDefaults": "Connection defaults",
+    "feedColumns": "Columns",
+    "feedBuffer": "Buffer",
+    "patientId": "Patient identifier",
+    "landing": "Landing page"
+  },
+  "feedColumnsHint": "Choose which columns the live message feed shows, and in what order. The Simulator and Receiver feeds are configured separately.",
+  "feedBufferHint": "Bound how much the live feed retains, to keep memory in check on long or looping runs. The count shown in the feed header is what's currently held.",
+  "feedBuffer": {
+    "mode": "Limit by",
+    "modes": {
+      "unlimited": "Unlimited",
+      "messages": "Message count",
+      "time": "Time window",
+      "memory": "Memory"
+    },
+    "units": {
+      "messages": "Messages to keep",
+      "minutes": "Minutes to keep",
+      "megabytes": "Megabytes to keep"
+    }
+  },
+  "feedColumns": {
+    "moveUp": "Move {{column}} up",
+    "moveDown": "Move {{column}} down",
+    "minOne": "At least one column must be shown.",
+    "reset": "Reset to defaults",
+    "copyFrom": {
+      "simulator": "Copy from Simulator",
+      "receiver": "Copy from Receiver"
+    }
+  },
+  "standardHint": "The HL7 version SynapticLens validates and generates against, and which IHE constraints apply on top. Defaults to v2.6, the version the IHE PCD device profiles are built on.",
+  "fieldPathHint": "How field positions are shown in the message viewer and validation output. Both forms are equivalent; standards references always follow the standard's own dash notation.",
+  "notations": {
+    "dot": "Dot — MSH.7",
+    "dash": "Dash — MSH-7"
+  },
+  "theme": "Theme",
+  "themes": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "custom": "Custom"
+  },
+  "systemHint": "System follows your OS appearance.",
+  "language": "Display language",
+  "languages": {
+    "en": "English",
+    "pseudo": "Pseudo (accented English)"
+  },
+  "languageHint": "Pseudo mode accents and brackets every string — a quick way to spot text that isn't translated yet.",
+  "restoreTabs": "Restore tabs on launch",
+  "restoreTabsHint": "Reopens your tabs (type, name, order) next launch. Stream, capture and import state are not restored.",
+  "persistSplit": "Remember feed/detail split position",
+  "persistSplitHint": "Keeps the divider between the message feed and the detail pane where you left it, across opens and launches. Off by default, so it resets to the standard split each time.",
+  "libraryFolder": "Message library folder",
+  "browse": "Browse…",
+  "libraryHint": "Where reusable HL7 messages and streams are stored for simulation. Defaults to a subfolder of your app data; set any directory.",
+  "simulatorConnectionHint": "Pre-filled when a new stream's connection is configured.",
+  "receiverConnectionHint": "Pre-filled when a new receiver is started.",
+  "a11y": {
+    "close": "Close settings",
+    "modules": "Settings modules",
+    "sections": "Settings sections"
+  },
+  "patientIdHint": "How much of PID-3 the live feeds show. This affects the feeds only — opening a message always shows it in full, because inspecting messages is what the tool is for.",
+  "patientIdDisplays": {
+    "full": "Show in full",
+    "masked": "Mask"
+  },
+  "landingLayout": "Layout",
+  "landingHint": "What the landing page shows when no workspace is open.",
+  "landingLayouts": {
+    "cards": "Workspace types",
+    "cardsAndRecent": "Types and recent"
+  },
+  "customHint": "Your own palette, edited on the Theme tab.",
+  "themeEditor": {
+    "themesTitle": "Your themes",
+    "themesHint": "The selected theme is the one you edit below, and the one Custom shows.",
+    "untitled": "Untitled theme",
+    "name": "Name",
+    "new": "New",
+    "newName": "New theme",
+    "duplicate": "Duplicate",
+    "copyName": "{{name}} (copy)",
+    "delete": "Delete",
+    "confirmDelete": "Delete the theme “{{name}}”? This cannot be undone.",
+    "inactiveTitle": "Not in use",
+    "inactiveHint": "These colours are saved, but the app is showing a built-in theme. Switch to the custom palette to see your edits as you make them.",
+    "activate": "Use this palette",
+    "baseTitle": "Base palette",
+    "baseHint": "Colours you do not set are taken from this theme, and follow it if it changes.",
+    "contrastTitle": "Contrast",
+    "contrastHint": "Text is checked against every surface it can appear on, at the WCAG AA ratio of 4.5:1. Failures are reported, never blocked — the check is deliberately cautious and cannot know your layout or your eyesight.",
+    "contrastClear": "Every pairing meets AA.",
+    "contrastFailing": "{{count}} pairing is below AA.",
+    "contrastFailing_other": "{{count}} pairings are below AA.",
+    "contrastPair": "--{{token}} on --{{background}}: {{ratio}}",
+    "groups": {
+      "surfaces": "Surfaces",
+      "text": "Text",
+      "accent": "Accent",
+      "status": "Status",
+      "syntax": "HL7 syntax"
+    },
+    "reset": "Reset",
+    "fileTitle": "Share a theme",
+    "fileHint": "Export writes a JSON file you can keep or pass on. Import adds the file as a new theme, never replacing one you have; anything it does not recognise is listed rather than silently dropped.",
+    "export": "Export…",
+    "import": "Import…",
+    "importRejected": "Ignored: {{items}}"
+  },
+  "applyClaimedTarget": "Check against the target a message set claims",
+  "applyClaimedTargetHint": "When a set’s messages name their profile in MSH-21, the Validator checks against that target straight away. Off, it offers the target with a button instead."
+}

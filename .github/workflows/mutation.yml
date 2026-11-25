@@ -1,0 +1,93 @@
+name: Mutation
+
+# The full mutation run over Hl7.Core, enforcing the floor in tests/SynapticLens.Hl7.Core.Tests/stryker-config.json.
+#
+# **Its own workflow because a cron applies to the whole file**, which is the same reason smoke.yml is separate
+# from monitoring.yml. The dependency scan in monitoring.yml genuinely wants weekly — advisories publish
+# continuously against code that has not changed — while this does not, so sharing one schedule would price the
+# cheap job at the expensive one's cadence.
+#
+# **Monthly, not weekly, because the per-pull-request `--since` job took over the urgent half.** That one asks
+# whether a change arrived untested, at the point it arrives; this one enforces the codebase floor and catches
+# accumulation that slipped past it. A codebase mutation score moves slowly, and weekly resolution on a
+# slow-moving number is four times the cost for the same answer.
+on:
+  schedule:
+    - cron: "0 6 1 * *" # 06:00 UTC on the 1st
+  workflow_dispatch: {} # manual on-demand runs — the way to ask for the number between schedules
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: Mutation Testing
+    runs-on: ubuntu-latest
+    # Deadlock guard, sized from the runner rather than from a workstation: on two processors this run takes
+    # well over an hour, not the few minutes a 24-core machine sees, which is why a guard taken from a
+    # workstation killed the first scheduled run a quarter of the way in. The slack over the measured duration
+    # is deliberate — this runs monthly, so the cost of slack is runner minutes on a genuine hang and the cost
+    # of being tight is another month with the floor unenforced.
+    #
+    # The duration, the score, the mutant counts and the date they were taken are in docs/reference/design.md,
+    # which is their one home — an undated copy of a measurement here is the trap that file already records
+    # against ci.yml, and nothing re-measures a comment.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - run: ./scripts/check.ps1 -Group mutation
+        shell: pwsh
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: tests/SynapticLens.Hl7.Core.Tests/StrykerOutput/**/reports/**
+
+  # **A scheduled run has no reader, and this is the signal it otherwise lacks.** GitHub's only default is an
+  # email to the workflow's last committer, which is nothing the repository shows. Both halves of that have now
+  # bitten: monitoring.yml was red for three days in August, and the first run of this workflow to reach a
+  # runner was killed by its own timeout guard and sat unread for two.
+  notify:
+    name: Report Failure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # deadlock guard; two API reads and one write
+    needs: [mutation]
+    # **`always()`, not `failure()`, and that is the finding rather than a style choice.** A job killed by
+    # `timeout-minutes` concludes **`cancelled`**, not `failed`, so `failure()` would have missed the exact run
+    # this job exists for — and `!cancelled()` is false for it too. The cost is that cancelling a
+    # `workflow_dispatch` run by hand also reports; this workflow is schedule-plus-dispatch only, the dispatch
+    # is rare, and an issue closed in one click is the cheaper failure. The `skipped` clause is unreachable
+    # today and kept deliberately: if this job ever gains a filter, a skip must not be reported as a failure.
+    if: ${{ always() && needs.mutation.result != 'success' && needs.mutation.result != 'skipped' }}
+    # Narrower than it looks: `contents: read` checks the script out, `actions: read` is what lets it name the
+    # jobs that did not succeed, and `issues: write` is the one thing opening the report needs. Scoped to this
+    # job, so none of it materialises on the run that succeeded.
+    #
+    # **`actions: read` is here because an explicit block sets every scope it omits to `none`.** Without it the
+    # jobs endpoint answers 403 and the report goes out saying the job list could not be established — which is
+    # the fallback working, not a reason to leave the scope out.
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # this job authenticates with GH_TOKEN below, not with .git/config
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Open or update the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node app/scripts/report-scheduled-failure.mjs "${{ github.workflow }}" "${{ needs.mutation.result }}"

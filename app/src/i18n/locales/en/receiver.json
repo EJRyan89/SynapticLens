@@ -1,0 +1,35 @@
+{
+  "newReceiver": "New receiver",
+  "noneYet": "No receivers yet. Start receiver listens on {{where}}. Point a sender at it — a Simulator tab will do.",
+  "listensOn": {
+    "thisMachine": "{{protocol}} port {{port}} on this machine only",
+    "everyInterface": "{{protocol}} port {{port}} on every network interface",
+    "address": "{{protocol}} port {{port}} on {{address}}"
+  },
+  "captureFile": "Capture file path",
+  "captureFilePlaceholder": "optional",
+  "browse": "Browse…",
+  "validateOnReceive": "Validate on receive",
+  "startReceiver": "Start receiver",
+  "promoted_one": "Added {{count}} message as a source (id {{id}}). The Simulator can replay it.",
+  "promoted_other": "Added {{count}} messages as a source (id {{id}}). The Simulator can replay it.",
+  "stats": "{{messages}} msgs · {{connections}} conns",
+  "saveAsSource": "Save as source",
+  "removeReceiver": "Remove receiver",
+  "controls": {
+    "start": "Start",
+    "stop": "Stop",
+    "edit": "Edit connection"
+  },
+  "error": "Error",
+  "captureFull": "Capture stopped — file limit reached",
+  "captureFailed": "Capture stopped — the capture file could not be written",
+  "rotation": {
+    "maxFileKb": "Max file (kB)",
+    "maxFiles": "Max files",
+    "unlimited": "unlimited",
+    "whenFull": "When full",
+    "dropOldest": "Drop oldest",
+    "stopCapturing": "Stop capturing"
+  }
+}

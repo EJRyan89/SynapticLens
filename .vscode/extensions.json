@@ -1,0 +1,13 @@
+{
+  // Recommended extensions for this repo. VS Code prompts to install these on open.
+  "recommendations": [
+    // Frontend (app/) Vitest tests in the Test Explorer — gutter run/debug, watch, per-test results,
+    // mirroring how C# Dev Kit surfaces the xUnit tests. Auto-detects app/vite.config.js's `test` block.
+    "vitest.explorer",
+    // C# / .NET: solution + xUnit test discovery for the backend (the .slnx at the repo root).
+    "ms-dotnettools.csdevkit",
+    // Lint + format parity with the CI gates (eslint . / prettier --check).
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode"
+  ]
+}

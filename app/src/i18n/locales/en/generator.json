@@ -1,0 +1,83 @@
+{
+  "newSet": "New message set",
+  "msgType": "Message type",
+  "count": "How many",
+  "intervalMs": "Spacing (ms)",
+  "target": "Conformance target",
+  "targetHint": "What to generate for. The output is expected to validate clean against this, and the verdict is shown beside it. The message types on offer narrow to the ones this target admits.",
+  "noTypesForTarget": "This conformance target admits no message type SynapticLens can synthesize yet. Change the target, or drop a profile.",
+  "typesUnavailable": "The message types for this target could not be loaded, so none are listed. Nothing is being claimed about the target — the request failed before it said anything about it.",
+  "messageContent": "Message content",
+  "defaultPlaceholder": "Leave blank for the default",
+  "fields": {
+    "sendingApplication": "Sending application (MSH-3)",
+    "sendingFacility": "Sending facility (MSH-4)",
+    "receivingApplication": "Receiving application (MSH-5)",
+    "receivingFacility": "Receiving facility (MSH-6)",
+    "patientId": "Patient identifier (PID-3)",
+    "patientFamilyName": "Family name (PID-5)",
+    "patientGivenName": "Given name (PID-5)",
+    "patientBirthDate": "Date of birth (PID-7)",
+    "patientSex": "Administrative sex (PID-8)",
+    "sexUnset": "Not stated",
+    "patientStreet": "Street address (PID-11)",
+    "patientCity": "City (PID-11)",
+    "patientState": "State or province (PID-11)",
+    "patientPostalCode": "Postal code (PID-11)",
+    "patientPhone": "Home phone (PID-13)"
+  },
+  "sex": {
+    "Female": "Female",
+    "Male": "Male",
+    "Other": "Other",
+    "Unknown": "Unknown",
+    "Ambiguous": "Ambiguous",
+    "NotApplicable": "Not applicable"
+  },
+  "demographics": {
+    "title": "Patient demographics",
+    "hint": "All optional, and left out of the message entirely when blank — unlike the fields above, which fall back to a working default. Give the phone as digits; the address and phone are assembled into their HL7 composites for you.",
+    "placeholder": "Leave blank to omit"
+  },
+  "optionalSegments": {
+    "title": "Standard optional segments",
+    "hint": "Segments the conformance target's profile publishes a position for without requiring one. Each is added at that published position, so the order they are ticked in does not matter — give it content through the field rows below, by path (PV1.3). Unlike a locally defined segment, one of these costs the verdict nothing. What is on offer narrows to the target and the message type.",
+    "none": "This target and message type publish no optional position to add. Change either, and what is on offer changes with it.",
+    "unavailable": "The optional segments for this target and message type could not be loaded, so none are listed. Nothing is being claimed about the target — the request failed before it said anything about it."
+  },
+  "instances": {
+    "title": "How many of each segment",
+    "hint": "Segments the message can carry more than one of, under this target and message type — required ones always, optional ones once ticked. Each instance is placed where the one would be and numbered in order; give each its content through the field rows below, by path — OBX[2].5 is the second OBX. The bound comes from the conformance target's structure.",
+    "none": "Nothing this message carries can repeat under this target and message type.",
+    "atMost": "(at most {{max}})",
+    "noLimit": "(no limit)"
+  },
+  "localSegments": {
+    "title": "Locally defined segments",
+    "hint": "Z-segments carried after the ones the message structure requires, in the order listed. Each is added bare — give it content through the field rows below, by path (ZXT.3). The number beside an id is how many of it each message carries; reach the second as ZXT[2].3. Whether an id counts as local depends on the conformance target, so an id that does not is refused with the reason.",
+    "id": "Segment id",
+    "idPlaceholder": "ZXT",
+    "add": "Add a segment",
+    "remove": "Remove this segment",
+    "count": "How many of this segment"
+  },
+  "substitutions": {
+    "title": "Other fields",
+    "hint": "Set any field by path — OBX.5, PID.5.1, PID.3[2], or OBX[2].5 for the second OBX. Applied after the message is built, so an edit here can leave the conformance target; the verdict beside the output reports it either way. Uniform puts one value on every message; Cycle takes the values in turn, one per line, which is how a set carries several patients or devices.",
+    "path": "Field path",
+    "mode": "How the values apply",
+    "value": "Value",
+    "pathPlaceholder": "OBX.5",
+    "valuePlaceholder": "Value for every message",
+    "cyclePlaceholder": "One value per line",
+    "add": "Add a field",
+    "remove": "Remove this field",
+    "notApplied": "Some fields could not be set. A path can only reach a segment the message already has, and an instance of it the message carries:",
+    "andMore": "(also in {{count}} more)"
+  },
+  "generate": "Generate",
+  "addedToLibrary": "Added to the sources as {{name}}.",
+  "nothingYet": "Choose a message type and generate a set. It is added to the sources, ready to replay or validate.",
+  "error": "Generation failed.",
+  "onlyType": "{{target}} admits only {{type}}. Change the conformance target to generate other types."
+}

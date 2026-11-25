@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- References the domain/library assemblies to inspect (not Api — Api is allowed to depend on all). -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SynapticLens.Core\SynapticLens.Core.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Core\SynapticLens.Hl7.Core.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Analyzer\SynapticLens.Hl7.Analyzer.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Generator\SynapticLens.Hl7.Generator.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Simulator\SynapticLens.Hl7.Simulator.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Receiver\SynapticLens.Hl7.Receiver.csproj" />
+    <ProjectReference Include="..\..\src\SynapticLens.Hl7.Worker\SynapticLens.Hl7.Worker.csproj" />
+    <ProjectReference Include="..\SynapticLens.TestSupport\SynapticLens.TestSupport.csproj" />
+  </ItemGroup>
+
+</Project>

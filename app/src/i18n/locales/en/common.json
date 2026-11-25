@@ -1,0 +1,123 @@
+{
+  "actions": {
+    "settings": "Settings",
+    "startAll": "Start All",
+    "stopAll": "Stop All"
+  },
+  "a11y": {
+    "rename": "Rename",
+    "newTab": "New tab",
+    "closeTab": "Close tab",
+    "workspaceTabs": "Open workspaces",
+    "editConnection": "Edit connection",
+    "aboutTopic": "About {{topic}}"
+  },
+  "tabs": {
+    "renameHint": "Double-click to rename"
+  },
+  "workspace": {
+    "new": "New {{type}}",
+    "newArrow": "New {{type}} →"
+  },
+  "types": {
+    "Simulator": {
+      "name": "Simulator",
+      "description": "Replay HL7 message streams to a TCP / UDP / HTTP endpoint with accurate timing."
+    },
+    "Receiver": {
+      "name": "Receiver",
+      "description": "Listen for inbound HL7, send ACKs, and capture to a live feed and/or a file."
+    },
+    "Generator": {
+      "name": "Generator",
+      "description": "Synthesize a conformant message set from a spec, ready to replay or validate."
+    },
+    "Validator": {
+      "name": "Validator",
+      "description": "Check a message set against an HL7 version and the IHE profiles applied over it."
+    }
+  },
+  "landing": {
+    "title": "Welcome to SynapticLens",
+    "subtitle": "Choose what to start. You can open as many of each as you need.",
+    "tip": "Tip: use the ＋ in the tab bar to open more at any time.",
+    "sections": {
+      "recentSets": "Recent message sets",
+      "empty": "No message sets yet — import or generate one to see it here.",
+      "unavailable": "Could not read the message library — this list may be incomplete."
+    },
+    "actions": {
+      "replay": "Replay",
+      "validate": "Validate"
+    },
+    "size": {
+      "bytes": "{{value}} B",
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    },
+    "age": {
+      "justNow": "just now",
+      "minutes": "{{count}} min ago",
+      "hours": "{{count}} h ago",
+      "days": "{{count}} d ago"
+    }
+  },
+  "status": {
+    "backend": {
+      "failed": "The SynapticLens service could not start",
+      "exited": "The SynapticLens service stopped",
+      "why": {
+        "timeout": "It did not report that it was ready in time.",
+        "spawn": "It could not be launched: {{detail}}",
+        "exitCode": "It exited with code {{code}}.",
+        "exitSignal": "It was ended by signal {{signal}}."
+      },
+      "consequence": "Nothing can be sent, received or checked until it runs again, and the streams, receivers and sources it held are gone with it.",
+      "restart": "Restart SynapticLens"
+    },
+    "live": {
+      "reconnecting": "Reconnecting to live updates…",
+      "reconnectingBody": "Feeds and stream status are paused until the connection is back.",
+      "stopped": "Live updates stopped",
+      "stoppedBody": "Feeds and stream status will not update until the connection is back.",
+      "reconnect": "Reconnect"
+    },
+    "instance": {
+      "Idle": "Idle",
+      "Scheduled": "Scheduled",
+      "Listening": "Listening",
+      "Running": "Running",
+      "Paused": "Paused",
+      "Stopped": "Stopped",
+      "Complete": "Complete",
+      "Error": "Error",
+      "Connected": "Connected"
+    }
+  },
+  "crash": {
+    "workspace": {
+      "title": "This workspace stopped working",
+      "body": "Something in it failed unexpectedly. Reloading keeps its streams and receivers running; only what was on screen starts afresh.",
+      "reload": "Reload workspace",
+      "close": "Close tab"
+    },
+    "app": {
+      "title": "SynapticLens hit an unexpected error",
+      "body": "Part of the window failed while drawing, so what it shows may be wrong. Restarting starts afresh; streams, receivers and sources are lost with this session."
+    }
+  },
+  "notices": {
+    "openTabFailed": "The workspace could not be opened",
+    "renameTabFailed": "The tab could not be renamed",
+    "closeTabFailed": "The tab could not be closed",
+    "settingsNotSaved": "Your settings were not saved",
+    "settingsNotRead": "Your settings could not be read, so the defaults are in use",
+    "sessionNotSaved": "Your open tabs were not saved for next time",
+    "sessionNotRead": "Your tabs from last time could not be read",
+    "sessionNotRestored": "Your tabs from last time could not be reopened",
+    "themeNotSaved": "The theme file was not saved",
+    "dismiss": "Dismiss"
+  },
+  "save": "Save",
+  "cancel": "Cancel"
+}

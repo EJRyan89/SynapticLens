@@ -1,0 +1,23 @@
+{
+  // Tracked on purpose (`.gitignore` keeps only settings.json personal). Background launcher used by
+  // "Debug SynapticLens (desktop)": runs the full app (Vite + Electron + API) with Electron's main inspector
+  // on :9229, and signals "ready" once that inspector line appears so the debugger attaches at the right moment.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Launch SynapticLens (debug)",
+      "type": "npm",
+      "script": "start:debug",
+      "path": "app",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "\\[dev\\] Starting Vite",
+          "endsPattern": "Debugger listening on ws://127\\.0\\.0\\.1:9229"
+        }
+      }
+    }
+  ]
+}

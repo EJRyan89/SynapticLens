@@ -1,0 +1,297 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# C#
+#
+# Organised as themed groups, each holding its style option(s) *and* the diagnostics that give them a severity,
+# sorted by rule id within the group. Keeping an option next to its diagnostic is deliberate: when the two live
+# apart, a setting has two plausible homes and ends up in both (which is how a duplicate brace-placement key got
+# in here once already). Severity is always stated as `dotnet_diagnostic.<id>.severity`, never as an
+# `= value:severity` suffix, so there is one spelling to search for.
+#
+# `indent_size` is inherited from [*] and is not restated.
+[*.cs]
+
+# --- Types over inference -----------------------------------------------------------------------------------
+# Explicit types everywhere. Only IDE0008 ("use explicit type") can fire, since all three options prefer it;
+# IDE0007 ("use var") is its mirror and stays off. Anonymous types still use `var` and are never flagged.
+csharp_style_var_for_built_in_types = false
+csharp_style_var_when_type_is_apparent = false
+csharp_style_var_elsewhere = false
+dotnet_diagnostic.IDE0008.severity = warning   # use explicit type instead of 'var'
+
+# --- Whitespace, braces and layout --------------------------------------------------------------------------
+# IDE0055 gates every formatting option below at build time, so layout is enforced rather than merely tidied by
+# whoever remembers to run the formatter. `all` is the full set of 12 brace constructs; listing them
+# individually says exactly the same thing.
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = true
+csharp_prefer_braces = true
+dotnet_diagnostic.IDE0011.severity = warning   # always use braces, even on one-line if/else/for/foreach/while
+dotnet_diagnostic.IDE0055.severity = warning   # formatting: braces, indentation, blank lines, using order
+
+# --- Usings and namespaces ----------------------------------------------------------------------------------
+# The namespace-matches-folder rule is gated specifically because dependencies point one way
+# (Core -> Hl7.Core -> domains -> Api); a namespace that drifts from its folder hides which layer a type is in.
+csharp_using_directive_placement = outside_namespace
+dotnet_sort_system_directives_first = true
+csharp_style_namespace_declarations = file_scoped
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0005.severity = warning   # remove unnecessary usings (needs GenerateDocumentationFile)
+dotnet_diagnostic.IDE0065.severity = warning   # 'using' directives outside the namespace
+dotnet_diagnostic.IDE0130.severity = warning   # namespace must match folder structure
+dotnet_diagnostic.IDE0161.severity = warning   # file-scoped namespace declaration
+
+# --- Expression-bodied members ------------------------------------------------------------------------------
+# Applied to every construct rather than a subset, so the choice is never re-litigated per member kind.
+# Constructors included: they are single assignments or delegate to another constructor.
+csharp_style_expression_bodied_methods = true
+csharp_style_expression_bodied_constructors = true
+csharp_style_expression_bodied_operators = true
+csharp_style_expression_bodied_lambdas = true
+csharp_style_expression_bodied_local_functions = true
+dotnet_diagnostic.IDE0021.severity = warning   # constructors
+dotnet_diagnostic.IDE0022.severity = warning   # methods
+dotnet_diagnostic.IDE0023.severity = warning   # conversion operators
+dotnet_diagnostic.IDE0024.severity = warning   # operators
+dotnet_diagnostic.IDE0025.severity = warning   # properties
+dotnet_diagnostic.IDE0026.severity = warning   # indexers
+dotnet_diagnostic.IDE0027.severity = warning   # accessors
+dotnet_diagnostic.IDE0053.severity = warning   # lambdas
+dotnet_diagnostic.IDE0061.severity = warning   # local functions
+
+# --- Pattern matching and null handling ---------------------------------------------------------------------
+dotnet_diagnostic.IDE0016.severity = warning   # use throw expression
+dotnet_diagnostic.IDE0019.severity = warning   # pattern match instead of 'as' followed by a null check
+dotnet_diagnostic.IDE0020.severity = warning   # pattern match instead of 'is' followed by a cast
+dotnet_diagnostic.IDE0031.severity = warning   # use null propagation
+dotnet_diagnostic.IDE0066.severity = warning   # use switch expression
+dotnet_diagnostic.IDE0078.severity = warning   # use pattern matching
+dotnet_diagnostic.IDE0083.severity = warning   # use 'not' pattern
+dotnet_diagnostic.IDE0270.severity = warning   # use coalesce expression for a null check
+
+# --- Object creation and collections ------------------------------------------------------------------------
+csharp_style_implicit_object_creation_when_type_is_apparent = true
+dotnet_style_collection_initializer = true
+dotnet_diagnostic.IDE0017.severity = warning   # use object initializer
+dotnet_diagnostic.IDE0028.severity = warning   # use collection initializer
+dotnet_diagnostic.IDE0090.severity = warning   # 'new()' when the target type is apparent
+dotnet_diagnostic.IDE0300.severity = warning   # collection expression for array
+dotnet_diagnostic.IDE0301.severity = warning   # collection expression for empty
+dotnet_diagnostic.IDE0303.severity = warning   # collection expression for Create
+dotnet_diagnostic.IDE0304.severity = warning   # collection expression for builder
+dotnet_diagnostic.IDE0305.severity = warning   # collection expression for fluent (.ToList() -> [.. x])
+
+# --- Accessibility and immutability -------------------------------------------------------------------------
+dotnet_style_require_accessibility_modifiers = for_non_interface_members
+dotnet_style_qualification_for_field = false
+dotnet_style_qualification_for_property = false
+dotnet_diagnostic.IDE0003.severity = warning   # do not qualify with 'this.'
+dotnet_diagnostic.IDE0032.severity = warning   # use auto property
+dotnet_diagnostic.IDE0040.severity = warning   # require accessibility modifiers
+dotnet_diagnostic.IDE0044.severity = warning   # make field readonly
+dotnet_diagnostic.IDE0251.severity = warning   # member can be made 'readonly'
+
+# --- Dead code ----------------------------------------------------------------------------------------------
+# IDE0058 belongs to this family but is deliberately off — see the disabled block below.
+dotnet_diagnostic.IDE0051.severity = warning   # remove unused private member
+dotnet_diagnostic.IDE0052.severity = warning   # remove unread private member
+dotnet_diagnostic.IDE0059.severity = warning   # remove unnecessary value assignment (dead store)
+dotnet_diagnostic.IDE0060.severity = warning   # remove unused parameter
+dotnet_diagnostic.IDE0200.severity = warning   # remove unnecessary lambda (use a method group)
+
+# --- Small simplifications ----------------------------------------------------------------------------------
+dotnet_diagnostic.IDE0001.severity = warning   # simplify name
+dotnet_diagnostic.IDE0002.severity = warning   # simplify member access
+dotnet_diagnostic.IDE0004.severity = warning   # remove unnecessary cast
+dotnet_diagnostic.IDE0018.severity = warning   # inline variable declaration
+dotnet_diagnostic.IDE0034.severity = warning   # simplify 'default' expression
+dotnet_diagnostic.IDE0063.severity = warning   # use simple 'using' statement
+dotnet_diagnostic.IDE0074.severity = warning   # use compound assignment
+dotnet_diagnostic.IDE0075.severity = warning   # simplify conditional expression
+dotnet_diagnostic.IDE0180.severity = warning   # use tuple to swap values
+
+# --- Rules found by the analyzer audit ----------------------------------------------------------------------
+# These ship at *info*, so TreatWarningsAsErrors never saw them and only an IDE showed them. Escalated per id
+# (never by category) so a future analyzer release cannot break the build with rules nobody chose.
+dotnet_diagnostic.IDE0048.severity = warning   # add parentheses for clarity
+dotnet_diagnostic.IDE0062.severity = warning   # make local function static
+dotnet_diagnostic.IDE0120.severity = warning   # simplify LINQ expression
+dotnet_diagnostic.IDE0330.severity = warning   # use System.Threading.Lock over object
+dotnet_diagnostic.IDE0370.severity = warning   # suppression is unnecessary (redundant null-forgiving '!')
+dotnet_diagnostic.SYSLIB1045.severity = warning # use [GeneratedRegex] over new Regex(...)
+dotnet_diagnostic.ASP0027.severity = warning   # no hand-written 'public partial class Program' (SDK emits it)
+
+# Disabled: class primary constructors are not used here (records: positional; classes: explicit
+# ctors with private readonly fields — preserves the #region layout, readonly discipline, and
+# _field naming). Silence the "use primary constructor" nudge so it never fires.
+dotnet_diagnostic.IDE0290.severity = none
+
+# Disabled deliberately, with the reason, so these are not re-proposed on the next style review:
+#
+# IDE0045/IDE0046 push `if`/`else` into ternaries for assignments and returns. That fights the standing
+# convention of guard clauses over a single wrapped body — the guard-clause form is the one we want to read,
+# so a rule that rewrites it away is working against the style, not for it.
+dotnet_diagnostic.IDE0045.severity = none       # conditional expression for assignment
+dotnet_diagnostic.IDE0046.severity = none       # conditional expression for return
+#
+# IDE0058 flags every discarded return value (270 sites): `StringBuilder.Append`, `ISet.Add`, fluent builders.
+# Ignoring those results is correct and idiomatic, so the rule is noise rather than signal here.
+dotnet_diagnostic.IDE0058.severity = none       # remove unnecessary expression value
+#
+# IDE0010/IDE0072 want every enum member named even where a default arm already handles them. Decided during the
+# analyzer audit by looking at all seven sites, and they split: for `IheAssertionKind` the default arm is the
+# *correct* handling of every leaf kind (a new leaf should route to Test()), and for `MdcTermStatus` "any other
+# status is fine" is the intent — enumerating those would add arms that all do the same thing and invite someone
+# to delete the now-"redundant" default. Only the two `Protocol` switches genuinely wanted exhaustiveness, and
+# they get an executable guard instead, which states *why* rather than just requiring a case:
+# Core.Tests/TransportFactoryTests and Hl7.Core.Tests/Hl7CodecSelectionTests fail if a protocol is added without
+# its own transport or codec.
+dotnet_diagnostic.IDE0010.severity = none       # populate switch statement
+dotnet_diagnostic.IDE0072.severity = none       # populate switch expression
+
+# Quality analyzers (CA): disable ones that fight intentional patterns here
+dotnet_diagnostic.CA1031.severity = none        # catch general Exception (deliberate best-effort cleanup)
+dotnet_diagnostic.CA1062.severity = none        # validate public-method arguments
+dotnet_diagnostic.CA1716.severity = none        # VB-keyword name conflicts (Resume/Stop) — C#-only app
+
+# Advisory only (not build-breaking): perf/style hints that fight intentional design
+# (public DI-registered service methods, sync cts.Cancel()/Console writes, abstraction over concrete types)
+dotnet_diagnostic.CA1822.severity = suggestion  # mark members static
+dotnet_diagnostic.CA1846.severity = suggestion  # AsSpan over Substring
+dotnet_diagnostic.CA1859.severity = suggestion  # use concrete type for perf
+dotnet_diagnostic.CA1861.severity = suggestion  # cache constant array args
+dotnet_diagnostic.VSTHRD103.severity = suggestion # "await XAsync" for sync Cancel()/Console writes
+dotnet_diagnostic.VSTHRD003.severity = suggestion # awaiting tasks started elsewhere
+
+# ReSharper / InspectCode (dead-code gate — `jb inspectcode`, ignored by the Roslyn build). Disable the
+# two rules that only false-positive on our framework-reached surface: request DTOs are instantiated by
+# ASP.NET model binding (not `new`), and record properties are "read" via JSON serialization into
+# openapi.json / responses — neither of which static reachability sees.
+resharper_class_never_instantiated_global_highlighting = none
+resharper_not_accessed_positional_property_global_highlighting = none
+
+# Convention: PascalCase (no snake_case). Standard .NET casing.
+#
+# ⚠ ORDER IS SIGNIFICANT — do not sort or reorder these. .NET applies the *first* naming rule whose symbol spec
+# matches, so `constants_pascal` must stay ahead of `private_fields_underscore`: a `private const` matches both,
+# and the first match is what decides whether it is `Timeout` or `_timeout`. Sorting this block alphabetically
+# or by rule name would silently change the naming policy without changing any single line's meaning.
+#
+# Note also that `dotnet format style --verify-no-changes` reports IDE1006 violations on **local** constants
+# that the build itself does not surface — which is why CI runs that guard as well as building.
+#
+# `pascal_case` sets no word separator, so IDE1006 checks only the first character: `Builds_msa_with_code`
+# passes it. The "no snake_case" half is CA1707's, widened from the public surface to every accessibility so an
+# internal or private member cannot carry an underscore either. It does not check locals, and a leading
+# underscore (the `_field` prefix below) does not trip it. Its severity is set here rather than left to
+# AnalysisLevel, so the gate does not depend on which analysis mode is chosen.
+dotnet_diagnostic.CA1707.severity = warning
+dotnet_code_quality.CA1707.api_surface = all
+dotnet_naming_rule.types_pascal.severity = warning
+dotnet_naming_rule.types_pascal.symbols = types_and_namespaces
+dotnet_naming_rule.types_pascal.style = pascal_case
+dotnet_naming_symbols.types_and_namespaces.applicable_kinds = namespace,class,struct,enum,delegate
+
+dotnet_naming_rule.interfaces_ipascal.severity = warning
+dotnet_naming_rule.interfaces_ipascal.symbols = interfaces
+dotnet_naming_rule.interfaces_ipascal.style = ipascal_case
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+
+dotnet_naming_rule.members_pascal.severity = warning
+dotnet_naming_rule.members_pascal.symbols = members
+dotnet_naming_rule.members_pascal.style = pascal_case
+dotnet_naming_symbols.members.applicable_kinds = property,method,event
+
+dotnet_naming_rule.constants_pascal.severity = warning
+dotnet_naming_rule.constants_pascal.symbols = constants
+dotnet_naming_rule.constants_pascal.style = pascal_case
+dotnet_naming_symbols.constants.applicable_kinds = field,local
+dotnet_naming_symbols.constants.required_modifiers = const
+
+dotnet_naming_rule.static_readonly_pascal.severity = suggestion
+dotnet_naming_rule.static_readonly_pascal.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_pascal.style = pascal_case
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static,readonly
+
+dotnet_naming_rule.private_fields_underscore.severity = suggestion
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_prefix
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.ipascal_case.capitalization = pascal_case
+dotnet_naming_style.ipascal_case.required_prefix = I
+dotnet_naming_style.underscore_prefix.capitalization = camel_case
+dotnet_naming_style.underscore_prefix.required_prefix = _
+
+# ConfigureAwait(false) matters where a deadlock is possible — library code awaited by a caller that has a
+# synchronization context. It is off by default here and switched on for the libraries below, rather than the
+# other way round, because the two applications genuinely do not need it: ASP.NET Core has had no sync context
+# since 1.0, and the Worker is a console process. Measured when this was decided: the six library projects had
+# *zero* violations already, so enforcing it there costs nothing and locks in a discipline that was being held
+# by habit.
+dotnet_diagnostic.VSTHRD111.severity = none
+
+# The libraries. Anything here can be awaited by a caller we do not control, so ConfigureAwait is required.
+# NOTE the `/**` and not `/**/*.cs`: in EditorConfig `**/` requires at least one intervening directory, so
+# `src/X/**/*.cs` silently misses every file at the project root — which is most of them. Written that way first,
+# it produced a section that matched almost nothing and a build that was green for the wrong reason. Proven by
+# deleting a ConfigureAwait and watching the build fail; a scoped severity that is never applied looks exactly
+# like a scoped severity that passes.
+[src/SynapticLens.Core/**]
+dotnet_diagnostic.VSTHRD111.severity = error
+
+[src/SynapticLens.Hl7.Core/**]
+dotnet_diagnostic.VSTHRD111.severity = error
+
+[src/SynapticLens.Hl7.Receiver/**]
+dotnet_diagnostic.VSTHRD111.severity = error
+
+[src/SynapticLens.Hl7.Simulator/**]
+dotnet_diagnostic.VSTHRD111.severity = error
+
+[src/SynapticLens.Hl7.Analyzer/**]
+dotnet_diagnostic.VSTHRD111.severity = error
+
+[src/SynapticLens.Hl7.Generator/**]
+dotnet_diagnostic.VSTHRD111.severity = error
+
+# Test projects: an async test method needs no Async suffix — xUnit finds it by attribute, and nothing calls it.
+[tests/**/*.cs]
+dotnet_diagnostic.VSTHRD200.severity = none
+
+# xunit.analyzers ships its rules at *info*, and TreatWarningsAsErrors only promotes warnings — so the whole
+# family is invisible to CI and shows only in an IDE. Rules are escalated one id at a time, by measurement,
+# rather than by category: a category-wide setting would let a future analyzer release add rules that break the
+# build with no code change, which is the same failure the NuGet audit was just moved off (see
+# WarningsNotAsErrors in Directory.Build.props).
+dotnet_diagnostic.xUnit1042.severity = error # MemberData source must be TheoryData<>, not object[]
+
+# Project / config files
+[*.{csproj,props,targets,slnx}]
+indent_size = 2
+
+# Web / frontend
+[*.{js,jsx,ts,tsx,mjs,cjs,json,css,html,yml,yaml}]
+indent_size = 2
+
+# Windows scripts keep CRLF
+[*.{ps1,psm1,cmd,bat}]
+end_of_line = crlf
+
+# Markdown: trailing whitespace can be meaningful (line breaks)
+[*.md]
+trim_trailing_whitespace = false

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The soak harness: drives a running Api over REST and SignalR and reports what sustained load does to it.
+       A tool, not a test — it measures wall-clock behaviour, which no test here may assert on — so it lives
+       outside src/ and tests/, references no product project, and talks to the Api only over the wire. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SynapticLens.Soak.Tests" />
+  </ItemGroup>
+
+</Project>

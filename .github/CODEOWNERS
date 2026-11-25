@@ -1,0 +1,19 @@
+# Code owners for SynapticLens.
+#
+# GitHub uses this to request review automatically. **It does not require anything on its own** — a CODEOWNERS
+# file assigns reviewers, and nothing more. Approval only becomes mandatory once a branch protection rule (or
+# ruleset) on `main` turns on "Require a pull request before merging" together with "Require review from Code
+# Owners". Those live in repository settings, not here, and CONTRIBUTING.md §7 records what to enable.
+#
+# Two things to know before switching that rule on:
+#
+#   * GitHub never requests review from a pull request's own author. While there is one code owner, that owner
+#     cannot satisfy the requirement on their own PRs — so either grant admin bypass or expect to be blocked on
+#     the first one.
+#   * An owner GitHub cannot resolve is treated as *no* owner, silently. If this file is ever edited, check the
+#     rendered view on GitHub: it reports unknown owners, and a typo otherwise looks configured while doing
+#     nothing.
+#
+# Later entries win, so any narrower rules belong below the catch-all.
+
+* @ejryan89

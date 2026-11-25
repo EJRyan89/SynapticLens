@@ -1,0 +1,2301 @@
+{
+ "profileId": "pcd-pcim",
+ "messageType": "QSB^Z66^QSB_Q16",
+ "revision": "PCD Revision 10.0 2025",
+ "structure": [
+  {
+   "kind": "segment",
+   "usage": "R",
+   "min": 1,
+   "max": "1",
+   "ref": "MSH_DEV19"
+  },
+  {
+   "kind": "segment",
+   "usage": "O",
+   "min": 0,
+   "max": "*",
+   "ref": "SFT"
+  },
+  {
+   "kind": "segment",
+   "usage": "O",
+   "min": 0,
+   "max": "1",
+   "ref": "UAC"
+  },
+  {
+   "kind": "segment",
+   "usage": "R",
+   "min": 1,
+   "max": "1",
+   "ref": "QPD_PCIM"
+  },
+  {
+   "kind": "segment",
+   "usage": "R",
+   "min": 1,
+   "max": "1",
+   "ref": "RCP_PCIM"
+  },
+  {
+   "kind": "segment",
+   "usage": "O",
+   "min": 0,
+   "max": "1",
+   "ref": "DSC"
+  }
+ ],
+ "segments": {
+  "DSC": {
+   "name": "DSC",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Continuation Pointer",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Continuation Style",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "MSH_DEV19": {
+   "name": "MSH",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Field Separator",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Encoding Characters",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Sending Application",
+     "datatype": "HD_PCD"
+    },
+    {
+     "position": 4,
+     "usage": "RE",
+     "name": "Sending Facility",
+     "datatype": "HD_PCD"
+    },
+    {
+     "position": 5,
+     "usage": "RE",
+     "name": "Receiving Application",
+     "datatype": "HD_PCD"
+    },
+    {
+     "position": 6,
+     "usage": "RE",
+     "name": "Receiving Facility",
+     "datatype": "HD_PCD"
+    },
+    {
+     "position": 7,
+     "usage": "R",
+     "name": "Date/Time of Message",
+     "datatype": "DTM_PCD"
+    },
+    {
+     "position": 8,
+     "usage": "X",
+     "name": "Security",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "R",
+     "name": "Message Type",
+     "datatype": "MSG_PCD"
+    },
+    {
+     "position": 10,
+     "usage": "R",
+     "name": "Message Control ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 11,
+     "usage": "R",
+     "name": "Processing ID",
+     "datatype": "PT"
+    },
+    {
+     "position": 12,
+     "usage": "R",
+     "name": "Version ID",
+     "datatype": "VID"
+    },
+    {
+     "position": 13,
+     "usage": "RE",
+     "name": "Sequence Number",
+     "datatype": "NM"
+    },
+    {
+     "position": 14,
+     "usage": "X",
+     "name": "Continuation Pointer",
+     "datatype": "ST"
+    },
+    {
+     "position": 15,
+     "usage": "R",
+     "name": "Accept Acknowledgment Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 16,
+     "usage": "R",
+     "name": "Application Acknowledgment Type",
+     "datatype": "ID"
+    },
+    {
+     "position": 17,
+     "usage": "RE",
+     "name": "Country Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 18,
+     "usage": "RE",
+     "name": "Character Set",
+     "datatype": "ID"
+    },
+    {
+     "position": 19,
+     "usage": "RE",
+     "name": "Principal Language Of Message",
+     "datatype": "CWE_PCD"
+    },
+    {
+     "position": 20,
+     "usage": "X",
+     "name": "Alternate Character Set Handling Scheme",
+     "datatype": "ID"
+    },
+    {
+     "position": 21,
+     "usage": "R",
+     "name": "Message Profile Identifier",
+     "datatype": "EI_PCD_MSH"
+    },
+    {
+     "position": 22,
+     "usage": "X",
+     "name": "Sending Responsible Organization",
+     "datatype": "XON"
+    },
+    {
+     "position": 23,
+     "usage": "X",
+     "name": "Receiving Responsible Organization",
+     "datatype": "XON"
+    },
+    {
+     "position": 24,
+     "usage": "X",
+     "name": "Sending Network Address",
+     "datatype": "HD"
+    },
+    {
+     "position": 25,
+     "usage": "X",
+     "name": "Receiving Network Address",
+     "datatype": "HD"
+    }
+   ]
+  },
+  "QPD_PCIM": {
+   "name": "QPD",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Message Query Name",
+     "datatype": "CWE_PCD_PCIM"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Query Tag",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "User Parameters (in successive fields)",
+     "datatype": "QSC"
+    }
+   ]
+  },
+  "RCP_PCIM": {
+   "name": "RCP",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Query Priority",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "X",
+     "name": "Quantity Limited Request",
+     "datatype": "CQ"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Response Modality",
+     "datatype": "CNE"
+    },
+    {
+     "position": 4,
+     "usage": "C",
+     "name": "Execution and Delivery Time",
+     "datatype": "DTM"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Modify Indicator",
+     "datatype": "ID"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Sort-by Field",
+     "datatype": "SRT"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Segment group inclusion",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "SFT": {
+   "name": "SFT",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Software Vendor Organization",
+     "datatype": "XON"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Software Certified Version or Release Number",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Software Product Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Software Binary ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Software Product Information",
+     "datatype": "TX"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Software Install Date",
+     "datatype": "DTM"
+    }
+   ]
+  },
+  "UAC": {
+   "name": "UAC",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "User Authentication Credential Type Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "User Authentication Credential",
+     "datatype": "ED"
+    }
+   ]
+  }
+ },
+ "datatypes": {
+  "CNE": {
+   "name": "CNE",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Name of Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Alternate Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Alternate Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Name of Alternate Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Alternate Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Original Text",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "CQ": {
+   "name": "CQ",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Quantity",
+     "datatype": "NM"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Units",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "CWE": {
+   "name": "CWE",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Name of Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Alternate Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Alternate Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Name of Alternate Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Alternate Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Original Text",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "CWE_PCD": {
+   "name": "CWE",
+   "components": [
+    {
+     "position": 1,
+     "usage": "RE",
+     "name": "Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "RE",
+     "name": "Name of Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "RE",
+     "name": "Alternate Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "RE",
+     "name": "Alternate Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "RE",
+     "name": "Name of Alternate Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Alternate Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Original Text",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "CWE_PCD_PCIM": {
+   "name": "CWE",
+   "components": [
+    {
+     "position": 1,
+     "usage": "RE",
+     "name": "Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "RE",
+     "name": "Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "RE",
+     "name": "Name of Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "RE",
+     "name": "Alternate Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "RE",
+     "name": "Alternate Text",
+     "datatype": "ST"
+    },
+    {
+     "position": 6,
+     "usage": "RE",
+     "name": "Name of Alternate Coding System",
+     "datatype": "ID"
+    },
+    {
+     "position": 7,
+     "usage": "C",
+     "name": "Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Alternate Coding System Version ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Original Text",
+     "datatype": "ST"
+    }
+   ]
+  },
+  "DTM": {
+   "name": "DTM",
+   "components": []
+  },
+  "DTM_PCD": {
+   "name": "DTM",
+   "components": []
+  },
+  "ED": {
+   "name": "ED",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Source Application",
+     "datatype": "HD"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Type of Data",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Data Subtype",
+     "datatype": "ID"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Encoding",
+     "datatype": "ID"
+    },
+    {
+     "position": 5,
+     "usage": "R",
+     "name": "Data",
+     "datatype": "TX"
+    }
+   ]
+  },
+  "EI_PCD_MSH": {
+   "name": "EI",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Entity Identifier",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "name": "Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "HD": {
+   "name": "HD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "C",
+     "name": "Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "C",
+     "name": "Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "HD_PCD": {
+   "name": "HD",
+   "components": [
+    {
+     "position": 1,
+     "usage": "RE",
+     "name": "Namespace ID",
+     "datatype": "IS"
+    },
+    {
+     "position": 2,
+     "usage": "RE",
+     "name": "Universal ID",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "RE",
+     "name": "Universal ID Type",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "ID": {
+   "name": "ID",
+   "components": []
+  },
+  "IS": {
+   "name": "IS",
+   "components": []
+  },
+  "MSG_PCD": {
+   "name": "MSG",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Message Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "name": "Trigger Event",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "name": "Message Structure",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "NM": {
+   "name": "NM",
+   "components": []
+  },
+  "PT": {
+   "name": "PT",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Processing ID",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Processing Mode",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "QSC": {
+   "name": "QSC",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Segment Field Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Relational Operator",
+     "datatype": "ID"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "Value",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Relational Conjunction",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "SRT": {
+   "name": "SRT",
+   "components": [
+    {
+     "position": 1,
+     "usage": "R",
+     "name": "Sort-by Field",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Sequencing",
+     "datatype": "ID"
+    }
+   ]
+  },
+  "ST": {
+   "name": "ST",
+   "components": []
+  },
+  "TX": {
+   "name": "TX",
+   "components": []
+  },
+  "VID": {
+   "name": "VID",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Version ID",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Internationalization Code",
+     "datatype": "CWE"
+    },
+    {
+     "position": 3,
+     "usage": "O",
+     "name": "International Version ID",
+     "datatype": "CWE"
+    }
+   ]
+  },
+  "XON": {
+   "name": "XON",
+   "components": [
+    {
+     "position": 1,
+     "usage": "O",
+     "name": "Organization Name",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "O",
+     "name": "Organization Name Type Code",
+     "datatype": "IS"
+    },
+    {
+     "position": 3,
+     "usage": "B",
+     "name": "ID Number",
+     "datatype": "NM"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "name": "Identifier Check Digit",
+     "datatype": "NM"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "name": "Check Digit Scheme",
+     "datatype": "ID"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "name": "Assigning Authority",
+     "datatype": "HD"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "name": "Identifier Type Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "name": "Assigning Facility",
+     "datatype": "HD"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "name": "Name Representation Code",
+     "datatype": "ID"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "name": "Organization Identifier",
+     "datatype": "ST"
+    }
+   ]
+  }
+ },
+ "bindings": {
+  "RCP_PCIM": [
+   {
+    "field": 1,
+    "component": null,
+    "valueSet": "HL70091"
+   },
+   {
+    "field": 2,
+    "component": 1,
+    "valueSet": "HL70126"
+   },
+   {
+    "field": 3,
+    "component": 1,
+    "valueSet": "HL70394_PCIM"
+   },
+   {
+    "field": 5,
+    "component": null,
+    "valueSet": "HL70395"
+   },
+   {
+    "field": 7,
+    "component": null,
+    "valueSet": "HL70391"
+   }
+  ],
+  "DSC": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70398"
+   }
+  ],
+  "UAC": [
+   {
+    "field": 1,
+    "component": 1,
+    "valueSet": "HL70615"
+   }
+  ],
+  "MSH_DEV19": [
+   {
+    "field": 15,
+    "component": null,
+    "valueSet": "HL70155"
+   },
+   {
+    "field": 16,
+    "component": null,
+    "valueSet": "HL70155"
+   },
+   {
+    "field": 18,
+    "component": null,
+    "valueSet": "HL70211"
+   },
+   {
+    "field": 20,
+    "component": null,
+    "valueSet": "HL70356"
+   }
+  ]
+ },
+ "datatypeBindings": {
+  "ED": [
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70291"
+   },
+   {
+    "field": 4,
+    "component": null,
+    "valueSet": "HL70299"
+   }
+  ],
+  "MSG_PCD": [
+   {
+    "field": 1,
+    "component": null,
+    "valueSet": "HL70076"
+   },
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70003_PCD"
+   },
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70354_PCD"
+   }
+  ],
+  "VID": [
+   {
+    "field": 1,
+    "component": null,
+    "valueSet": "HL70104"
+   }
+  ],
+  "QSC": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70209"
+   },
+   {
+    "field": 4,
+    "component": null,
+    "valueSet": "HL70210"
+   }
+  ],
+  "EI_PCD_MSH": [
+   {
+    "field": 4,
+    "component": null,
+    "valueSet": "HL70301"
+   }
+  ],
+  "SRT": [
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70397"
+   }
+  ],
+  "HD": [
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70301"
+   }
+  ],
+  "XON": [
+   {
+    "field": 5,
+    "component": null,
+    "valueSet": "HL70061"
+   },
+   {
+    "field": 9,
+    "component": null,
+    "valueSet": "HL70465"
+   }
+  ],
+  "HD_PCD": [
+   {
+    "field": 3,
+    "component": null,
+    "valueSet": "HL70301_PCD"
+   }
+  ],
+  "PT": [
+   {
+    "field": 1,
+    "component": null,
+    "valueSet": "HL70103"
+   },
+   {
+    "field": 2,
+    "component": null,
+    "valueSet": "HL70207"
+   }
+  ]
+ },
+ "valueSets": {
+  "HL70003_PCD": {
+   "name": "Event type",
+   "codes": [
+    "K24",
+    "Z66",
+    "I01",
+    "A13",
+    "Q05",
+    "U03",
+    "A05",
+    "N02",
+    "C03",
+    "M03",
+    "B07",
+    "R44",
+    "ROR",
+    "O17",
+    "B04",
+    "PCL",
+    "A41",
+    "O35",
+    "T06",
+    "A31",
+    "Q13",
+    "Q17",
+    "A10",
+    "M02",
+    "U01",
+    "A25",
+    "R31",
+    "A07",
+    "A24",
+    "O02",
+    "A47",
+    "V02",
+    "A39",
+    "S04",
+    "M14",
+    "P07",
+    "R45",
+    "PCF",
+    "B02",
+    "W01",
+    "I15",
+    "R21",
+    "PCK",
+    "O06",
+    "R22",
+    "K13",
+    "O37",
+    "S11",
+    "Q06",
+    "O07",
+    "A08",
+    "PC6",
+    "U06",
+    "O23",
+    "C12",
+    "A42",
+    "Q29",
+    "O16",
+    "I14",
+    "A48",
+    "E31",
+    "PCA",
+    "S25",
+    "M16",
+    "A34",
+    "S06",
+    "A21",
+    "O28",
+    "I09",
+    "S36",
+    "O11",
+    "O27",
+    "N01",
+    "E04",
+    "O12",
+    "S10",
+    "E30",
+    "O29",
+    "W02",
+    "Q01",
+    "Q03",
+    "A19",
+    "M08",
+    "R04",
+    "P05",
+    "E22",
+    "Q21",
+    "E12",
+    "S37",
+    "A01",
+    "B08",
+    "O04",
+    "O14",
+    "T09",
+    "C01",
+    "K22",
+    "A53",
+    "A11",
+    "B03",
+    "I13",
+    "PCD",
+    "K15",
+    "A04",
+    "A40",
+    "P12",
+    "A23",
+    "A18",
+    "O03",
+    "PC7",
+    "Q22",
+    "R24",
+    "O36",
+    "U13",
+    "M10",
+    "O19",
+    "O34",
+    "S17",
+    "R25",
+    "O10",
+    "U04",
+    "T03",
+    "U09",
+    "E01",
+    "A61",
+    "E20",
+    "S20",
+    "PC8",
+    "V01",
+    "S22",
+    "A26",
+    "A09",
+    "A14",
+    "J02",
+    "A45",
+    "P01",
+    "Q31",
+    "A43",
+    "PCH",
+    "A36",
+    "B01",
+    "O08",
+    "U07",
+    "O30",
+    "Q24",
+    "O01",
+    "U11",
+    "A38",
+    "B06",
+    "O09",
+    "M07",
+    "P06",
+    "O25",
+    "I06",
+    "M05",
+    "K25",
+    "S23",
+    "S29",
+    "K23",
+    "M04",
+    "C11",
+    "S30",
+    "P11",
+    "S34",
+    "A32",
+    "Q23",
+    "A33",
+    "Q16",
+    "S18",
+    "A27",
+    "S26",
+    "A49",
+    "A50",
+    "U10",
+    "A20",
+    "R42",
+    "PCC",
+    "PCJ",
+    "S02",
+    "T04",
+    "A44",
+    "A12",
+    "I05",
+    "P02",
+    "R40",
+    "A62",
+    "O24",
+    "S35",
+    "PC5",
+    "E03",
+    "P09",
+    "I10",
+    "I02",
+    "C02",
+    "O38",
+    "PCB",
+    "V04",
+    "R32",
+    "S32",
+    "U05",
+    "E24",
+    "I03",
+    "O13",
+    "S09",
+    "O26",
+    "M09",
+    "U02",
+    "Q02",
+    "T11",
+    "S05",
+    "A15",
+    "A51",
+    "PC1",
+    "Q30",
+    "E10",
+    "R30",
+    "P03",
+    "I07",
+    "C07",
+    "C06",
+    "Q15",
+    "P04",
+    "U12",
+    "S12",
+    "PC3",
+    "M06",
+    "S24",
+    "O05",
+    "K11",
+    "PC2",
+    "A54",
+    "B05",
+    "O32",
+    "A22",
+    "R02",
+    "O20",
+    "M11",
+    "J66",
+    "E15",
+    "M13",
+    "Q26",
+    "A28",
+    "S19",
+    "T01",
+    "PC4",
+    "K21",
+    "Q28",
+    "PC9",
+    "E02",
+    "S15",
+    "S31",
+    "A46",
+    "V03",
+    "O22",
+    "P08",
+    "M12",
+    "E13",
+    "A30",
+    "E21",
+    "J01",
+    "S33",
+    "A06",
+    "S07",
+    "I11",
+    "A16",
+    "I12",
+    "PCE",
+    "M01",
+    "S21",
+    "P10",
+    "O31",
+    "T12",
+    "S01",
+    "R23",
+    "Q11",
+    "O18",
+    "S03",
+    "T02",
+    "A35",
+    "S16",
+    "A29",
+    "S14",
+    "S28",
+    "C05",
+    "C09",
+    "K31",
+    "A17",
+    "PCG",
+    "Q27",
+    "S08",
+    "A03",
+    "C10",
+    "O15",
+    "S13",
+    "CNQ",
+    "U08",
+    "I04",
+    "Q25",
+    "M17",
+    "T08",
+    "A60",
+    "C04",
+    "R01",
+    "T07",
+    "A55",
+    "M15",
+    "A37",
+    "C08",
+    "O33",
+    "A02",
+    "T10",
+    "O21",
+    "T05",
+    "I08",
+    "A52"
+   ]
+  },
+  "HL70061": {
+   "name": "Check digit scheme",
+   "codes": [
+    "ISO",
+    "M11",
+    "M10",
+    "NPI",
+    "BCV"
+   ]
+  },
+  "HL70076": {
+   "name": "Message type",
+   "codes": [
+    "QCN",
+    "RDY",
+    "OMN",
+    "PPV",
+    "REF",
+    "RAS",
+    "OML",
+    "PPP",
+    "OPR",
+    "SRR",
+    "PMU",
+    "VXR",
+    "RDS",
+    "ORI",
+    "RQC",
+    "RCI",
+    "ORF",
+    "ORL",
+    "MFK",
+    "BPS",
+    "OPU",
+    "OMG",
+    "EAC",
+    "DSR",
+    "VXX",
+    "RDE",
+    "QBP",
+    "SQM",
+    "EHC",
+    "BAR",
+    "RER",
+    "SIU",
+    "ORD",
+    "ADT",
+    "OMB",
+    "ORS",
+    "ORR",
+    "SRM",
+    "UDM",
+    "QSX",
+    "LSR",
+    "PTR",
+    "OUL",
+    "ESR",
+    "NMQ",
+    "ORN",
+    "ORM",
+    "MFQ",
+    "OSR",
+    "SMD",
+    "CSU",
+    "MFN",
+    "SLN",
+    "SSR",
+    "QVR",
+    "SUR",
+    "SDN",
+    "PIN",
+    "MFD",
+    "RCL",
+    "SQR",
+    "CRM",
+    "SSU",
+    "MDM",
+    "PRR",
+    "MFR",
+    "BTS",
+    "QRY",
+    "TBR",
+    "OPL",
+    "ORP",
+    "RRG",
+    "SCN",
+    "STC",
+    "QCK",
+    "ESU",
+    "DOC",
+    "EAN",
+    "TCU",
+    "VXQ",
+    "NMR",
+    "EAR",
+    "ORU",
+    "RDR",
+    "RPR",
+    "OMD",
+    "ORG",
+    "TCR",
+    "PGL",
+    "NMD",
+    "RTB",
+    "OSQ",
+    "LSU",
+    "RQA",
+    "PPR",
+    "OMP",
+    "RGR",
+    "ROR",
+    "RRE",
+    "RRD",
+    "PPG",
+    "OMI",
+    "INR",
+    "RSP",
+    "INU",
+    "RRI",
+    "RGV",
+    "RPA",
+    "RPI",
+    "OMS",
+    "PPT",
+    "QSB",
+    "SDR",
+    "BRP",
+    "RQP",
+    "BRT",
+    "SLR",
+    "RPL",
+    "ACK",
+    "PEX",
+    "RRA",
+    "STI",
+    "ADR",
+    "VXU",
+    "RAR",
+    "RQI",
+    "DFT",
+    "ORB"
+   ]
+  },
+  "HL70091": {
+   "name": "Query priority",
+   "codes": [
+    "I",
+    "D"
+   ]
+  },
+  "HL70103": {
+   "name": "Processing ID",
+   "codes": [
+    "P",
+    "D",
+    "T"
+   ]
+  },
+  "HL70104": {
+   "name": "Version ID",
+   "codes": [
+    "2.5.1",
+    "2.0",
+    "2.2",
+    "2.3.1",
+    "2.5",
+    "2.1",
+    "2.4",
+    "2.6",
+    "2.0D",
+    "2.3"
+   ]
+  },
+  "HL70126": {
+   "name": "Quantity limited request",
+   "codes": [
+    "PG",
+    "RD",
+    "LI",
+    "ZO",
+    "CH"
+   ]
+  },
+  "HL70155": {
+   "name": "Accept/application acknowledgment conditions",
+   "codes": [
+    "SU",
+    "NE",
+    "ER",
+    "AL"
+   ]
+  },
+  "HL70207": {
+   "name": "Processing mode",
+   "codes": [
+    "I",
+    "Not present",
+    "R",
+    "A",
+    "T"
+   ]
+  },
+  "HL70209": {
+   "name": "Relational operator",
+   "codes": [
+    "LT",
+    "CT",
+    "NE",
+    "GT",
+    "GE",
+    "GN",
+    "EQ",
+    "LE"
+   ]
+  },
+  "HL70210": {
+   "name": "Relational conjunction",
+   "codes": [
+    "OR",
+    "AND"
+   ]
+  },
+  "HL70211": {
+   "name": "Alternate character sets",
+   "codes": [
+    "BIG-5",
+    "KS X 1001",
+    "8859/4",
+    "ISO IR159",
+    "8859/6",
+    "ASCII",
+    "8859/15",
+    "8859/5",
+    "ISO IR14",
+    "ISO IR87",
+    "8859/1",
+    "8859/8",
+    "UNICODE UTF-32",
+    "8859/2",
+    "8859/3",
+    "CNS 11643-1992",
+    "UNICODE",
+    "UNICODE UTF-16",
+    "UNICODE UTF-8",
+    "8859/7",
+    "GB 18030-2000",
+    "8859/9"
+   ]
+  },
+  "HL70291": {
+   "name": "Subtype of referenced data",
+   "codes": [
+    "JPEG",
+    "DICOM",
+    "...",
+    "JOT",
+    "PICT",
+    "FAX",
+    "SGML",
+    "RTF",
+    "GIF",
+    "TIFF",
+    "x-hl7-cda-level-one",
+    "XML",
+    "Octet-stream",
+    "HTML",
+    "PostScript",
+    "BASIC"
+   ]
+  },
+  "HL70299": {
+   "name": "Encoding",
+   "codes": [
+    "A",
+    "Base64",
+    "Hex"
+   ]
+  },
+  "HL70301": {
+   "name": "Universal ID type",
+   "codes": [
+    "HL7",
+    "Random",
+    "x500",
+    "DNS",
+    "UUID",
+    "GUID",
+    "L",
+    "URI",
+    "N",
+    "L,M,N",
+    "HCD",
+    "x400",
+    "ISO",
+    "M"
+   ]
+  },
+  "HL70301_PCD": {
+   "name": "Universal ID type",
+   "codes": [
+    "M",
+    "ISO",
+    "HL7",
+    "Random",
+    "UUID",
+    "x500",
+    "EUI64",
+    "DNS",
+    "HCD",
+    "x400",
+    "GUID",
+    "N",
+    "EUI-64",
+    "L",
+    "URI"
+   ]
+  },
+  "HL70354_PCD": {
+   "name": "Message structure",
+   "codes": [
+    "EHC_E21",
+    "BAR_P02",
+    "QRF_W02",
+    "TCU_U10",
+    "RPL_I02",
+    "SSU_U03",
+    "ORP_O10",
+    "RGR_RGR",
+    "NMQ_N01",
+    "ORL_O36",
+    "EHC_E10",
+    "OMD_O03",
+    "QRY_R02",
+    "RPR_I03",
+    "CRM_C01",
+    "QBP_E03",
+    "ADT_A30",
+    "CSU_C09",
+    "QSB_Q16",
+    "RRA_O18",
+    "ADT_A43",
+    "STC_S33",
+    "RCL_I06",
+    "RER_RER",
+    "QRY_A19",
+    "ADT_A02",
+    "ADT_A09",
+    "MFN_M11",
+    "ADT_A17",
+    "ORF_R04",
+    "DFT_P11",
+    "ORN_O08",
+    "OUL_R22",
+    "PTR_PCF",
+    "RDR_RDR",
+    "RSP_K31",
+    "ORD_O04",
+    "ADT_A20",
+    "VXU_V04",
+    "EHC_E04",
+    "MFN_M09",
+    "RAS_O17",
+    "RCI_I05",
+    "BAR_P06",
+    "LSU_U12",
+    "SUR_P09",
+    "ADT_A12",
+    "ORL_O34",
+    "ORR_O02",
+    "ORS_O06",
+    "ORM_O01",
+    "ORU_R45",
+    "ADT_A37",
+    "ORU_R30",
+    "PEX_P07",
+    "MFN_M17",
+    "BAR_P05",
+    "MFK_M01",
+    "RRG_O16",
+    "BAR_P12",
+    "OUL_R21",
+    "ADT_A38",
+    "EHC_E13",
+    "RQA_I08",
+    "SQM_S25",
+    "ADT_A45",
+    "PMU_B04",
+    "RQP_I04",
+    "ADT_A03",
+    "OMP_O09",
+    "ADT_A21",
+    "RSP_K11",
+    "RDY_K15",
+    "ADT_A52",
+    "ADR_A19",
+    "MFN_M02",
+    "MFR_M04",
+    "PMU_B07",
+    "ADT_A54",
+    "OPR_O38",
+    "ADT_A18",
+    "OMG_O19",
+    "MDM_T01",
+    "MFR_M07",
+    "PMU_B01",
+    "ORU_W01",
+    "RRD_O14",
+    "PGL_PC6",
+    "PMU_B08",
+    "DSR_Q03",
+    "SDR_S31",
+    "ADT_A24",
+    "BPS_O29",
+    "SIU_S12",
+    "RPA_I08",
+    "RDE_O11",
+    "PPG_PCG",
+    "DSR_Q01",
+    "RSP_K21",
+    "OMB_O27",
+    "BTS_O31",
+    "OML_O21",
+    "MFN_M07",
+    "RQC_I05",
+    "MFR_M01",
+    "QBP_Q21",
+    "RSP_E22",
+    "RPI_I04",
+    "RAR_RAR",
+    "ORU_R40",
+    "RDS_O13",
+    "EAR_U08",
+    "OSQ_Q06",
+    "RRI_I12",
+    "RSP_Q11",
+    "QCK_Q02",
+    "RRE_O12",
+    "SLR_S28",
+    "EHC_E15",
+    "PPR_PC1",
+    "EAN_U09",
+    "ORI_O24",
+    "MFN_M01",
+    "ADT_A06",
+    "ADT_A16",
+    "ORU_R44",
+    "QBP_Q13",
+    "INR_U06",
+    "OPL_O37",
+    "EHC_E02",
+    "MFN_M13",
+    "ADT_A60",
+    "ORG_O20",
+    "BAR_P10",
+    "MFN_M12",
+    "DFT_P03",
+    "ESU_U01",
+    "RGV_O15",
+    "QBP_Q11",
+    "BRP_O30",
+    "PMU_B03",
+    "EHC_E20",
+    "QRY_Q02",
+    "VXQ_V01",
+    "ORB_O28",
+    "MFN_M08",
+    "ROR_ROR",
+    "QVR_Q17",
+    "EHC_E12",
+    "QBP_E22",
+    "MFN_M10",
+    "QCN_J01",
+    "RSP_K25",
+    "BRT_O32",
+    "OUL_R24",
+    "OUL_R23",
+    "EAC_U07",
+    "OML_O35",
+    "OMS_O05",
+    "QRY_Q01",
+    "ADT_A39",
+    "VXR_V03",
+    "MFN_M15",
+    "ADT_A01",
+    "QRY_PC4",
+    "ADT_A05",
+    "SDR_S32",
+    "PPV_PCA",
+    "MDM_T02",
+    "MFR_M06",
+    "MFN_M04",
+    "QBP_Q15",
+    "QSX_J01",
+    "ORL_O22",
+    "OML_O33",
+    "SSR_U04",
+    "EHC_E01",
+    "OPU_R25",
+    "INU_U05",
+    "PRR_PC5",
+    "RSP_K23",
+    "SRM_S01",
+    "MFN_PRT",
+    "PPP_PCB",
+    "ACK",
+    "RQI_I01",
+    "MFR_M05",
+    "OSR_Q06",
+    "UDM_Q05",
+    "BAR_P01",
+    "NMD_N02",
+    "SRR_S01",
+    "QRY_T12",
+    "DOC_T12",
+    "OMN_O07",
+    "OMI_O23",
+    "ADT_A50",
+    "ADT_A15",
+    "PPT_PCL",
+    "RTB_K13",
+    "ADT_A61",
+    "MFN_M16",
+    "MFN_M05",
+    "VXX_V02",
+    "MFN_M03",
+    "SQR_S25",
+    "MFN_M06",
+    "EHC_E24",
+    "MFQ_M01",
+    "ORU_R01",
+    "NMR_N01",
+    "REF_I12",
+    "RSP_E03",
+    "RPI_I01",
+    "ESR_U02"
+   ]
+  },
+  "HL70356": {
+   "name": "Alternate character set handling scheme",
+   "codes": [
+    "ISO 2022-1994",
+    "2.3",
+    "&lt;null&gt;"
+   ]
+  },
+  "HL70391": {
+   "name": "Segment group",
+   "codes": [
+    "RX_ORDER",
+    "FINANCIAL_INSURANCE",
+    "NK1_TIMING_QTY",
+    "MF_PHASE_SCHED_DETAIL",
+    "QBP",
+    "ADMINISTRATION",
+    "AUTHORIZATION_CONTACT",
+    "GOAL_ROLE",
+    "ORDER",
+    "MERGE_INFO",
+    "RESOURCES",
+    "MF_QUERY",
+    "FINANCIAL_OBSERVATION",
+    "MF_CLIN_STUDY_SCHED",
+    "MF_TEST_BATT_DETAIL",
+    "OMSERVATION",
+    "ROW_DEFINITION",
+    "ORDER_ENCODED",
+    "MF_TEST",
+    "PROCEDURE",
+    "PRODUCT_STATUS",
+    "APP_STATUS",
+    "ASSOCIATED_RX_ADMIN",
+    "COMMAND_RESPONSE",
+    "FINANCIAL_COMMON ORDER",
+    "COMPONENT",
+    "PATHWAY",
+    "STAFF",
+    "MF_LOC_DEPT",
+    "TIMING_DIET",
+    "PROBLEM",
+    "ENCODING",
+    "MF_SITE_DEFINED",
+    "INSURANCE",
+    "PATIENT_VISIT_PRIOR",
+    "PRODUCT",
+    "EXPERIENCE",
+    "ORDER_DETAIL_SUPPLEMENT",
+    "SPECIMEN_CONTAINER",
+    "QUERY_RESPONSE",
+    "MF_TEST_NUMERIC",
+    "MF_TEST_CALC_DETAIL",
+    "FINANCIAL_COMMON_ORDER",
+    "ORDER_DIET",
+    "SCHEDULE",
+    "PROBLEM_OBSERVATION",
+    "APP_STATS",
+    "ORDER_PRIOR",
+    "RESOURCE",
+    "QRY_WITH_DETAIL",
+    "RESPONSE",
+    "COMMON_ORDER",
+    "MF_OBS_ATTRIBUTES",
+    "NOTIFICATION",
+    "CERTIFICATE",
+    "CLOCK_AND_STATS_WITH_NOTE",
+    "PATIENT_PRIOR",
+    "STUDY_SCHEDULE",
+    "TEST_CONFIGURATION",
+    "AUTHORIZATION",
+    "TIMING_QUANTITY",
+    "PERSONNEL_RESOURCE",
+    "RESULT",
+    "CLOCK_AND_STATISTICS",
+    "PEX_CAUSE",
+    "TIMING_ENCODED",
+    "VISIT",
+    "GIVE",
+    "PATIENT VISIT",
+    "LOCATION RESOURCE",
+    "CLOCK",
+    "STUDY_PHASE",
+    "CONTAINER",
+    "ASSOCIATED_RX_ORDER",
+    "RX_ADMINISTRATION",
+    "ORDER_CHOICE",
+    "PROVIDER",
+    "TIMING_GIVE",
+    "QUERY_RESULT_CLUSTER",
+    "SERVICE",
+    "MF_TEST_CALCULATED",
+    "FINANCIAL_TIMING_QUANTITY",
+    "TIMING_QTY",
+    "MF_CLIN_STUDY",
+    "RESULTS_NOTES",
+    "PROVIDER_CONTACT",
+    "GOAL_PATHWAY",
+    "FINANCIAL_PROCEDURE",
+    "COMMAND",
+    "STUDY",
+    "FINANCIAL",
+    "REQUEST",
+    "ORDER_DETAIL",
+    "MF_INV_ITEM",
+    "FINANCIAL_ORDER",
+    "PROBLEM_ROLE",
+    "STUDY_OBSERVATION",
+    "ALLERGY",
+    "GOAL_OBSERVATION",
+    "MF_LOCATION",
+    "PROBLEM_PATHWAY",
+    "GOAL",
+    "SPECIMEN",
+    "GUARANTOR_INSURANCE",
+    "GENERAL_RESOURCE",
+    "PATHWAY_ROLE",
+    "ENCODED ORDER",
+    "RESULTS",
+    "ORDER_TRAY",
+    "PATIENT_VISIT",
+    "ORDER_OBSERVATION",
+    "ASSOCIATED_PERSON",
+    "COMPONENTS",
+    "MF_TEST_BATTERIES",
+    "MF_TEST_CAT_DETAIL",
+    "ENCODED_ORDER",
+    "OBSERVATION_REQUEST",
+    "DISPENSE",
+    "FINANCIAL_TIMING QUANTITY",
+    "MF_STAFF",
+    "PERSONNEL RESOURCE",
+    "PEX_OBSERVATION",
+    "TIMING_PRIOR",
+    "MF_TEST_CATEGORICAL",
+    "TREATMENT",
+    "OBSERVATION_PRIOR",
+    "PRIOR_RESULT",
+    "DIET",
+    "OBSERVATION",
+    "PATIENT",
+    "DEFINITION",
+    "GENERAL RESOURCE",
+    "MF_CDM",
+    "LOCATION_RESOURCE",
+    "TIMING",
+    "PATIENT_RESULT",
+    "TIMING_TRAY",
+    "MF"
+   ]
+  },
+  "HL70394_PCIM": {
+   "name": "Response modality",
+   "codes": [
+    "R"
+   ]
+  },
+  "HL70395": {
+   "name": "Modify indicator",
+   "codes": [
+    "M",
+    "N"
+   ]
+  },
+  "HL70397": {
+   "name": "Sequencing",
+   "codes": [
+    "D",
+    "N",
+    "DN",
+    "A",
+    "AN"
+   ]
+  },
+  "HL70398": {
+   "name": "Continuation style code",
+   "codes": [
+    "F",
+    "I"
+   ]
+  },
+  "HL70465": {
+   "name": "Name/address representation",
+   "codes": [
+    "P",
+    "A",
+    "I"
+   ]
+  },
+  "HL70615": {
+   "name": "User Authentication Credential Type Code",
+   "codes": [
+    "SAML",
+    "KERB"
+   ]
+  }
+ },
+ "constraints": {
+  "segment": {
+   "MSH_DEV19": [
+    {
+     "id": "MSH_DEV19-9.2",
+     "description": "MSH-9.2 (Trigger Event) shall contain the value 'Z66'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "9[1].2[1]",
+      "text": "Z66",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV19-9.3",
+     "description": "MSH-9.3 (Message Structure) shall contain the value 'QSB_Q16'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "9[1].3[1]",
+      "text": "QSB_Q16",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV19-15",
+     "description": "MSH-15 (Accept Acknowledgment Type) shall contain the value 'AL' (Case Sensitive).",
+     "assertion": {
+      "kind": "plainText",
+      "path": "15[1]",
+      "text": "AL",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV19-16",
+     "description": "MSH-16 (Application Acknowledgment Type) shall contain the value 'NE' (Case Sensitive).",
+     "assertion": {
+      "kind": "plainText",
+      "path": "16[1]",
+      "text": "NE",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV19-9.1",
+     "description": "MSH-9.1 (Message Code) shall contain the value 'QSB'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "9[1].1[1]",
+      "text": "QSB",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV19-21",
+     "description": "( At least one occurrence of MSH-21.4 (Universal ID Type) shall contain the value 'ISO' (Case Sensitive). AND At least one occurrence of MSH-21.3 (Universal ID) shall contain the value '1.3.6.1.4.1.19376.1.6.1.19.1' (Case Sensitive). )",
+     "assertion": {
+      "kind": "and",
+      "operands": [
+       {
+        "kind": "plainText",
+        "path": "21[*].4[1]",
+        "text": "ISO",
+        "ignoreCase": false,
+        "atLeastOnce": true,
+        "notPresent": "pass"
+       },
+       {
+        "kind": "plainText",
+        "path": "21[*].3[1]",
+        "text": "1.3.6.1.4.1.19376.1.6.1.19.1",
+        "ignoreCase": false,
+        "atLeastOnce": true,
+        "notPresent": "pass"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MSH_DEV19-1",
+     "description": "MSH-1 (Field Separator) shall contain the value '|'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "1[1]",
+      "text": "|",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    },
+    {
+     "id": "MSH_DEV19-2",
+     "description": "MSH-2 (Encoding Characters) shall contain the value '^~\\&'.",
+     "assertion": {
+      "kind": "plainText",
+      "path": "2[1]",
+      "text": "^~\\&",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "pass"
+     }
+    }
+   ]
+  },
+  "datatype": {
+   "DTM_PCD": [
+    {
+     "id": "DTM_PCD_DateTimeConstraint",
+     "description": "Element 'xxx' SHALL follow the Date/Time pattern 'YYYY[MM[DD[HH[MM[SS[.S[S[S[S]]]]]]]]][+/-ZZZZ]'.",
+     "assertion": {
+      "kind": "format",
+      "path": ".",
+      "regex": "^(\\d{4}|\\d{6}|\\d{8}|\\d{10}|\\d{12}|\\d{14}|\\d{14}\\.\\d|\\d{14}\\.\\d{2}|\\d{14}\\.\\d{3}|\\d{14}\\.\\d{4})([+-]\\d{4})?$",
+      "notPresent": "pass"
+     }
+    }
+   ],
+   "DTM": [
+    {
+     "id": "DTM_DateTimeConstraint",
+     "description": "The value SHALL follow the Date/Time pattern 'YYYY[MM[DD[HH[MM[SS[.S[S[S[S]]]]]]]]][+/-ZZZZ]'.",
+     "assertion": {
+      "kind": "format",
+      "path": ".",
+      "regex": "^(\\d{4}|\\d{6}|\\d{8}|\\d{10}|\\d{12}|\\d{14}|\\d{14}\\.\\d|\\d{14}\\.\\d{2}|\\d{14}\\.\\d{3}|\\d{14}\\.\\d{4})([+-]\\d{4})?$",
+      "notPresent": "pass"
+     }
+    }
+   ]
+  }
+ },
+ "predicates": {
+  "segment": {
+   "RCP_PCIM": [
+    {
+     "target": 4,
+     "trueUsage": "R",
+     "falseUsage": "O",
+     "description": "If RCP-1 (Query Priority) contains the value 'D' (Case Sensitive).",
+     "condition": {
+      "kind": "plainText",
+      "path": "1[1]",
+      "text": "D",
+      "ignoreCase": false,
+      "atLeastOnce": false,
+      "notPresent": "fail"
+     }
+    }
+   ]
+  },
+  "datatype": {}
+ }
+}

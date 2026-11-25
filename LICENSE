@@ -1,0 +1,41 @@
+MIT License
+
+Copyright (c) 2026 Edward Ryan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Bundled third-party data
+
+The grant above covers this project's own work. It does not cover the
+following, which the repository and the built application carry under their
+own terms. standards/README.md states the basis for each, and every derived
+resource has a provenance file naming its source.
+
+- src/SynapticLens.Hl7.Core/Resources/hl7-*.jsonl: tables extracted from the
+  HL7 Version 2.5.1 and 2.6 standards. Copyright Health Level Seven
+  International. This project holds no licence over them to grant.
+- The IHE-published conformance profiles in standards/gazelle-iti-profiles/
+  and the resources derived from them: Copyright IHE International, licensed
+  under the Apache License 2.0 as each file's header states.
+- The NIST-published exports in standards/nist-rtmms/ and
+  standards/nist-pcd-profiles/ and the resources derived from them: works of
+  the United States Government, not subject to copyright protection in the
+  United States (17 U.S.C. 105).

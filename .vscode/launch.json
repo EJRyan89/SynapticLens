@@ -1,0 +1,42 @@
+{
+  // Tracked on purpose (`.gitignore` keeps only settings.json personal). SynapticLens is an Electron desktop
+  // app; these configs run/debug it as one. Without a debugger, just use `npm start`. The `coreclr` config
+  // needs the C# / C# Dev Kit extension.
+  //
+  // IMPORTANT: debug by launching the app and attaching to Electron's main inspector on :9229 — never with a
+  // JS-debug "launch" + autoAttachChildProcesses, which injects NODE_OPTIONS into Electron's renderer and the
+  // window never paints.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // One keypress: the preLaunchTask starts the full desktop app (Vite + Electron + API, exactly like
+      // `npm start`) with Electron's main inspector on :9229, then this attaches once it's listening. Debug
+      // the renderer/React with the app window's DevTools (Ctrl+Shift+I); attach the backend with
+      // "Attach to .NET API" once the window is up.
+      "name": "Debug SynapticLens (desktop)",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "preLaunchTask": "Launch SynapticLens (debug)",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // Same attach, for when you launched from a terminal instead (`npm run start:debug`) — no task, so it
+      // won't start a second instance.
+      "name": "Attach to Electron main",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // With the app running, attach to the .NET backend for server-side breakpoints. Dev spawns the apphost
+      // (SynapticLens.Api.exe), so this attaches by process name with no manual pick. If your debugger build
+      // doesn't honour processName, fall back to "processId": "${command:pickProcess}" (now easy to spot by name).
+      "name": "Attach to .NET API",
+      "type": "coreclr",
+      "request": "attach",
+      "processName": "SynapticLens.Api.exe"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "minTokens": 60,
+  "threshold": 100,
+  "maxLines": 10000,
+  "maxSize": "1mb",
+  "reporters": [
+    "console",
+    "json"
+  ],
+  "output": "jscpd-report",
+  "format": [
+    "csharp",
+    "typescript",
+    "tsx",
+    "javascript",
+    "jsx",
+    "css"
+  ],
+  "ignore": [
+    "**/bin/**",
+    "**/obj/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/__tests__/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/src/api/schema.d.ts"
+  ]
+}

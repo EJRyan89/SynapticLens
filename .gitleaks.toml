@@ -1,0 +1,75 @@
+# gitleaks configuration — scope only. No rules are defined, added or weakened here.
+#
+# The scan (scripts/check.ps1, `secrets` group) reads the working tree, and locally that tree contains build
+# output: anyone who has run `-Group smoke` or `npm run package` has app/release/ on disk. CI's secrets job is
+# `actions/checkout` and then the scan, so it only ever sees a clean tree — which made the gate red locally for a
+# finding CI structurally could not reproduce (a `generic-api-key` hit inside app.asar, matching sixteen
+# characters of minified vendor code). Excluding generated paths makes the local corpus equal CI's; it hides
+# nothing CI would have reported.
+#
+# The same need is already met twice elsewhere: InspectCode passes `--exclude="**/bin/**;**/obj/**"` and
+# .jscpd.json carries its own ignores. Generated artifacts are not source, and a finding about them is a finding
+# about code nobody wrote.
+#
+# Two things about this file are load-bearing, and `check.ps1`'s `secret scan self-check` step proves each one by
+# planting a credential rather than trusting it:
+#
+#   1. `useDefault` below. A config without it *replaces* the default ruleset instead of extending it, leaving
+#      zero rules — the scan then reports no findings, which is indistinguishable from a clean tree.
+#   2. That the patterns match at all. A typo, or a `paths` key under the wrong table, excludes nothing and reads
+#      exactly like a clean scan.
+#
+# The `[\\/]` separator class is required, though not by gitleaks: measured on 8.30.1, its path allowlist matches
+# `/`, `\` and the class alike on Windows, so either separator alone would do here. It is the *self-check* that
+# needs it — assertion 3 evaluates these patterns with .NET regex against native absolute paths, to prove no
+# tracked file is covered. For the same reason patterns stay within the subset Go's RE2 and .NET regex read
+# identically.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = ".NET build and publish output"
+paths = [
+  '''(^|[\\/])bin[\\/]''',            # compiler output, per project
+  '''(^|[\\/])obj[\\/]''',            # intermediate output, per project
+  '''(^|[\\/])publish[\\/]''',        # self-contained API + Worker, produced by package.ps1
+  '''(^|[\\/])TestResults[\\/]''',    # coverage runs
+]
+
+[[allowlists]]
+description = "Node, Vite and electron-builder output"
+paths = [
+  # Stated here rather than inherited: gitleaks' own default allowlist covers node_modules too (measured), and
+  # this scope should not silently change if a future release drops it.
+  '''(^|[\\/])node_modules[\\/]''',
+  '''(^|[\\/])dist(-ssr)?[\\/]''',         # vite build
+  '''(^|[\\/])[Rr]elease[\\/]''',          # electron-builder: the installer plus win-unpacked
+  '''(^|[\\/])coverage[\\/]''',            # v8 coverage report
+  '''(^|[\\/])test-results[\\/]''',        # playwright, from the smoke suite
+  '''(^|[\\/])playwright-report[\\/]''',   # playwright, from the smoke suite
+]
+
+[[allowlists]]
+description = "Task worktrees nested in the hub"
+paths = [
+  # Each is a checkout of its own, on another branch, and is scanned when *its* checks run — scanning it from
+  # the hub reports another session's uncommitted work as this tree's finding. `dir` mode reads the disk and not
+  # .gitignore, which is why the ignore entry alone does not keep them out.
+  #
+  # Anchored at the scan root rather than matched anywhere, unlike the patterns above, because a nested tree's
+  # *own* location contains this segment: gitleaks matches the path relative to the target it was given, so the
+  # anchor excludes the trees from the hub's scan and leaves a tree's scan of itself whole. The self-check plants
+  # a credential on each side of it.
+  '''^\.claude[\\/]worktrees[\\/]''',
+]
+
+[[allowlists]]
+description = "Reports written by the checks themselves"
+paths = [
+  '''(^|[\\/])jscpd-report[\\/]''',   # duplication
+  '''(^|[\\/])StrykerOutput[\\/]''',  # mutation
+  # gitleaks writes gitleaks.sarif into the repo root, so without this a second run scans the first run's report
+  # and re-finds the secrets it just reported. InspectCode writes inspectcode.sarif beside it.
+  '''\.sarif$''',
+]

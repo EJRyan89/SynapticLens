@@ -1,0 +1,52 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Declared so the lock file admits the targets package.ps1's self-contained
+         publish writes. Without it, a locked-mode restore rejects the lock file the moment anyone
+         packages. Empty for a framework-dependent restore, so it costs no extra download.
+         One RID per platform package.ps1 packages for, and only Apple Silicon on macOS: an RID
+         nothing can run is lock-file weight and nothing else. All eight src projects declare the
+         same list, which SourceProjectsShareOneRuntimeIdentifierListTests checks. -->
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64</RuntimeIdentifiers>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A framework reference rather than a package, and for most of this project's life the only dependency it
+      had. `System.IO.Abstractions` below is the second, added when a certificate source had to read a
+      directory.
+
+      Kestrel hosts the HTTP transport's Server role. HttpListener cannot: serving HTTPS with it needs a
+      certificate bound to the port out-of-band (netsh http add sslcert) plus a URL ACL, it has no way to accept
+      a certificate from the application, and no equivalent of binding port 0. That made encrypted HTTP serving
+      impossible to configure from the UI and impossible to test in-process, while RequireClientCert was accepted
+      and ignored. Kestrel supplies all three — programmatic certificate, ClientCertificateMode, assigned ports.
+
+      Cost accepted deliberately, and measured rather than assumed (win-x64). The Worker published on its own
+      goes from 82 MB / 199 files to 111 MB / 342. What ships is not that: package.ps1 publishes the Api and the
+      Worker into the *same* folder, and the Api already carries ASP.NET Core, so the framework files coincide —
+      that folder is 112 MB with the Api alone and 113 MB once the Worker is added. The installer pays about a
+      megabyte.
+    -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+
+    <!-- FileCertificateSource enumerates and reads a directory of PEM files, and this is the file-system
+         abstraction Api and Hl7.Receiver already use. Taken rather than hand-rolling a reading seam to keep
+         this project package-free: the standing preference is an established library over bespoke code, and a
+         one-off abstraction written to preserve a comment would be exactly the trade that rule warns against.
+         It also keeps the source testable without touching a real disk. -->
+    <PackageReference Include="System.IO.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ServerBinding decides where a listener binds, and its wildcard branch means "every interface" — reaching
+         it through a public entry point would bind every interface in the test suite, which is the firewall
+         prompt the loopback default exists to remove. Named here rather than in Directory.Build.props, which
+         would grant it to every project at once. -->
+    <InternalsVisibleTo Include="SynapticLens.Core.Tests" />
+  </ItemGroup>
+
+</Project>

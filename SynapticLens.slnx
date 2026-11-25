@@ -1,0 +1,28 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SynapticLens.Api/SynapticLens.Api.csproj" />
+    <Project Path="src/SynapticLens.Core/SynapticLens.Core.csproj" />
+    <Project Path="src/SynapticLens.Hl7.Analyzer/SynapticLens.Hl7.Analyzer.csproj" />
+    <Project Path="src/SynapticLens.Hl7.Core/SynapticLens.Hl7.Core.csproj" />
+    <Project Path="src/SynapticLens.Hl7.Generator/SynapticLens.Hl7.Generator.csproj" />
+    <Project Path="src/SynapticLens.Hl7.Receiver/SynapticLens.Hl7.Receiver.csproj" />
+    <Project Path="src/SynapticLens.Hl7.Simulator/SynapticLens.Hl7.Simulator.csproj" />
+    <Project Path="src/SynapticLens.Hl7.Worker/SynapticLens.Hl7.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SynapticLens.Api.Tests/SynapticLens.Api.Tests.csproj" />
+    <Project Path="tests/SynapticLens.Architecture.Tests/SynapticLens.Architecture.Tests.csproj" />
+    <Project Path="tests/SynapticLens.Conformance.Tests/SynapticLens.Conformance.Tests.csproj" />
+    <Project Path="tests/SynapticLens.Core.Tests/SynapticLens.Core.Tests.csproj" />
+    <Project Path="tests/SynapticLens.Hl7.Analyzer.Tests/SynapticLens.Hl7.Analyzer.Tests.csproj" />
+    <Project Path="tests/SynapticLens.Hl7.Core.Tests/SynapticLens.Hl7.Core.Tests.csproj" />
+    <Project Path="tests/SynapticLens.Hl7.Generator.Tests/SynapticLens.Hl7.Generator.Tests.csproj" />
+    <Project Path="tests/SynapticLens.Hl7.Receiver.Tests/SynapticLens.Hl7.Receiver.Tests.csproj" />
+    <Project Path="tests/SynapticLens.Hl7.Simulator.Tests/SynapticLens.Hl7.Simulator.Tests.csproj" />
+    <Project Path="tests/SynapticLens.Soak.Tests/SynapticLens.Soak.Tests.csproj" />
+    <Project Path="tests/SynapticLens.TestSupport/SynapticLens.TestSupport.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SynapticLens.Soak/SynapticLens.Soak.csproj" />
+  </Folder>
+</Solution>

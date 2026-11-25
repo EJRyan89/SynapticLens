@@ -1,0 +1,7 @@
+# Banned APIs (Microsoft.CodeAnalysis.BannedApiAnalyzers, RS0030).
+# SynapticLens is timing-sensitive and standardizes on UTC — local-time clocks are ambiguous.
+P:System.DateTime.Now;Use DateTimeOffset.UtcNow (this app standardizes on UTC).
+P:System.DateTime.Today;Use DateTimeOffset.UtcNow.Date.
+# No in-source analyzer suppressions — fix the root cause instead. (The #pragma warning disable form is
+# caught by the CI 'no suppressions' grep gate; this bans the attribute form at build time.)
+T:System.Diagnostics.CodeAnalysis.SuppressMessageAttribute;Don't suppress analyzer diagnostics — fix the root cause.

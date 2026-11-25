@@ -1,0 +1,862 @@
+{
+ "profileId": "iti-pdq",
+ "messageType": "ACK^J01^ACK",
+ "revision": "IHE 2.3 (DRAFT)",
+ "structure": [
+  {
+   "kind": "segment",
+   "usage": "R",
+   "min": 1,
+   "max": "1",
+   "ref": "MSH"
+  },
+  {
+   "kind": "segment",
+   "usage": "O",
+   "min": 0,
+   "max": "*",
+   "ref": "SFT"
+  },
+  {
+   "kind": "segment",
+   "usage": "R",
+   "min": 1,
+   "max": "1",
+   "ref": "MSA"
+  },
+  {
+   "kind": "segment",
+   "usage": "C",
+   "min": 0,
+   "max": "*",
+   "ref": "ERR"
+  }
+ ],
+ "segments": {
+  "MSH": {
+   "name": "MSH",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "datatype": "ST"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "datatype": "HD",
+     "components": [
+      {
+       "position": 1,
+       "usage": "R",
+       "datatype": "IS"
+      },
+      {
+       "position": 2,
+       "usage": "C",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "C",
+       "datatype": "ID"
+      }
+     ]
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "datatype": "HD",
+     "components": [
+      {
+       "position": 1,
+       "usage": "R",
+       "datatype": "IS"
+      },
+      {
+       "position": 2,
+       "usage": "C",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "C",
+       "datatype": "ID"
+      }
+     ]
+    },
+    {
+     "position": 5,
+     "usage": "R",
+     "datatype": "HD",
+     "components": [
+      {
+       "position": 1,
+       "usage": "R",
+       "datatype": "IS"
+      },
+      {
+       "position": 2,
+       "usage": "C",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "C",
+       "datatype": "ID"
+      }
+     ]
+    },
+    {
+     "position": 6,
+     "usage": "R",
+     "datatype": "HD",
+     "components": [
+      {
+       "position": 1,
+       "usage": "R",
+       "datatype": "IS"
+      },
+      {
+       "position": 2,
+       "usage": "C",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "C",
+       "datatype": "ID"
+      }
+     ]
+    },
+    {
+     "position": 7,
+     "usage": "R",
+     "datatype": "TS",
+     "components": [
+      {
+       "position": 1,
+       "usage": "R",
+       "datatype": "DTM"
+      },
+      {
+       "position": 2,
+       "usage": "X",
+       "datatype": "ST"
+      }
+     ]
+    },
+    {
+     "position": 8,
+     "usage": "X",
+     "datatype": "ST"
+    },
+    {
+     "position": 9,
+     "usage": "R",
+     "datatype": "MSG",
+     "components": [
+      {
+       "position": 1,
+       "usage": "R",
+       "datatype": "ID"
+      },
+      {
+       "position": 2,
+       "usage": "R",
+       "datatype": "ID"
+      },
+      {
+       "position": 3,
+       "usage": "R",
+       "datatype": "ID"
+      }
+     ]
+    },
+    {
+     "position": 10,
+     "usage": "R",
+     "datatype": "ST"
+    },
+    {
+     "position": 11,
+     "usage": "R",
+     "datatype": "PT",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "ID"
+      }
+     ]
+    },
+    {
+     "position": 12,
+     "usage": "R",
+     "datatype": "VID",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "CE"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "CE"
+      }
+     ]
+    },
+    {
+     "position": 13,
+     "usage": "O",
+     "datatype": "NM"
+    },
+    {
+     "position": 14,
+     "usage": "X",
+     "datatype": "ST"
+    },
+    {
+     "position": 15,
+     "usage": "X",
+     "datatype": "ID"
+    },
+    {
+     "position": 16,
+     "usage": "X",
+     "datatype": "ID"
+    },
+    {
+     "position": 17,
+     "usage": "RE",
+     "datatype": "ID"
+    },
+    {
+     "position": 18,
+     "usage": "C",
+     "datatype": "ID"
+    },
+    {
+     "position": 19,
+     "usage": "RE",
+     "datatype": "CE",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 5,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 6,
+       "usage": "O",
+       "datatype": "ID"
+      }
+     ]
+    },
+    {
+     "position": 20,
+     "usage": "X",
+     "datatype": "ID"
+    },
+    {
+     "position": 21,
+     "usage": "RE",
+     "datatype": "EI",
+     "components": [
+      {
+       "position": 1,
+       "usage": "R",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "C",
+       "datatype": "IS"
+      },
+      {
+       "position": 3,
+       "usage": "C",
+       "datatype": "ST"
+      },
+      {
+       "position": 4,
+       "usage": "C",
+       "datatype": "ID"
+      }
+     ]
+    }
+   ]
+  },
+  "SFT": {
+   "name": "SFT",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "datatype": "XON",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "IS"
+      },
+      {
+       "position": 3,
+       "usage": "X",
+       "datatype": "NM"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 5,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 6,
+       "usage": "O",
+       "datatype": "HD"
+      },
+      {
+       "position": 7,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 8,
+       "usage": "O",
+       "datatype": "HD"
+      },
+      {
+       "position": 9,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 10,
+       "usage": "O",
+       "datatype": "ST"
+      }
+     ]
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "datatype": "ST"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "datatype": "TX"
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "datatype": "TS",
+     "components": [
+      {
+       "position": 1,
+       "usage": "R",
+       "datatype": "DTM"
+      },
+      {
+       "position": 2,
+       "usage": "X",
+       "datatype": "ST"
+      }
+     ]
+    }
+   ]
+  },
+  "MSA": {
+   "name": "MSA",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "R",
+     "datatype": "ID"
+    },
+    {
+     "position": 2,
+     "usage": "R",
+     "datatype": "ST"
+    },
+    {
+     "position": 3,
+     "usage": "X",
+     "datatype": "ST"
+    },
+    {
+     "position": 4,
+     "usage": "O",
+     "datatype": "NM"
+    },
+    {
+     "position": 5,
+     "usage": "X",
+     "datatype": "ID"
+    },
+    {
+     "position": 6,
+     "usage": "X",
+     "datatype": "CE",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 5,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 6,
+       "usage": "O",
+       "datatype": "ID"
+      }
+     ]
+    }
+   ]
+  },
+  "ERR": {
+   "name": "ERR",
+   "fields": [
+    {
+     "position": 1,
+     "usage": "X",
+     "datatype": "ELD",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "CE"
+      }
+     ]
+    },
+    {
+     "position": 2,
+     "usage": "RE",
+     "datatype": "ERL",
+     "components": [
+      {
+       "position": 1,
+       "usage": "R",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "R",
+       "datatype": "NM"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 5,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 6,
+       "usage": "O",
+       "datatype": "NM"
+      }
+     ]
+    },
+    {
+     "position": 3,
+     "usage": "R",
+     "datatype": "CWE",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 5,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 6,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 7,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 8,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 9,
+       "usage": "O",
+       "datatype": "ST"
+      }
+     ]
+    },
+    {
+     "position": 4,
+     "usage": "R",
+     "datatype": "ID"
+    },
+    {
+     "position": 5,
+     "usage": "O",
+     "datatype": "CWE",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 5,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 6,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 7,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 8,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 9,
+       "usage": "O",
+       "datatype": "ST"
+      }
+     ]
+    },
+    {
+     "position": 6,
+     "usage": "O",
+     "datatype": "ST"
+    },
+    {
+     "position": 7,
+     "usage": "O",
+     "datatype": "TX"
+    },
+    {
+     "position": 8,
+     "usage": "O",
+     "datatype": "TX"
+    },
+    {
+     "position": 9,
+     "usage": "O",
+     "datatype": "IS"
+    },
+    {
+     "position": 10,
+     "usage": "O",
+     "datatype": "CWE",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 5,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 6,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 7,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 8,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 9,
+       "usage": "O",
+       "datatype": "ST"
+      }
+     ]
+    },
+    {
+     "position": 11,
+     "usage": "O",
+     "datatype": "CWE",
+     "components": [
+      {
+       "position": 1,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 5,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 6,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 7,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 8,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 9,
+       "usage": "O",
+       "datatype": "ST"
+      }
+     ]
+    },
+    {
+     "position": 12,
+     "usage": "O",
+     "datatype": "XTN",
+     "components": [
+      {
+       "position": 1,
+       "usage": "X",
+       "datatype": "ST"
+      },
+      {
+       "position": 2,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 3,
+       "usage": "O",
+       "datatype": "ID"
+      },
+      {
+       "position": 4,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 5,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 6,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 7,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 8,
+       "usage": "O",
+       "datatype": "NM"
+      },
+      {
+       "position": 9,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 10,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 11,
+       "usage": "O",
+       "datatype": "ST"
+      },
+      {
+       "position": 12,
+       "usage": "C",
+       "datatype": "ST"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- Declared so the lock file admits the targets package.ps1's self-contained
+         publish writes. Without it, a locked-mode restore rejects the lock file the moment anyone
+         packages. Empty for a framework-dependent restore, so it costs no extra download.
+         One RID per platform package.ps1 packages for, and only Apple Silicon on macOS: an RID
+         nothing can run is lock-file weight and nothing else. All eight src projects declare the
+         same list, which SourceProjectsShareOneRuntimeIdentifierListTests checks. -->
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64</RuntimeIdentifiers>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Emit the OpenAPI document to the repo root as openapi.json on every build (generated, checked in). -->
+    <OpenApiGenerateDocumentsOnBuild>true</OpenApiGenerateDocumentsOnBuild>
+    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)\..\..</OpenApiDocumentsDirectory>
+    <!-- This project is the external API contract. Re-enable CS1591 (missing-XML-doc) which
+         Directory.Build.props suppresses everywhere else, so the gated build requires XML docs on
+         the public contract surface. Docs also flow into openapi.json descriptions on .NET 10. -->
+    <NoWarn>$(NoWarn.Replace(';CS1591',''))</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="System.IO.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SynapticLens.Hl7.Simulator\SynapticLens.Hl7.Simulator.csproj" />
+    <ProjectReference Include="..\SynapticLens.Hl7.Receiver\SynapticLens.Hl7.Receiver.csproj" />
+    <ProjectReference Include="..\SynapticLens.Hl7.Analyzer\SynapticLens.Hl7.Analyzer.csproj" />
+    <ProjectReference Include="..\SynapticLens.Hl7.Generator\SynapticLens.Hl7.Generator.csproj" />
+  </ItemGroup>
+
+  <!-- The generator names the file after the project; normalize to the conventional openapi.json. -->
+  <Target Name="NormalizeOpenApiDocumentName" AfterTargets="GenerateOpenApiDocuments"
+          Condition="Exists('$(OpenApiDocumentsDirectory)\$(MSBuildProjectName).json')">
+    <Move SourceFiles="$(OpenApiDocumentsDirectory)\$(MSBuildProjectName).json"
+          DestinationFiles="$(OpenApiDocumentsDirectory)\openapi.json"
+          OverwriteReadOnlyFiles="true" />
+  </Target>
+
+  <!-- Make the contract byte-identical on every OS. A multi-line XML <summary> flows into an OpenAPI
+       `description`, and Roslyn writes the XML documentation file with the *platform* newline — so a Windows
+       build bakes the two-character JSON escape \r\n into the string values where Linux writes \n. That is
+       data inside a JSON string, not file line endings, so .gitattributes cannot see it and git reports the
+       file's own endings clean either way. Left alone it makes `openapi.json is up to date` fail for whoever
+       is not on the OS that last generated it, which is how CI failed on its first run.
+       Normalizing to \n matches what Linux already emits, so the target is a no-op there.
+
+       An inline task rather than MSBuild property functions: System.IO.File.WriteAllText is not on the
+       property-function allow list, and WriteLinesToFile is not usable here because MSBuild splits its Lines
+       on ';', of which a JSON contract has many. -->
+  <UsingTask TaskName="NormalizeJsonEscapedNewlines" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <DocumentPath ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+          string text = System.IO.File.ReadAllText(DocumentPath);
+          string normalized = text.Replace("\\r\\n", "\\n");
+          if (!string.Equals(text, normalized, System.StringComparison.Ordinal))
+          {
+              System.IO.File.WriteAllText(DocumentPath, normalized);
+          }
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="NormalizeOpenApiNewlines" AfterTargets="NormalizeOpenApiDocumentName"
+          Condition="Exists('$(OpenApiDocumentsDirectory)\openapi.json')">
+    <NormalizeJsonEscapedNewlines DocumentPath="$(OpenApiDocumentsDirectory)\openapi.json" />
+  </Target>
+
+</Project>

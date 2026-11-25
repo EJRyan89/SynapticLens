@@ -1,0 +1,14 @@
+dist/
+release/
+coverage/
+test-results/
+playwright-report/
+build/
+package-lock.json
+src/api/schema.d.ts
+
+# Agent guidance is hand-formatted and the root CLAUDE.md sits outside this tree, so formatting a nested one
+# here would split one document set across two emphasis conventions — the repo writes *italic*, Prettier
+# rewrites it to _italic_, and the root carries 22 of the former against none of the latter.
+# `check-ai-config.mjs` is what gates these files.
+CLAUDE.md

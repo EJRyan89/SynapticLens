@@ -1,0 +1,401 @@
+name: CI
+
+# Every check runs through scripts/check.ps1, so a contributor gets the same verdict locally.
+# app/scripts/check-workflow-parity.mjs fails the build if a workflow ever runs one directly.
+#
+# **Job names are the required-status-check contexts on `main`.** Renaming, merging or splitting one stops it
+# reporting under the old name and blocks every pull request until branch protection is updated to match.
+#
+# `timeout-minutes` on every job is a deadlock guard, not a timing claim — GitHub's default is six hours and a
+# hung `windows-latest` job bills at 2x. Each is set well above what the job normally needs, so it trips only on a hang.
+
+# Pull requests only. `main` is protected and a branch must be up to date before merging, so the commit that
+# lands is the tree whose checks just passed; a `push: main` trigger would re-prove it at a full duplicate pass
+# per merge (design.md has the share of runs that was). `workflow_dispatch` covers a direct push on demand instead.
+# It is also what makes `changes` well-defined: its merge-base needs `pull_request.base.sha`, empty on a push.
+on:
+  pull_request:
+  workflow_dispatch: {} # manual re-run — incl. against `main` after a direct push
+
+# Only the newest commit can merge, so a superseded run's verdict is discardable. Guarded on the event so a
+# deliberate `workflow_dispatch` run is never cancelled by an unrelated push.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Declared rather than inherited from the repository default, so an over-privileged token is visible instead of
+# assumed. Nothing here comments, creates a check or touches the API; artifact upload uses the runtime token.
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Evaluate CI Scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # deadlock guard
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+      no_csharp: ${{ steps.scope.outputs.no_csharp }}
+      mutation_toolchain: ${{ steps.scope.outputs.mutation_toolchain }}
+    steps:
+      # **Refuses rather than skips, because a skipped required check *satisfies* branch protection** — a
+      # Dependabot pull request once went green with all eight contexts satisfied and nothing having run. Costs
+      # one rounded-up minute; smoke.yml can afford the cheaper job-level `if:` because one red context is
+      # enough to block.
+      #
+      # Keyed on `pull_request.user.login`, not `github.actor`: on a re-run the actor is whoever re-ran it.
+      #
+      # To check one anyway: `gh variable set RUN_DEPENDABOT_CI --body true`, then re-run. Set it back after.
+      - name: Refuse an unapproved Dependabot pull request
+        if: >-
+          github.event.pull_request.user.login == 'dependabot[bot]' &&
+          vars.RUN_DEPENDABOT_CI != 'true'
+        run: |
+          echo "::error::Dependabot pull requests do not run checks unless RUN_DEPENDABOT_CI is true."
+          echo "They are meant to be triaged and batched into one pull request, not merged individually."
+          echo "To check this one: gh variable set RUN_DEPENDABOT_CI --body true, then re-run."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+          fetch-depth: 0 # the merge-base diff needs history; the default shallow clone has none
+      - id: scope
+        run: node app/scripts/changed-scope.mjs ${{ github.event.pull_request.base.sha }}
+
+  backend:
+    name: Backend Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # deadlock guard
+    # Skipped for a documentation-only change: what runs here reads compiled code and source extensions. The
+    # two exceptions are handled rather than assumed away — the skills `npx` grep moved to the `docs` group,
+    # and the conformance suite's generated traceability matrix is excluded from `isDocsOnly`, so editing it
+    # runs this job. Reports "skipped", which satisfies the required check — see the `changes` job.
+    needs: changes # the Dependabot gate — see the `changes` job
+    if: needs.changes.outputs.docs_only != 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          # NuGet's global package folder, keyed on the tracked lock files because they are what pins the whole
+          # graph, transitive versions included, and `check.ps1` restores against them in locked mode. A
+          # csproj-and-props key misses a re-pin that moves only transitive versions. The action restores on
+          # an exact key only, so a changed lock file costs one cold restore. Every other dotnet job keys alike, and
+          # the diff mutation job, which can restore nothing, keys alike through a step of its own (see there).
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - run: ./scripts/check.ps1 -Group backend
+        shell: pwsh
+      # Both forms, and the second is the one that matters on a red build. Merged is the figure that was gated —
+      # each raw report covers every assembly its test project loaded, so the nine double-count shared code and
+      # read ~21 points low on lines. But the merge runs *after* the test step, so a failing test leaves no
+      # merged report at all, which is exactly the run whose coverage someone would want to read. The raw
+      # reports survive that, because coverlet writes them for whatever did execute. The `.trx` files ride along
+      # for the same run: they are what carries a failed test's message once the log has scrolled past it.
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-coverage
+          path: |
+            TestResults/merged/
+            TestResults/**/coverage.cobertura.xml
+            TestResults/**/*.trx
+
+  frontend:
+    name: Frontend Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # deadlock guard
+    # Skipped for a documentation-only change. `docs:check` moved to the `docs` group so this skip is safe;
+    # `format:check` did not, because Prettier formats Markdown and so owns `app/**/*.md` — which is why
+    # `isDocsOnly` refuses those paths rather than this job checking for them.
+    needs: changes # the Dependabot gate — see the `changes` job
+    if: needs.changes.outputs.docs_only != 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: ./scripts/check.ps1 -Group frontend
+        shell: pwsh
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-coverage
+          path: app/coverage/
+
+  scans:
+    name: Repository Scans
+    runs-on: ubuntu-latest
+    # Deadlock guard, sized for the slowest run seen rather than the typical one. What varies is the install:
+    # `duplication` and `docs` share one conditional `npm ci`, which `actions/setup-node` caches but a cold cache
+    # still fetches from the registry, so part of this job's cost is set outside the repository and a guard has
+    # to absorb that rather than trip over it. That is what the headroom is for.
+    # docs/reference/design.md holds the readings and the date they were taken.
+    timeout-minutes: 5
+    needs: changes # the Dependabot gate — see the `changes` job
+    # Four groups in one job because GitHub bills **each job** rounded up to the whole minute, and every group
+    # here is seconds of work rather than minutes. The saving is specific to sub-minute work; merging anything
+    # already over a minute would save nothing.
+    #
+    # **The measurement that motivated the merge is dated in `docs/reference/design.md`, and deliberately not
+    # restated here**: nothing re-measures a figure in a comment, so it keeps its authority after it has gone
+    # stale. See `code-review.md`, Docs & TODO, for which figures are worth writing down.
+    #
+    # Jobs merged, *groups* not: each step is still a real `-Group` invocation, so parity holds and a
+    # contributor runs what CI runs. `!cancelled()` on the later steps buys back the one thing separate jobs
+    # gave free — one failure no longer hides the others.
+    #
+    # **This job is deliberately the one that never skips**, which is what makes it the home for `docs`. A
+    # documentation-only pull request skips Backend, Frontend, Dead Code, both Mutation jobs and Smoke, so
+    # `docs` had to run somewhere that stays; a dedicated job would have cost a rounded-up minute on every
+    # pull request and a ninth required-status-check context to add to branch protection, for a step that
+    # is not on the critical path either way.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      # Platform-specific provisioning stays here; the scan itself lives in check.ps1 so a contributor with
+      # gitleaks installed runs exactly what CI runs. Keep this version close to what winget serves, or that
+      # sentence stops being true: nine minors of rule drift is a contributor and CI reading different rulesets.
+      - name: Fetch gitleaks (pinned binary — MIT)
+        run: |
+          VER=8.30.1
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${VER}/gitleaks_${VER}_linux_x64.tar.gz" | tar -xz gitleaks
+          echo "$PWD" >> "$GITHUB_PATH"
+      - run: ./scripts/check.ps1 -Group parity
+        shell: pwsh
+      # A PR gate rather than a weekly scan, and the one security check that blocks. A credential should be
+      # caught by the change that introduces it, not up to a week later — by then it is in history and the
+      # remediation is rotation, not a revert. Cheap enough to gate on: it reads the working tree.
+      - if: '!cancelled()'
+        run: ./scripts/check.ps1 -Group secrets
+        shell: pwsh
+      # The two installing groups come last, behind the checks that read the tree and need nothing: `duplication`
+      # reaches jscpd through `app/`'s devDependencies, and `docs` parses skill frontmatter with `yaml`. Each
+      # opens with the same conditional `npm ci`, so whichever runs first pays it for both — and a parity or
+      # secret failure is still reported before any install is.
+      - if: '!cancelled()'
+        run: ./scripts/check.ps1 -Group duplication
+        shell: pwsh
+      - if: '!cancelled()'
+        run: ./scripts/check.ps1 -Group docs
+        shell: pwsh
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-reports
+          path: |
+            jscpd-report/
+            gitleaks.sarif
+
+  deadcode:
+    name: Dead Code Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # deadlock guard
+    # Skipped for a documentation-only change: InspectCode and knip read compiled code and module graphs, and
+    # prose is in neither. Reports "skipped", which satisfies the required check — see the `changes` job.
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: ./scripts/check.ps1 -Group deadcode
+        shell: pwsh
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inspectcode-report
+          path: inspectcode.sarif
+  mutation-diff:
+    name: Mutation Testing (Changed Code)
+    runs-on: ubuntu-latest
+    # Deadlock guard, sized from the only rate that means anything here: mutants tested per minute **on a
+    # runner**. **Mutants are selected by changed line** (`check.ps1`'s `Get-ChangedLineRanges`), which is what
+    # keeps a change to one large file inside this guard; selected per *file*, one pull request overran even a
+    # 90-minute guard. design.md, "Mutation testing", has the rate and the runs it was taken from.
+    #
+    # **Do not size this against a local figure.** The whole-codebase run's recorded mean comes from developer
+    # machines, and a diff job compared against it reads about five times too fast.
+    #
+    # **A local run reproduces this.** Stryker's own `--since` discards every mutant inside a git worktree and
+    # exits 0 (design.md has the measurement), and every session works in a worktree — so the selection is made
+    # from `git diff` and passed as `--mutate` globs instead, and `Assert-DiffMutantsWereSelected` fails the step
+    # if a run ever selects nothing. This job is not the only place the check is real, and a slow job here can
+    # be pre-empted locally.
+    timeout-minutes: 60
+    # Skipped when the diff holds no C# at all — wider than documentation-only, and the case worth naming: a
+    # batched dependency bump or a frontend-only change has nothing to mutate. Running to report "0 mutants
+    # tested" is what people learn to scroll past.
+    #
+    # **The second clause is the one that is easy to leave out, and it shipped missing.** A change to Stryker's
+    # version, its config or check.ps1 alters *what this gate does* while adding no C#, so the first clause
+    # skipped the job on exactly the changes that could break it — Stryker 4.16.0 → 5.0.0 went in with nothing
+    # having run it. Those changes take the probe step below instead of the diff step.
+    #
+    # **The job is deliberately not renamed for its second mode.** `Mutation Testing (Changed Code)` is a
+    # required-status-check context on `main`, matched by string, so renaming it blocks every pull request until
+    # branch protection is updated in the same change. The step label says which mode ran.
+    needs: changes
+    if: >-
+      needs.changes.outputs.no_csharp != 'true' ||
+      needs.changes.outputs.mutation_toolchain == 'true'
+    outputs:
+      has_report: ${{ steps.report.outputs.has_report }}
+    # Asks whether a test would have caught you breaking what you just wrote — the diff, not the codebase.
+    # mutation.yml's monthly full run asks the other question and this does not replace it; conflating the two
+    # silently changes what the number means, which has happened three times here.
+    #
+    # **The score does not fail this job — a Stryker that will not run does.** `-Since` overrides the floor to
+    # 0, because a codebase floor is a statement about every mutant in the library and a diff can hold five.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+          fetch-depth: 0 # `--since` diffs against the base commit, which a shallow clone does not have
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      # **The one dotnet job that does not use setup-dotnet's own cache, because it can restore nothing.** The
+      # diff run skips when no Hl7.Core line changed, so on a cache miss `~/.nuget/packages` never exists, and
+      # setup-dotnet's post step fails a job whose every step passed — on a required check, for any pull request
+      # that changes a lock file outside Hl7.Core. actions/cache warns on an absent path instead of failing.
+      #
+      # **Its own key, not setup-dotnet's**, keyed on the same lock files: this job restores only the three test
+      # projects Stryker builds, so saving under the shared key could hand the whole-solution jobs a partial
+      # folder that, being an exact hit, nothing would ever save over. check-workflow-rules.mjs holds both halves.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-mutation-${{ runner.os }}-${{ hashFiles('**/packages.lock.json') }}
+      # The two modes are mutually exclusive by construction — the job's `if:` above admits a run only when one
+      # of them applies, and `no_csharp` decides which. check.ps1 refuses the two switches together, so a third
+      # state cannot be reached by adding a clause here.
+      - name: Mutate the changed lines
+        if: needs.changes.outputs.no_csharp != 'true'
+        run: ./scripts/check.ps1 -Group mutation -Since ${{ github.event.pull_request.base.sha }}
+        shell: pwsh
+      - name: Probe the mutation toolchain
+        if: needs.changes.outputs.no_csharp == 'true'
+        run: ./scripts/check.ps1 -Group mutation -ToolProbe
+        shell: pwsh
+      # **A passing run that wrote no report is a legitimate outcome, not a failure.** check.ps1 takes an
+      # explicit skip path when the C# diff touches nothing under the mutated project — mutation is scoped to
+      # Hl7.Core alone, so a change anywhere else in `src/` lands there — and the upload below then finds no
+      # files, warns, and produces **no artifact at all**. Recorded here so `mutation-comments` can stay out of
+      # that run instead of failing its download on an artifact that was never meant to exist. Nothing else
+      # distinguishes the two cases: the job is green either way.
+      #
+      # **The middle branch is the point, because this condition replaces a loud failure with a skip.** The path
+      # below is `$outputRoot`'s spelling copied out of check.ps1, exactly as the upload step's `path:` is; if
+      # the script's root ever moves, a two-branch version of this reports `false` and `mutation-comments`
+      # silently stops running for every pull request, where a failing download would at least say so. So a
+      # report found anywhere else under `tests/` is an error rather than an absence, and `false` is left
+      # meaning only what it should: nothing was written at all.
+      #
+      # Nested `if` rather than the `elif` this wants to be, and the path written out twice rather than held in
+      # a variable: `check-workflow-parity.mjs` treats `if`/`else`/`echo`/`exit` as noise and everything else as
+      # a check that ought to live in check.ps1. Both would fail it, and neither is worth an allow-list entry.
+      - name: Record whether a report was written
+        id: report
+        if: always()
+        run: |
+          if find tests/SynapticLens.Hl7.Core.Tests/StrykerOutput -name mutation-report.json 2>/dev/null | grep -q .; then
+            echo 'has_report=true' >> "$GITHUB_OUTPUT"
+          else
+            if find tests -name mutation-report.json 2>/dev/null | grep -q .; then
+              echo "::error::A mutation report exists outside tests/SynapticLens.Hl7.Core.Tests/StrykerOutput, so this step and the upload below are both looking in the wrong place."
+              exit 1
+            fi
+            echo 'has_report=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-diff-report
+          path: tests/SynapticLens.Hl7.Core.Tests/StrykerOutput/**/reports/**
+
+  # Posts survivors as inline review comments on the changed lines. check.ps1's step summary covers them either
+  # way, so this upgrades the delivery rather than being the only copy.
+  #
+  # **Off by default, and gated at job level rather than step level — the difference is the token.** Permissions
+  # cannot be conditional, so a posting step inside `mutation-diff` would widen that job to
+  # `pull-requests: write` on every run including the ones that post nothing. A job-level `if:` is evaluated
+  # before a runner is allocated, so while the toggle is off the job never starts and the scope never exists.
+  #
+  # `gh variable set MUTATION_REVIEW_COMMENTS --body true`, then re-run — read at run time, like
+  # RUN_DEPENDABOT_CI. **Leaving it on is safe**: a C# pull request touching nothing under Hl7.Core produces no
+  # artifact, and `has_report` below keeps this job off that run rather than failing its download for a change
+  # that did nothing wrong.
+  mutation-comments:
+    name: Mutation Survivors (Review Comments)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # deadlock guard; two API reads and one write
+    needs: [changes, mutation-diff]
+    # The fourth clause is the difference between "nothing survived" and "nothing ran": both leave this job
+    # nothing to say, and only the second leaves it nothing to download. Kept at job level with the rest, so it
+    # is evaluated before a runner is allocated and the `pull-requests: write` scope below still never
+    # materialises on a run that has nothing to post.
+    #
+    # The fifth excludes a toolchain probe, which `has_report` cannot: the probe writes a real report, of a file
+    # the pull request never touched. Its survivors are facts about the suite rather than about the change, and
+    # posting them as review comments would put them on lines nobody wrote.
+    if: >-
+      vars.MUTATION_REVIEW_COMMENTS == 'true' &&
+      github.event_name == 'pull_request' &&
+      needs.mutation-diff.result == 'success' &&
+      needs.mutation-diff.outputs.has_report == 'true' &&
+      needs.changes.outputs.no_csharp != 'true'
+    # Narrower than it looks: `contents: read` is dropped because nothing here reads the repository beyond the
+    # scripts it checks out, and `pull-requests: write` is the one thing posting a review needs.
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # this job authenticates with GH_TOKEN below, not with .git/config
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Download mutation report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mutation-diff-report
+          path: mutation-report
+      # The artifact keeps Stryker's timestamped directory, so the report is found rather than named.
+      - name: Post surviving mutants
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REPORT=$(find mutation-report -name mutation-report.json | head -1)
+          if [ -z "$REPORT" ]; then echo "::error::No mutation-report.json in the artifact."; exit 1; fi
+          node app/scripts/post-mutation-survivors.mjs "$REPORT" "${{ github.event.pull_request.number }}"

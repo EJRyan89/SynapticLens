@@ -1,0 +1,78 @@
+name: Monitoring
+
+# Periodic security / test-quality monitoring — deliberately NOT run on pull_request, so it never
+# blocks a PR. Findings are uploaded artifacts.
+#
+# Weekly suits what is left: an advisory is published by a third party, at a time of their choosing,
+# about code that has not changed, so the answer can differ from one week to the next with nothing in
+# the repository having moved. Mutation moved to its own monthly workflow for the opposite reason.
+#
+# No CodeQL job, rather than a disabled one. It analyses fine and then fails on every run at the upload, because
+# code scanning cannot be enabled on a private repository without GitHub Advanced Security (CONTRIBUTING.md
+# records the constraint). A job that can never produce a finding keeps this workflow permanently red, which is
+# how a scheduled run stops being read. Adding it back is one job if GHAS is ever bought.
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch: {} # manual on-demand runs
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    name: Dependency Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # deadlock guard
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no job here pushes; keeps the token out of .git/config
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      # Reports, never blocks — the same call NU1901-NU1904 got in Directory.Build.props. A vulnerability is
+      # published by a third party, at a time of their choosing, about code that has not changed; letting one
+      # fail the run means an upstream event turns this red overnight with nothing to revert. The findings are
+      # still split into what ships versus build tooling, because that is the first triage question.
+      # Tee'd rather than run twice: the findings belong in the run summary where someone will see them, and
+      # these scans are slow enough that a second pass to produce a report would be its own small waste.
+      - run: ./scripts/check.ps1 -Group security | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
+        shell: pwsh
+
+  # The signal this workflow's own header says it lacks — "that is how a scheduled run stops being read" — and
+  # it then went red for three days in August with nobody the wiser. **`always()` rather than `failure()`,
+  # because a job killed by `timeout-minutes` concludes `cancelled` and `failure()` would not see it**;
+  # mutation.yml's copy of this job carries the run that proved it.
+  notify:
+    name: Report Failure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # deadlock guard; two API reads and one write
+    needs: [dependencies]
+    if: ${{ always() && needs.dependencies.result != 'success' && needs.dependencies.result != 'skipped' }}
+    # `actions: read` lets the reporter name the jobs that did not succeed; an explicit block sets every scope it
+    # omits to `none`, and without it that read is a 403. mutation.yml's copy carries the run that proved it.
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # this job authenticates with GH_TOKEN below, not with .git/config
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Open or update the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node app/scripts/report-scheduled-failure.mjs "${{ github.workflow }}" "${{ needs.dependencies.result }}"

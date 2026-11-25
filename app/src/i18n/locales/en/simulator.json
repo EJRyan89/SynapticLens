@@ -1,0 +1,35 @@
+{
+  "newStream": "New stream",
+  "streamName": "Stream name",
+  "subPath": "Substitution path",
+  "subValue": "Substitution value",
+  "changeSource": "Replay a different source",
+  "timing": "Timing",
+  "modes": {
+    "TimestampDelta": "Timestamp Delta",
+    "FixedRate": "Fixed Rate"
+  },
+  "rateHz": "Rate (Hz)",
+  "speed": "Speed×",
+  "loops": "Loops (0=∞)",
+  "noneYet": "No streams yet. Pick a source, say where to send it, then Create stream — Start sends it.",
+  "createStream": "Create stream",
+  "validateAcks": "Validate acknowledgements",
+  "freshControlIds": "New control ID (MSH-10) on every send",
+  "pickSourceFirst": "Pick a source first.",
+  "scheduleBlockingWarnings": "Schedule has blocking warnings: {{warnings}}",
+  "error": "Error",
+  "streams": {
+    "listeningOn": "Listening on :{{port}} — waiting for a peer"
+  },
+  "controls": {
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "edit": "Edit connection",
+    "delete": "Delete stream"
+  },
+  "substitutionsNotApplied": "Some substitutions were not applied:",
+  "substitutionSkipped": "{{path}} — {{detail}}"
+}

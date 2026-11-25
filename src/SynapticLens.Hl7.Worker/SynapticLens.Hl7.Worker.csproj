@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SynapticLens.Core\SynapticLens.Core.csproj" />
+    <ProjectReference Include="..\SynapticLens.Hl7.Core\SynapticLens.Hl7.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Declared so the lock file admits the targets package.ps1's self-contained
+         publish writes. Without it, a locked-mode restore rejects the lock file the moment anyone
+         packages. Empty for a framework-dependent restore, so it costs no extra download.
+         One RID per platform package.ps1 packages for, and only Apple Silicon on macOS: an RID
+         nothing can run is lock-file weight and nothing else. All eight src projects declare the
+         same list, which SourceProjectsShareOneRuntimeIdentifierListTests checks. -->
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64</RuntimeIdentifiers>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

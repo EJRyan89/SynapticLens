@@ -8,7 +8,7 @@ until the move happens._
 
 **This is a tracked list of work not yet done, and that is a deliberate exception** to `CONTRIBUTING.md` §8,
 which puts such work in GitHub Issues. Issues are the one record the move does not carry, so an item that only
-means something after it — required review, CodeQL, auto-update — would be an issue here that dies with the
+means something after it — required review, CodeQL — would be an issue here that dies with the
 repository. It is not the untracked backlog file `rejected.md` rejects: that one worked only for the checkout
 holding it, and this one travels with the tree. Anything that can move *before* the move stays an issue.
 
@@ -44,8 +44,7 @@ new repository's numbering starts again and a cited number there names nothing, 
    waiting on a decision included, in step 4 of setting up. That holds for an issue opened after this date too:
    one left open needs nothing written here, because the copy carries its body and comments, and one closed as
    not planned first takes its reasoning into a tracked document. The copy's dry run lists every pointer in them
-   that will need rewriting by hand. [Issues to open in the new repository](#issues-to-open-in-the-new-repository)
-   is for work that cannot be an issue until the new repository exists. Nothing remains here.
+   that will need rewriting by hand. Nothing remains here.
 5. **Run `pwsh -NoProfile -File scripts/check.ps1` — done on 2026-11-25.** The default set passes on the tree
    that is imported, `docs:check` included, which is where a stray citation fails. Nothing remains here.
 6. **Keep what is wanted from the releases — done on 2026-11-25: there is nothing to keep.** This repository has
@@ -59,16 +58,17 @@ new repository's numbering starts again and a cited number there names nothing, 
 
 **The new repository is created private and stays private through steps 1–4.** Anything the copy gets wrong is
 then fixed before it can be seen, cached or indexed, which a public repository cannot offer: an issue body
-published once may be cached or indexed even after it is edited or deleted. It is made public once step 4's copy
-is confirmed, by comparing it against this repository, which still exists at that point. Steps 5–7 need it public
-and each gives its own reason.
+published once may be cached or indexed even after it is edited or deleted. Steps 1–4 are done, so the
+repository is made public next. Steps 5–7 need it public and each gives its own reason.
 
-1. **Import the tree as one commit whose message says it is a snapshot** of the private repository, because
-   nothing before it exists to say so.
-2. **Apply every row of `CONTRIBUTING.md`'s "Repository settings that live outside this repo"** — branch
-   protection, the merge settings, workflow permissions, the repository variable. That table is the one home
-   for them. Add the required checks **after** the first CI run: a context has to have reported once before
-   branch protection can require it. The contexts this repository requires are:
+1. **Import the tree as one commit whose message says it is a snapshot — done on 2026-11-25.** Nothing before
+   that commit exists to say the tree came from the private repository, so its message does. Nothing remains
+   here.
+2. **Apply every row of `CONTRIBUTING.md`'s "Repository settings that live outside this repo" — done on
+   2026-11-25.** Branch protection, the merge settings, the Actions and Dependabot settings, workflow
+   permissions and the repository variable match that table, which is the one home for them. The required
+   checks go on after the first CI run, because a context has to have reported once before branch protection
+   can require it. The contexts required are:
 
    - `Backend Checks`
    - `Frontend Checks`
@@ -79,45 +79,17 @@ and each gives its own reason.
    - `Evaluate CI Scope`
    - `Evaluate Smoke Test Scope`
    - `Smoke Test (Linux)`
-3. **Create the labels** in `CONTRIBUTING.md` §8's table. GitHub's defaults already exist; the area, kind and
-   status labels do not.
-4. **Copy the open issues across, before this repository is deleted**, with `app/scripts/copy-open-issues.mjs`.
-   GitHub cannot transfer an issue from a private repository to a public one, so each issue is re-created
-   instead:
-   - oldest first, with its title, body and labels;
-   - its body opening with a line naming who opened it and when, and each comment re-posted as a comment
-     opening with a line naming its author and date, because one account posts the whole copy. A login is
-     written without `@`, which would notify that account of every issue copied;
-   - issues labelled `scheduled-failure` are left out, since the reporter opens its own.
 
-   Every `#N` and every link to a copied issue is rewritten through the map from old numbers to new, which the
-   script keeps in its `--state` file. Everything else that points back here is a pointer the script reports
-   and refuses to copy until it is resolved by hand. A reference to an issue that was not copied becomes the
-   fact it stood for, because its number would name something else there. **A decision record cited by number
-   is the same case**: the records here are deleted and the new repository numbers its own from 0001, so an
-   `ADR-NNNN` in a copy would name a different decision there. Each becomes the document that now holds its
-   reasoning, as step 3 before the import did for the tracked files. A commit hash or a branch name from here
-   names nothing there, so a copy keeps what it showed rather than the pointer to it. Each replacement goes in an
-   overrides file, `{ "<old number>": [{ "find": "…", "replace": "…" }] }`, written at the time of the move and
-   never tracked, because the issues it describes go on changing until then.
-
-   Run it dry until it is clean — it writes nothing, prints every issue as it would be posted, and exits 1
-   while a pointer or a target label is missing:
-
-   ```sh
-   node app/scripts/copy-open-issues.mjs --from <this repo> --to <new repo> --overrides <file>
-   ```
-
-   Then add `--state <file> --apply`. A run that stops is resumed by running the same command again. Open the
-   entries under [Issues to open in the new repository](#issues-to-open-in-the-new-repository) in the same pass.
-
-   The copy is checked against this repository rather than rehearsed on a throwaway one, because this repository
-   stays until the check, `--state` makes the copy resumable, and a body that came out wrong is fixed by editing it.
-
-   Done when every open issue here has a copy there, no copy cites an issue number, a decision record, a commit
-   or a branch from here, and the script and `app/scripts/lib/issue-copy.mjs` are deleted from the new
-   repository with their test, since nothing is left for them to copy, and the comparison against this
-   repository agrees. The new repository is made public at that point, before step 5.
+   Nothing remains here.
+3. **Create the labels — done on 2026-11-25.** The area, kind and status labels in `CONTRIBUTING.md` §8's table
+   exist beside GitHub's defaults. Nothing remains here.
+4. **Copy the open issues across — done on 2026-11-26.** Every open issue was re-created oldest first with its
+   title, labels, body and comments, and each copy was checked text-for-text against its source. One account
+   posted the whole copy, so a copied issue's body and each of its comments open with a line naming the
+   original author and date. No copy cites an issue number, a decision record, a commit or a branch from the
+   private repository: each such pointer became the fact it stood for. Optional auto-update, the one item that
+   could not be an issue before this repository existed, is an open issue here. The copy's tooling is deleted,
+   since nothing is left for it to copy. Nothing remains here.
 5. **Turn on required review from Code Owners.** It could not be satisfied here: GitHub never accepts an
    approval from a pull request's author, so with one maintainer the rule would block or be bypassed on every
    merge. On a public repository outside contributions have an author who is not the maintainer, which is what
@@ -135,18 +107,3 @@ and each gives its own reason.
    download of the `installer` artifact, its subject globs and the notes that quote the verify command have
    been checked by nothing but reading. Done when that release's
    notes carry the command and running it against the downloaded installer and its `.sha256` succeeds.
-
-## Issues to open in the new repository
-
-Each becomes an issue there, written from what is here; the reasoning stays in this file until it does.
-
-- **Offer optional auto-update through `electron-updater` and GitHub Releases.** An installed copy finds,
-  downloads and applies a newer release when the user opts in. It needs the public repository because the
-  GitHub provider cannot read a private one's releases without a token built into every installer, and it
-  needs code signing next: unsigned, an update's only integrity check comes from the same release page it
-  downloads from. macOS also needs a Developer ID and a `zip` target, because Squirrel.Mac refuses an ad-hoc
-  signed app; Linux needs an AppImage target, because `dir` is not updatable. **One trap to design around**:
-  `before-quit` in `app/electron/main.cjs` kills the API without waiting for it to exit, and the installer
-  overwrites `resources/api`, so an update can fail on files the API — or a worker it started — still holds
-  open. The opt-in key goes in both settings-defaults copies, which `settingsDefaultsParity.test.ts` holds
-  equal.

@@ -42,16 +42,11 @@ function labelledOn(line) {
   }))
 }
 
-/**
- * Bare citations in a stretch of text, as `{ at, text, number }` with `at` relative to that stretch.
- *
- * Exported for `issue-copy.mjs`, which rewrites in a copied issue exactly the shapes this check refuses in a
- * tracked file: one matcher, so the two cannot disagree about what reads as a citation.
- */
-export function bareCitations(text) {
+/** Bare citations in a stretch of text, as `{ at, text }` with `at` relative to that stretch. */
+function bareCitations(text) {
   return [...text.matchAll(BARE)]
     .filter((m) => !isColour(m[1]))
-    .map((m) => ({ at: m.index, text: m[0], number: Number(m[1]) }))
+    .map((m) => ({ at: m.index, text: m[0] }))
 }
 
 /** Where on each line a bare citation may appear: the whole line in Markdown, the comment part in code. */

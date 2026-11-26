@@ -387,6 +387,10 @@ And repository-wide:
 | Delete head branches after merge | on |
 | Allow auto-merge | on |
 | Workflow token permissions | read by default; workflows may not approve pull requests |
+| Allowed actions | GitHub-owned actions only — no verified creators, no patterns — `gh api repos/{owner}/{repo}/actions/permissions/selected-actions` |
+| Actions pinned to a full commit SHA | required — a workflow naming an action by tag or branch fails to start |
+| Dependabot alerts | on |
+| Dependabot security updates | on |
 | Repository variable `RUN_DEPENDABOT_CI` | unset, so Dependabot pull requests run no CI — `docs/reference/design.md` has the row |
 | Actions secrets | none — the release job publishes with the workflow token |
 | Wiki | off |

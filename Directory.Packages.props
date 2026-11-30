@@ -33,7 +33,7 @@
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" /> <!-- MIT: layering/architecture tests -->
     <!-- MIT: syntax trees for the Architecture.Tests layout rules. Matches the SDK's own compiler version. -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" /> <!-- MIT: mocking framework for interaction-style test doubles -->
     <PackageVersion Include="CsCheck" Version="5.0.1" /> <!-- Apache-2.0, no dependencies: property-based generators and shrinking for the adversarial-input tests -->
   </ItemGroup>

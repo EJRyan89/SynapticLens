@@ -96,11 +96,11 @@ repository is made public next. Steps 5–7 need it public and each gives its ow
    makes it satisfiable. `CONTRIBUTING.md`'s settings section has the traps, including that an owner GitHub
    cannot resolve is silently treated as no owner. Done when a test pull request shows Code Owner review as
    required.
-6. **Restore CodeQL.** Code scanning needs GitHub Advanced Security on a private repository, which is why
-   `design.md` records it as removed rather than disabled; on a public one it is free. Restoring it is not a
-   revert: workflow parity has no exemptions, so the analysis runs as a `check.ps1` invocation. It answers the
-   highest-value question available here — untrusted network input reaching disk writes — which nothing else in
-   the pipeline asks. Done when it runs on schedule, uploads findings, and passes workflow parity.
+6. **Turn on CodeQL code scanning — done on 2026-12-22.** Code scanning needs GitHub Advanced Security on a
+   private repository and is free on a public one. The analysis is `check.ps1 -Group codeql`, called weekly by
+   `monitoring.yml`'s `CodeQL` job, which uploads its SARIF to code scanning; it asks whether untrusted network
+   input reaches disk writes, which nothing else in the pipeline asks. `design.md` has the row. Nothing remains
+   here.
 7. **Verify the first release's provenance attestation.** `release.yml`'s `Attest build provenance` step runs
    only in a public repository — GitHub refuses attestations to a private one short of Enterprise Cloud — so the
    first tagged release there is the first time it executes at all, and its permissions, the `publish` job's

@@ -260,6 +260,32 @@ test's message: the console summary names the test and drops the rest. For an in
 whole diagnosis, since a rerun passes. It survives until the next run clears the directory, and CI uploads it in
 the `backend-coverage` artifact whether the run passed or not.
 
+### CodeQL
+
+```sh
+pwsh -NoProfile -File scripts/check.ps1 -Group codeql
+CODEQL_CLI=/path/to/codeql/codeql pwsh -NoProfile -File scripts/check.ps1 -Group codeql   # a CLI not on PATH
+```
+
+**The CLI is not a pinned dependency of this repository.** CI gets it from `setup-codeql`, whose version follows
+the pinned `github/codeql-action` SHA; locally, install it or unpack a CodeQL bundle from that action's releases
+and name the binary in `CODEQL_CLI`. Without one the group prints a loud skip, the way `secrets` does without
+gitleaks; in CI the same absence fails the run.
+
+**It rebuilds the whole solution, non-incrementally, with no build servers**, because C# is extracted by tracing
+the compiler and a project MSBuild considers up to date is never compiled, and so never extracted. Expect it to
+cost a full Release build plus the analysis. The databases go in a temporary directory and are removed when the
+run ends; the two `codeql-<language>.sarif` files stay in the repo root, ignored like the other reports, and the
+run prints each one's result count by rule.
+
+**On an Apple Silicon Mac the C# half needs Rosetta 2.** The macOS bundle's C# extractor is an x86-64 binary:
+without Rosetta the build succeeds, the tracer sees every compile, the extractor fails to start for each one,
+and CodeQL reports only that it saw C# it could not process. The group's failure output names the cause. The
+JavaScript/TypeScript half runs natively.
+
+**A result never fails the run** — only an analysis that cannot run does. Results are triaged as code-scanning
+alerts from the weekly Monitoring run; `design.md` has why.
+
 ## Advisory steps
 
 **Every advisory step must say why it cannot fail.** `-Advisory` in `check.ps1` takes the reason as its

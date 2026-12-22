@@ -1,0 +1,15 @@
+# Scopes CodeQL's JavaScript/TypeScript extraction, which reads files on disk rather than what git tracks.
+# `paths` keeps it to the two trees that hold tracked source, so a run in the hub never reads a worktree nested
+# under .claude/worktrees/; `paths-ignore` drops the build and test output a local checkout accumulates there,
+# so a local run analyses the same corpus a fresh CI checkout does. C# needs neither: it is extracted from the
+# compile, which reads only what the solution names.
+paths:
+  - app
+  - scripts
+paths-ignore:
+  - "**/node_modules"
+  - app/dist
+  - app/release
+  - app/coverage
+  - app/test-results
+  - app/playwright-report

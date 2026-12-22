@@ -38,6 +38,7 @@ run.
 | Dead code (InspectCode over the solution, knip over `app/`) | `-Group deadcode` |
 | The packaged app, the Electron shell, or a smoke flow | `-Group smoke` (packages first, the slowest group) |
 | Credential in the working tree | `-Group secrets` (gitleaks must be installed) |
+| Untrusted input reaching a file path, process or query (CodeQL, C# + JS/TS) | `-Group codeql` (the CodeQL CLI must be installed, or named by `CODEQL_CLI`) |
 | Vulnerable/deprecated packages, npm audit | `-Include security` |
 | Mutation score | `-Include mutation` (slow — minutes) |
 | Everything | `-All` |

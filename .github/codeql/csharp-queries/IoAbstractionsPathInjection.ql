@@ -26,6 +26,13 @@
 // writes before nearly every path it takes — would count as one. Either would end the flow at the first guard,
 // which is where every path this code is sent meets one. So the sanitizers are the standard set with its
 // `PathCheck` replaced by the same check over a weak list that knows both.
+//
+// **Two barriers are this repository's own.** A value handed to `SynapticLens.Api.LocalUserPath` is the local
+// user's own choice of path, declared so at the endpoint that receives it; that type's documentation states the
+// trust boundary, and the declaration is per value, so a request path that reaches a file call without it still
+// alerts. A name reduced to its leaf by `IPath.GetFileName` holds no separator, so joined to a folder it names
+// something in that folder — or, as `..`, the folder's parent itself, never a file in or beyond it.
+// `CodeQLBarriersNameRealTypesTests` fails if a type named in a `hasFullyQualifiedName` pair here stops existing.
 import csharp
 private import semmle.code.csharp.controlflow.Guards
 private import semmle.code.csharp.security.dataflow.TaintedPathQuery as Standard
@@ -79,6 +86,26 @@ private class PathCheck extends DataFlow::ExprNode {
   }
 }
 
+/** An argument to `LocalUserPath`, which declares a request value the local user's own choice of path. */
+private class LocalUserPathBarrier extends DataFlow::ExprNode {
+  LocalUserPathBarrier() {
+    exists(Call call |
+      call.getTarget().getDeclaringType().hasFullyQualifiedName("SynapticLens.Api", "LocalUserPath") and
+      this.getExpr() = call.getAnArgument()
+    )
+  }
+}
+
+/** A path reduced to its leaf, which cannot climb out of the folder it is joined to. */
+private class LeafNameBarrier extends DataFlow::ExprNode {
+  LeafNameBarrier() {
+    exists(MethodCall mc | this.getExpr() = mc |
+      mc.getTarget().getName() = "GetFileName" and
+      mc.getTarget().getDeclaringType().hasFullyQualifiedName("System.IO.Abstractions", "IPath")
+    )
+  }
+}
+
 private module Config implements DataFlow::ConfigSig {
   predicate isSource(DataFlow::Node source) { source instanceof Standard::Source }
 
@@ -88,6 +115,10 @@ private module Config implements DataFlow::ConfigSig {
     node instanceof Standard::Sanitizer and not node instanceof Standard::PathCheck
     or
     node instanceof PathCheck
+    or
+    node instanceof LocalUserPathBarrier
+    or
+    node instanceof LeafNameBarrier
   }
 }
 

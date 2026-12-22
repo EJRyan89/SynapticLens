@@ -118,15 +118,17 @@ public static class ApiEndpoints
         {
             string content;
             string name;
+            // The file the user picked through Load, Recent or Open file…, opened as given: LocalUserPath says why.
+            LocalUserPath? filePath = LocalUserPath.From(request.FilePath);
             if (!string.IsNullOrWhiteSpace(request.Content))
             {
                 content = request.Content;
                 name = request.Name ?? "pasted.hl7";
             }
-            else if (!string.IsNullOrWhiteSpace(request.FilePath) && fileSystem.File.Exists(request.FilePath))
+            else if (filePath is not null && fileSystem.File.Exists(filePath.Value))
             {
-                content = await fileSystem.File.ReadAllTextAsync(request.FilePath);
-                name = request.Name ?? fileSystem.Path.GetFileName(request.FilePath);
+                content = await fileSystem.File.ReadAllTextAsync(filePath.Value);
+                name = request.Name ?? fileSystem.Path.GetFileName(filePath.Value);
             }
             else
             {
@@ -449,7 +451,7 @@ public static class ApiEndpoints
     {
         // List the HL7 files (MessageLibrary.Extensions) in the configured library folder (path supplied by the client).
         // A folder that does not exist is refused by name rather than listed as empty — MessageLibrary.List says why.
-        app.MapGet("/library", (string? path, MessageLibrary library) => TypedResults.Ok(library.List(path)))
+        app.MapGet("/library", (string? path, MessageLibrary library) => TypedResults.Ok(library.List(LocalUserPath.From(path))))
             .RefusesWith(StatusCodes.Status404NotFound);
 
         // Save an existing source (by id) or raw content into the library folder as an HL7 file.
@@ -482,7 +484,7 @@ public static class ApiEndpoints
                     EndpointRefusalKinds.LibrarySourceRequired, "Provide a sourceId or content to save.");
             }
 
-            string full = library.Save(request.Dir, fileName ?? "messages.hl7", content);
+            string full = library.Save(LocalUserPath.From(request.Dir), fileName ?? "messages.hl7", content);
             return TypedResults.Ok(new LibrarySaveResponse(full, Path.GetFileName(full)));
         });
 
@@ -490,7 +492,7 @@ public static class ApiEndpoints
         // Folder and name rather than a path: the name is reduced to its leaf, so no value of `fileName` names a
         // file outside `dir`. Symmetric with the save above, which has always worked that way.
         app.MapDelete("/library", (string dir, string fileName, MessageLibrary library) =>
-            TypedResults.Ok(new LibraryDeleteResponse(library.Delete(dir, fileName))));
+            TypedResults.Ok(new LibraryDeleteResponse(library.Delete(LocalUserPath.From(dir), fileName))));
     }
 
     private static void MapCertificates(IEndpointRouteBuilder app)

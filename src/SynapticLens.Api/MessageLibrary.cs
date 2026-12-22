@@ -13,7 +13,8 @@ public sealed record LibraryFile(string FileName, string FilePath, long SizeByte
 /// <summary>
 /// Reads and writes the user-configured message library folder (the <c>hl7.simulator.libraryPath</c> setting):
 /// the on-disk store of reusable HL7 messages/streams the Simulator can be populated from. The folder path is
-/// supplied per call by the client (it lives in the Electron settings file, not the backend).
+/// supplied per call by the client (it lives in the Electron settings file, not the backend), as a
+/// <see cref="LocalUserPath"/>: the folder is the user's own choice, opened as given.
 /// </summary>
 public sealed class MessageLibrary
 {
@@ -58,7 +59,7 @@ public sealed class MessageLibrary
         => _fileSystem = fileSystem;
 
     /// <summary>
-    /// List the library files — any of <see cref="Extensions"/> — in <paramref name="dir"/>. A blank
+    /// List the library files — any of <see cref="Extensions"/> — in <paramref name="dir"/>. A null
     /// <paramref name="dir"/> yields an empty list: no folder is configured, which is not a failure.
     /// </summary>
     /// <exception cref="NotFoundRefusal">
@@ -66,22 +67,22 @@ public sealed class MessageLibrary
     /// empty list reads as "no files here" — true of nothing when the folder is a renamed one or a share that went
     /// offline, and the one wording that sends the user looking for files rather than for the folder.
     /// </exception>
-    public IReadOnlyList<LibraryFile> List(string? dir)
+    public IReadOnlyList<LibraryFile> List(LocalUserPath? dir)
     {
-        if (string.IsNullOrWhiteSpace(dir))
+        if (dir is null)
         {
             return [];
         }
 
-        if (!_fileSystem.Directory.Exists(dir))
+        if (!_fileSystem.Directory.Exists(dir.Value))
         {
             throw new NotFoundRefusal(
                 EndpointRefusalKinds.LibraryDirNotFound,
-                $"The library folder '{dir}' does not exist.",
-                new Dictionary<string, string> { ["path"] = dir });
+                $"The library folder '{dir.Value}' does not exist.",
+                new Dictionary<string, string> { ["path"] = dir.Value });
         }
 
-        return [.. _fileSystem.Directory.EnumerateFiles(dir, "*", SearchOption.TopDirectoryOnly)
+        return [.. _fileSystem.Directory.EnumerateFiles(dir.Value, "*", SearchOption.TopDirectoryOnly)
             .Where(p => IsLibraryFile(_fileSystem.Path.GetFileName(p)))
             .Select(p =>
             {
@@ -102,12 +103,12 @@ public sealed class MessageLibrary
     /// they can put right.
     /// </remarks>
     /// <exception cref="InvalidRequestRefusal">
-    /// <paramref name="dir"/> is blank, or <paramref name="fileName"/> names no file — it is blank, or nothing is
+    /// <paramref name="dir"/> is null, or <paramref name="fileName"/> names no file — it is blank, or nothing is
     /// left of it once reduced to its leaf. Checked before anything is created on disk.
     /// </exception>
-    public string Save(string dir, string fileName, string content)
+    public string Save(LocalUserPath? dir, string fileName, string content)
     {
-        if (string.IsNullOrWhiteSpace(dir))
+        if (dir is null)
         {
             throw new InvalidRequestRefusal(EndpointRefusalKinds.LibraryDirRequired, "Dir is required.");
         }
@@ -121,13 +122,13 @@ public sealed class MessageLibrary
                 EndpointRefusalKinds.LibraryFileNameRequired, "Enter a file name to save under.");
         }
 
-        _fileSystem.Directory.CreateDirectory(dir);
+        _fileSystem.Directory.CreateDirectory(dir.Value);
         if (!IsLibraryFile(safe))
         {
             safe += ".hl7";
         }
 
-        string full = _fileSystem.Path.Combine(dir, safe);
+        string full = _fileSystem.Path.Combine(dir.Value, safe);
         _fileSystem.File.WriteAllText(full, content, new UTF8Encoding(false));
         return full;
     }
@@ -148,9 +149,9 @@ public sealed class MessageLibrary
     /// would escape a confinement built on it alone.
     /// </para>
     /// </remarks>
-    public bool Delete(string? dir, string? fileName)
+    public bool Delete(LocalUserPath? dir, string? fileName)
     {
-        if (string.IsNullOrWhiteSpace(dir) || string.IsNullOrWhiteSpace(fileName))
+        if (dir is null || string.IsNullOrWhiteSpace(fileName))
         {
             return false;
         }
@@ -161,7 +162,7 @@ public sealed class MessageLibrary
             return false;
         }
 
-        string full = _fileSystem.Path.Combine(dir, safe);
+        string full = _fileSystem.Path.Combine(dir.Value, safe);
         if (!_fileSystem.File.Exists(full))
         {
             return false;

@@ -1,0 +1,5 @@
+# The C# analysis's own queries, run beside the default code-scanning suite by `check.ps1 -Group codeql`.
+name: synapticlens/csharp-queries
+version: 0.0.0
+dependencies:
+  codeql/csharp-all: "*"

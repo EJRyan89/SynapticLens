@@ -828,8 +828,16 @@ function Invoke-CodeQL {
       $sarif = Join-Path $repo "codeql-$language.sarif"
       # The default code-scanning suite: the high-precision queries, path injection among them, which is what
       # GitHub runs when nobody chooses. A suite with more noise is a choice to make with the first results in.
+      # **C# adds this repository's own sources and sinks, without which it can report nothing**: the network
+      # bytes are not sources to CodeQL's models, and every file write goes through System.IO.Abstractions, which
+      # the standard path-injection query has no sink for. `.github/codeql/csharp-models` and `csharp-queries`
+      # say how; `design.md`'s CodeQL row says why.
+      $extra = if ($language -eq 'csharp') {
+        '.github/codeql/csharp-queries', '--additional-packs=.github/codeql', '--model-packs=synapticlens/csharp-models'
+      }
+      else { @() }
       Invoke-Step "CodeQL analysis ($language)" {
-        & $cli database analyze $database "codeql/$language-queries:codeql-suites/$language-code-scanning.qls" `
+        & $cli database analyze $database "codeql/$language-queries:codeql-suites/$language-code-scanning.qls" @extra `
           --format=sarif-latest --output=$sarif --sarif-category="/language:$language" --threads=0
         if ($LASTEXITCODE -eq 0) {
           $results = @((Get-Content $sarif -Raw | ConvertFrom-Json).runs | ForEach-Object { $_.results })

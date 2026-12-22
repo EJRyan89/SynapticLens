@@ -40,16 +40,16 @@
     "smoke": "playwright test -c smoke/playwright.config.ts"
   },
   "dependencies": {
-    "@microsoft/signalr": "^10.0.11",
-    "axios": "^1.21.0",
-    "electron-store": "^11.0.2",
-    "i18next": "^27.2.6",
+    "@microsoft/signalr": "^11.0.0",
+    "axios": "^1.22.0",
+    "electron-store": "^12.0.0",
+    "i18next": "^27.2.12",
     "i18next-pseudo": "^2.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-error-boundary": "^6.1.6",
+    "react-error-boundary": "^6.1.7",
     "react-i18next": "^18.0.1",
-    "react-resizable-panels": "^4.15.3"
+    "react-resizable-panels": "^4.27.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -58,7 +58,7 @@
     "@playwright/test": "^1.65.0",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.5",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.6",
     "@types/proper-lockfile": "^4.1.4",

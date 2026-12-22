@@ -135,7 +135,7 @@
       "synapticlens.hl7.core": {
         "type": "Project",
         "dependencies": {
-          "Fhir.Metrics": "[1.4.1, )",
+          "Fhir.Metrics": "[1.4.2, )",
           "SynapticLens.Core": "[1.0.0, )"
         }
       },
@@ -147,9 +147,9 @@
       },
       "Fhir.Metrics": {
         "type": "CentralTransitive",
-        "requested": "[1.4.1, )",
-        "resolved": "1.4.1",
-        "contentHash": "WM7OjV9WSY8K/qDRAt6ZyZOMMj/CWpw6LzvbsUA3NK5YDQ1nfh4TSKlzc1es5KWTUUVtylEtpYxnZ8/lkDRDJA=="
+        "requested": "[1.4.2, )",
+        "resolved": "1.4.2",
+        "contentHash": "UuXaekNFkYuDA6259k2rVoFb3O7c/NK0kiFQM0KYgfTGR7HAljlmhpmatl3yyGcGb9yJkrXmdy9/k8/xycvX+g=="
       },
       "System.IO.Abstractions": {
         "type": "CentralTransitive",

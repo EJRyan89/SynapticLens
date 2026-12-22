@@ -195,6 +195,7 @@ check that takes twenty minutes is one nobody runs.
 | `duplication` | jscpd across `src` **and** `app/src`, so it covers backend and frontend alike | **Gated at zero** — default set |
 | `deadcode` | `dotnet jb inspectcode` over the solution + `knip` over `app/` | **Gated at zero** — default set |
 | `secrets` | gitleaks over the working tree, plus a self-check that plants a credential | **Gating**; opt-in locally, runs on every PR |
+| `codeql` | CodeQL's default code-scanning suite over C# (a traced, non-incremental Release build) and JavaScript/TypeScript, one `codeql-<language>.sarif` each; needs the CodeQL CLI and skips loudly locally without it | **Gating** on the analysis running, never on a result — results go to code scanning; opt-in, weekly in Monitoring |
 | `smoke` | packages the app, then Playwright over the **packaged** product | **Gating within the group**; opt-in (it packages first) |
 | `security` | NuGet vulnerable/deprecated + `npm audit`, shipped and build-time | Reports; cannot fail |
 | `mutation` | Stryker over `Hl7.Core`; `-Since <ref>` scopes it to the lines changed since `<ref>`, `-ToolProbe` to one designated file | **Gating** — the full run enforces a score floor, the diff run and the probe enforce only that Stryker ran |
@@ -290,7 +291,7 @@ that the exclusions cover only what they claim.
 ### Scheduled monitoring
 
 Two workflows, on different cadences because they answer questions that move at different speeds.
-`monitoring.yml` runs **weekly**; `mutation.yml` runs **monthly**. Both also take a manual dispatch, and neither
+`monitoring.yml` runs **weekly** — the dependency scan and CodeQL; `mutation.yml` runs **monthly**. Both also take a manual dispatch, and neither
 runs on pull requests.
 
 **"Scheduled" no longer means "never gates".** The dependency scan still cannot fail — see below — but the
@@ -321,6 +322,11 @@ one change that skips it.
   call `NU1901`–`NU1904` get in `Directory.Build.props`. Findings are tee'd into the run summary, split into what
   ships versus build tooling, because that is the first triage question; `--deprecated` also surfaces the
   paywall/deprecation signal from the dependency policy.
+- **CodeQL** — `check.ps1 -Group codeql`, then each language's SARIF uploaded to code scanning. It follows
+  untrusted input — a socket frame, an HTTP request — to file paths, processes and queries. **It fails only when
+  the analysis cannot run**: a result is a code-scanning alert, triaged on the Security tab, and never sets the
+  exit code. Locally the group prints each language's result count by rule; install the CodeQL CLI first, or
+  point `CODEQL_CLI` at one.
 
 ---
 
@@ -391,6 +397,7 @@ And repository-wide:
 | Actions pinned to a full commit SHA | required — a workflow naming an action by tag or branch fails to start |
 | Dependabot alerts | on |
 | Dependabot security updates | on |
+| Code scanning default setup | not configured — the analysis is `monitoring.yml`'s `CodeQL` job, and GitHub refuses a workflow's CodeQL upload while default setup is on |
 | Repository variable `RUN_DEPENDABOT_CI` | unset, so Dependabot pull requests run no CI — `docs/reference/design.md` has the row |
 | Actions secrets | none — the release job publishes with the workflow token |
 | Wiki | off |

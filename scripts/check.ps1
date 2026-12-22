@@ -15,7 +15,7 @@
   not changed.
 .PARAMETER Group
   Run exactly one group: backend, frontend, docs, parity, duplication, deadcode, security, mutation, secrets,
-  smoke.
+  codeql, smoke.
 .PARAMETER Include
   Add groups to the default set, e.g. -Include security,mutation.
 .PARAMETER All
@@ -34,15 +34,16 @@
   ./scripts/check.ps1 -Include security
   ./scripts/check.ps1 -Group backend
   ./scripts/check.ps1 -Group smoke
+  ./scripts/check.ps1 -Group codeql
   ./scripts/check.ps1 -Group mutation -Since origin/main
   ./scripts/check.ps1 -Group mutation -ToolProbe
 #>
 [CmdletBinding()]
 param(
-  [ValidateSet('backend', 'frontend', 'docs', 'parity', 'duplication', 'deadcode', 'security', 'mutation', 'secrets', 'smoke')]
+  [ValidateSet('backend', 'frontend', 'docs', 'parity', 'duplication', 'deadcode', 'security', 'mutation', 'secrets', 'codeql', 'smoke')]
   [string]$Group,
 
-  [ValidateSet('security', 'mutation', 'secrets', 'smoke')]
+  [ValidateSet('security', 'mutation', 'secrets', 'codeql', 'smoke')]
   [string[]]$Include = @(),
 
   [switch]$All,
@@ -66,7 +67,7 @@ if ($ToolProbe -and $Since) {
 
 # Decided here rather than beside the dispatch loop, because whether this run needs the lock depends on it.
 $groups = if ($Group) { @($Group) }
-elseif ($All) { @('backend', 'frontend', 'docs', 'parity', 'duplication', 'deadcode', 'security', 'secrets', 'mutation', 'smoke') }
+elseif ($All) { @('backend', 'frontend', 'docs', 'parity', 'duplication', 'deadcode', 'security', 'secrets', 'codeql', 'mutation', 'smoke') }
 else { @('backend', 'frontend', 'docs', 'parity', 'duplication', 'deadcode') + $Include }
 
 # One run at a time, over two collisions with different scopes — which is why the lock is not a file beside
@@ -753,6 +754,95 @@ function Invoke-Secrets {
   }
 }
 
+# **CodeQL's data-flow analysis, the one check here that follows untrusted input to where it lands** — a frame
+# read off a socket or an HTTP request reaching a file path, a process, a query. Everything else in this script
+# asks about the code's shape or its dependencies; this asks what the code does with what it is sent.
+#
+# **The step fails only when the analysis cannot run**, never on a result. A result is uploaded to code scanning
+# by monitoring.yml and triaged on the repository's Security tab, where it has an owner and a state; failing on
+# one would turn a weekly run red over a finding that already has a home, which is how a scheduled run stops
+# being read. Locally the counts are printed after each language, and the SARIF stays in the repo root, ignored
+# like the others.
+#
+# **The CLI comes from `CODEQL_CLI`, then PATH.** The workflow sets the variable from `setup-codeql`, so the
+# version follows the pinned action rather than whatever a runner image carries. A missing CLI is a loud skip
+# locally, matching gitleaks, and a failure in CI, where a skip would mean a week with no analysis and a green
+# run saying otherwise.
+function Invoke-CodeQL {
+  $cli = if ($env:CODEQL_CLI) { $env:CODEQL_CLI } else { (Get-Command codeql -ErrorAction SilentlyContinue)?.Source }
+  if (-not $cli) {
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+      Invoke-Step 'CodeQL CLI present' { throw 'No CodeQL CLI: CODEQL_CLI is unset and codeql is not on PATH.' }
+    }
+    else {
+      Write-Host ''
+      Write-Host 'The CodeQL CLI is not installed: the analysis did NOT run locally. The weekly Monitoring run still runs it.' -ForegroundColor Yellow
+      Add-Note 'CodeQL (C#, JavaScript/TypeScript)' 'SKIPPED - CLI not installed'
+    }
+    return
+  }
+
+  # Databases are large and rebuilt every run, so they live outside the checkout and go when the run does.
+  $databases = Join-Path ([System.IO.Path]::GetTempPath()) "synapticlens-codeql-$([guid]::NewGuid())"
+  $null = New-Item -ItemType Directory -Path $databases
+  # A report left by an earlier run must not stand in for one this run failed to write.
+  Remove-Item (Join-Path $repo 'codeql-*.sarif') -Force -ErrorAction Ignore
+  try {
+    # **C# is extracted by tracing a real compile, and a compile that does not happen extracts nothing.** So the
+    # build is non-incremental — an up-to-date project is skipped and silently missing from the database — and
+    # runs with no shared compiler server and no reused MSBuild nodes, either of which compiles in a process
+    # started outside the tracer. The node pool is emptied first for the same reason the backend group empties it.
+    # The OpenAPI document is not generated: that step runs the built API in a child shell, compiles nothing the
+    # analysis needs, and would rewrite a tracked file.
+    Invoke-Step 'build-server shutdown (CodeQL)' { dotnet build-server shutdown }
+    $built = @{}
+    Invoke-Step 'CodeQL database (C#, traced Release build)' {
+      & $cli database create (Join-Path $databases 'csharp') --language=csharp --source-root=. --overwrite `
+        --command='dotnet build SynapticLens.slnx -c Release --no-incremental -nodeReuse:false -p:UseSharedCompilation=false -p:OpenApiGenerateDocumentsOnBuild=false'
+    } -OnFailure {
+      # The macOS bundle's C# extractor is an x86-64 binary. On Apple Silicon without Rosetta the tracer sees
+      # every compile, cannot start the extractor for any of them, and CodeQL reports only that it saw C# it
+      # could not process — which names neither the architecture nor the remedy.
+      if ($IsMacOS -and [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64' -and
+        -not (Test-Path '/Library/Apple/usr/share/rosetta/rosetta')) {
+        "The CodeQL bundle's C# extractor is x86-64 and this Apple Silicon Mac has no Rosetta 2, so no compile"
+        'could be extracted. Install Rosetta (softwareupdate --install-rosetta) or rely on the weekly Monitoring run.'
+      }
+    }
+    $built['csharp'] = $script:Results[-1].Status -eq 'pass'
+    # JavaScript and TypeScript need no build. The config scopes extraction to tracked source, so a local run
+    # reads what CI reads and not build output, coverage reports or another worktree's tree.
+    Invoke-Step 'CodeQL database (JavaScript/TypeScript)' {
+      & $cli database create (Join-Path $databases 'javascript') --language=javascript --source-root=. --overwrite `
+        --build-mode=none --codescanning-config=.github/codeql/codeql-config.yml
+    }
+    $built['javascript'] = $script:Results[-1].Status -eq 'pass'
+
+    foreach ($language in 'csharp', 'javascript') {
+      # A failed create leaves a partial database behind, so the step's own verdict decides, not the directory.
+      if (-not $built[$language]) {
+        Add-Note "CodeQL analysis ($language)" 'SKIPPED - its database was not created'
+        continue
+      }
+      $database = Join-Path $databases $language
+      $sarif = Join-Path $repo "codeql-$language.sarif"
+      # The default code-scanning suite: the high-precision queries, path injection among them, which is what
+      # GitHub runs when nobody chooses. A suite with more noise is a choice to make with the first results in.
+      Invoke-Step "CodeQL analysis ($language)" {
+        & $cli database analyze $database "codeql/$language-queries:codeql-suites/$language-code-scanning.qls" `
+          --format=sarif-latest --output=$sarif --sarif-category="/language:$language" --threads=0
+        if ($LASTEXITCODE -eq 0) {
+          $results = @((Get-Content $sarif -Raw | ConvertFrom-Json).runs | ForEach-Object { $_.results })
+          Write-Host "$($results.Count) result(s) in $sarif"
+          $results | Group-Object ruleId | Sort-Object Count -Descending |
+            ForEach-Object { Write-Host ("  {0,4}  {1}" -f $_.Count, $_.Name) }
+        }
+      }
+    }
+  }
+  finally { Remove-Item $databases -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
 function Get-MutationReport {
   # The newest report Stryker wrote. One place, because two callers reading it their own way is how they come to
   # disagree about which run they are describing.
@@ -1404,6 +1494,7 @@ foreach ($g in $groups) {
     'deadcode' { Invoke-DeadCode }
     'security' { Invoke-Security }
     'secrets' { Invoke-Secrets }
+    'codeql' { Invoke-CodeQL }
     'mutation' { Invoke-Mutation }
     'smoke' { Invoke-Smoke }
   }

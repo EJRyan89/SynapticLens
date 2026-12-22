@@ -10,6 +10,7 @@ public sealed class MessageLibraryTests
     private readonly MockFileSystem _fileSystem = new();
     private readonly MessageLibrary _library;
     private readonly string _dir;
+    private readonly LocalUserPath _folder;
 
     #endregion
 
@@ -19,6 +20,7 @@ public sealed class MessageLibraryTests
     {
         _library = new MessageLibrary(_fileSystem);
         _dir = _fileSystem.Path.Combine(_fileSystem.Path.GetTempPath(), "library");
+        _folder = LocalUserPath.From(_dir)!;
     }
 
     #endregion
@@ -28,14 +30,14 @@ public sealed class MessageLibraryTests
     [Fact]
     public void SaveWritesFileAndReturnsPath()
     {
-        string path = _library.Save(_dir, "msg", "MSH|^~\\&|A|B");
+        string path = _library.Save(_folder, "msg", "MSH|^~\\&|A|B");
         Assert.True(_fileSystem.File.Exists(path));
         Assert.Equal("MSH|^~\\&|A|B", _fileSystem.File.ReadAllText(path));
     }
 
     [Fact]
     public void SaveForcesHl7Extension()
-        => Assert.EndsWith(".hl7", _library.Save(_dir, "noext", "x"));
+        => Assert.EndsWith(".hl7", _library.Save(_folder, "noext", "x"));
 
     /// <summary>
     /// A name already carrying one of the library's own extensions is kept, not doubled.
@@ -45,17 +47,17 @@ public sealed class MessageLibraryTests
     [InlineData("export.msg")]
     [InlineData("EXPORT.TXT")]
     public void SaveKeepsANameThatIsAlreadyALibraryFile(string name)
-        => Assert.Equal(name, _fileSystem.Path.GetFileName(_library.Save(_dir, name, "x")));
+        => Assert.Equal(name, _fileSystem.Path.GetFileName(_library.Save(_folder, name, "x")));
 
     [Fact]
     public void SaveGivesAnyOtherExtensionAnHl7One()
-        => Assert.Equal("notes.json.hl7", _fileSystem.Path.GetFileName(_library.Save(_dir, "notes.json", "x")));
+        => Assert.Equal("notes.json.hl7", _fileSystem.Path.GetFileName(_library.Save(_folder, "notes.json", "x")));
 
     [Fact]
     public void SaveStripsPathSegments()
     {
         // A traversal attempt collapses to its leaf name inside dir — it cannot escape.
-        string path = _library.Save(_dir, "../../evil", "x");
+        string path = _library.Save(_folder, "../../evil", "x");
         Assert.Equal(_dir, _fileSystem.Path.GetDirectoryName(path));
         Assert.Equal("evil.hl7", _fileSystem.Path.GetFileName(path));
     }
@@ -63,7 +65,7 @@ public sealed class MessageLibraryTests
     [Fact]
     public void SaveBlankDirIsRefusedByName()
     {
-        InvalidRequestRefusal refusal = Assert.Throws<InvalidRequestRefusal>(() => _library.Save("   ", "n", "x"));
+        InvalidRequestRefusal refusal = Assert.Throws<InvalidRequestRefusal>(() => _library.Save(LocalUserPath.From("   "), "n", "x"));
         Assert.Equal("LibraryDirRequired", refusal.Kind);
         Assert.Empty(refusal.Parameters);
     }
@@ -78,7 +80,7 @@ public sealed class MessageLibraryTests
     [InlineData("sub/")]
     public void SaveANameThatNamesNoFileIsRefusedByName(string fileName)
     {
-        InvalidRequestRefusal refusal = Assert.Throws<InvalidRequestRefusal>(() => _library.Save(_dir, fileName, "x"));
+        InvalidRequestRefusal refusal = Assert.Throws<InvalidRequestRefusal>(() => _library.Save(_folder, fileName, "x"));
         Assert.Equal("LibraryFileNameRequired", refusal.Kind);
         Assert.Equal("Enter a file name to save under.", refusal.Message);
         Assert.Empty(_fileSystem.AllFiles);
@@ -95,13 +97,13 @@ public sealed class MessageLibraryTests
     [Fact]
     public void ListReturnsLibraryFilesSortedAndExcludesOthers()
     {
-        _library.Save(_dir, "b", "1");
-        _library.Save(_dir, "a", "2");
+        _library.Save(_folder, "b", "1");
+        _library.Save(_folder, "a", "2");
         _fileSystem.File.WriteAllText(_fileSystem.Path.Combine(_dir, "c.txt"), "x");
         _fileSystem.File.WriteAllText(_fileSystem.Path.Combine(_dir, "D.MSG"), "x");
         _fileSystem.File.WriteAllText(_fileSystem.Path.Combine(_dir, "ignore.json"), "x");
         _fileSystem.File.WriteAllText(_fileSystem.Path.Combine(_dir, "noextension"), "x");
-        Assert.Equal(["a.hl7", "b.hl7", "c.txt", "D.MSG"], _library.List(_dir).Select(f => f.FileName));
+        Assert.Equal(["a.hl7", "b.hl7", "c.txt", "D.MSG"], _library.List(_folder).Select(f => f.FileName));
     }
 
     [Fact]
@@ -109,9 +111,9 @@ public sealed class MessageLibraryTests
     {
         // List surfaces each file's length and timestamp to the UI; this checks the reported size is the file's
         // own rather than, say, a default.
-        _library.Save(_dir, "sized", "MSH|^~\\&");
+        _library.Save(_folder, "sized", "MSH|^~\\&");
 
-        Assert.Equal(8, Assert.Single(_library.List(_dir)).SizeBytes);
+        Assert.Equal(8, Assert.Single(_library.List(_folder)).SizeBytes);
     }
 
     /// <summary>
@@ -126,7 +128,7 @@ public sealed class MessageLibraryTests
     {
         string missing = _fileSystem.Path.Combine(_dir, "does-not-exist");
 
-        NotFoundRefusal refusal = Assert.Throws<NotFoundRefusal>(() => _library.List(missing));
+        NotFoundRefusal refusal = Assert.Throws<NotFoundRefusal>(() => _library.List(LocalUserPath.From(missing)));
 
         Assert.Equal("LibraryDirNotFound", refusal.Kind);
         Assert.Equal(missing, refusal.Parameters["path"]);
@@ -140,13 +142,13 @@ public sealed class MessageLibraryTests
     [InlineData("")]
     [InlineData("   ")]
     public void ListBlankDirIsEmpty(string? dir)
-        => Assert.Empty(_library.List(dir));
+        => Assert.Empty(_library.List(LocalUserPath.From(dir)));
 
     [Fact]
     public void DeleteRemovesExistingHl7File()
     {
-        string path = _library.Save(_dir, "gone", "x");
-        Assert.True(_library.Delete(_dir, "gone.hl7"));
+        string path = _library.Save(_folder, "gone", "x");
+        Assert.True(_library.Delete(_folder, "gone.hl7"));
         Assert.False(_fileSystem.File.Exists(path));
     }
 
@@ -159,7 +161,7 @@ public sealed class MessageLibraryTests
         _fileSystem.Directory.CreateDirectory(_dir);
         string txt = _fileSystem.Path.Combine(_dir, "sample.txt");
         _fileSystem.File.WriteAllText(txt, "x");
-        Assert.True(_library.Delete(_dir, "sample.txt"));
+        Assert.True(_library.Delete(_folder, "sample.txt"));
         Assert.False(_fileSystem.File.Exists(txt));
     }
 
@@ -169,7 +171,7 @@ public sealed class MessageLibraryTests
         _fileSystem.Directory.CreateDirectory(_dir);
         string json = _fileSystem.Path.Combine(_dir, "keep.json");
         _fileSystem.File.WriteAllText(json, "x");
-        Assert.False(_library.Delete(_dir, "keep.json"));
+        Assert.False(_library.Delete(_folder, "keep.json"));
         Assert.True(_fileSystem.File.Exists(json));
     }
 
@@ -191,7 +193,7 @@ public sealed class MessageLibraryTests
         _fileSystem.File.WriteAllText(outside, "keep me");
         _fileSystem.Directory.CreateDirectory(_dir);
 
-        Assert.False(_library.Delete(_dir, "../outside.hl7"));
+        Assert.False(_library.Delete(_folder, "../outside.hl7"));
         Assert.True(_fileSystem.File.Exists(outside));
     }
 
@@ -212,15 +214,15 @@ public sealed class MessageLibraryTests
         _fileSystem.File.WriteAllText(outside, "keep me");
         _fileSystem.Directory.CreateDirectory(_dir);
 
-        Assert.False(_library.Delete(_dir, outside));
+        Assert.False(_library.Delete(_folder, outside));
         Assert.True(_fileSystem.File.Exists(outside));
     }
 
     [Fact]
     public void DeleteBlankDirOrNameIsRefused()
     {
-        Assert.False(_library.Delete("   ", "x.hl7"));
-        Assert.False(_library.Delete(_dir, "   "));
+        Assert.False(_library.Delete(LocalUserPath.From("   "), "x.hl7"));
+        Assert.False(_library.Delete(_folder, "   "));
     }
 
     #endregion

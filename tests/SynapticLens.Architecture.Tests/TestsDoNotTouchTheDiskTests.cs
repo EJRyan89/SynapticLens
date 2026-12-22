@@ -58,6 +58,8 @@ public partial class TestsDoNotTouchTheDiskTests
     //                                       declares; the project files are what it asserts about.
     //   CodeQLModelsNameRealMembersTests.cs — reads the CodeQL model pack for the members its rows name; the rows
     //                                       are what it asserts about.
+    //   CodeQLBarriersNameRealTypesTests.cs — reads the custom CodeQL query for the types its barriers name; the
+    //                                       query is what it asserts about.
     private static readonly string[] ReadTheRepositoryOnPurpose =
     [
         "SourceTree.cs",
@@ -82,6 +84,7 @@ public partial class TestsDoNotTouchTheDiskTests
         "GazelleProfilesStateTheirLicenceTests.cs",
         "SourceProjectsShareOneRuntimeIdentifierListTests.cs",
         "CodeQLModelsNameRealMembersTests.cs",
+        "CodeQLBarriersNameRealTypesTests.cs",
     ];
 
     #endregion

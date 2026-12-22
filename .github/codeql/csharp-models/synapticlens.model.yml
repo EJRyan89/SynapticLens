@@ -1,0 +1,45 @@
+# Where untrusted network input enters this code, and how it moves through the file-system seam, as data.
+#
+# **Sources sit where a received message is first a value CodeQL can follow.** CodeQL's own models mark the
+# socket and the request body, and lose the bytes at the first `ReceiveAsync(temp)`: a `byte[]` passed as a
+# `Memory<byte>` is a conversion, and taint written through it does not reach the array. So the Receiver's
+# source is the handler every codec delivers a whole message to, and the Simulator's is every read of
+# `SendResult.RawResponse`, which holds whatever the peer replied. A source's output can be `ReturnValue`,
+# `Argument[n]` or `Parameter[n]` and nothing longer — `ReturnValue.Property[…]` or a callback's
+# `Argument[1].Parameter[0]` are valid syntax that mark nothing — and the record's constructor parameter is not
+# followed into its property, so the getter is the shape that reaches the value.
+#
+# **Summaries carry taint through `IPath`**, mirroring CodeQL's own rows for `System.IO.Path`. Without them a
+# path joined through the seam is a fresh, clean string, and nothing after a `Combine` is reachable.
+#
+# **Each row is an identifier written as text, so a rename or a bad shape leaves it matching nothing, silently.**
+# `tests/SynapticLens.Architecture.Tests/CodeQLModelsNameRealMembersTests.cs` fails on either. Every row is one
+# JSON array on one line, which is what that test reads.
+extensions:
+  - addsTo:
+      pack: codeql/csharp-all
+      extensible: sourceModel
+    data:
+      - ["SynapticLens.Hl7.Receiver", "ReceiverEndpoint", false, "HandleAsync", "", "", "Parameter[0]", "remote", "manual"]
+      - ["SynapticLens.Core.Net", "SendResult", false, "get_RawResponse", "", "", "ReturnValue", "remote", "manual"]
+  - addsTo:
+      pack: codeql/csharp-all
+      extensible: summaryModel
+    data:
+      - ["System.IO.Abstractions", "IPath", true, "Combine", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "Combine", "", "", "Argument[1]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "Combine", "", "", "Argument[2]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "Combine", "", "", "Argument[3]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "Combine", "", "", "Argument[0].Element", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "Join", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "Join", "", "", "Argument[1]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "Join", "", "", "Argument[2]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "Join", "", "", "Argument[3]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "Join", "", "", "Argument[0].Element", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "GetDirectoryName", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "GetExtension", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "GetFileName", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "GetFileNameWithoutExtension", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "GetFullPath", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "GetPathRoot", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]
+      - ["System.IO.Abstractions", "IPath", true, "GetRelativePath", "", "", "Argument[1]", "ReturnValue", "taint", "manual"]

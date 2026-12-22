@@ -1,0 +1,12 @@
+# The C# analysis's model pack: where untrusted network input enters this code, and how taint crosses the
+# file-system seam, stated as data. `synapticlens.model.yml` says why each row is where it is; `design.md`'s
+# CodeQL rows say why the pack exists.
+#
+# `check.ps1 -Group codeql` passes this pack to `database analyze` by name, found through `--additional-packs`.
+name: synapticlens/csharp-models
+version: 0.0.0
+library: true
+extensionTargets:
+  codeql/csharp-all: "*"
+dataExtensions:
+  - "*.model.yml"

@@ -283,6 +283,10 @@ without Rosetta the build succeeds, the tracer sees every compile, the extractor
 and CodeQL reports only that it saw C# it could not process. The group's failure output names the cause. The
 JavaScript/TypeScript half runs natively.
 
+**C# runs more than the default suite**: `.github/codeql/csharp-queries` beside it and the model pack
+`.github/codeql/csharp-models` under both, without which the C# half has no network source and no file sink to
+connect. `design.md` has why; a row that names a renamed member fails `CodeQLModelsNameRealMembersTests`.
+
 **A result never fails the run** — only an analysis that cannot run does. Results are triaged as code-scanning
 alerts from the weekly Monitoring run; `design.md` has why.
 

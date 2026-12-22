@@ -56,6 +56,8 @@ public partial class TestsDoNotTouchTheDiskTests
     //                                       licence each states is the thing it asserts about.
     //   SourceProjectsShareOneRuntimeIdentifierListTests.cs — reads each src/ project file for the RIDs it
     //                                       declares; the project files are what it asserts about.
+    //   CodeQLModelsNameRealMembersTests.cs — reads the CodeQL model pack for the members its rows name; the rows
+    //                                       are what it asserts about.
     private static readonly string[] ReadTheRepositoryOnPurpose =
     [
         "SourceTree.cs",
@@ -79,6 +81,7 @@ public partial class TestsDoNotTouchTheDiskTests
         "SupportedStandardsDocTests.cs",
         "GazelleProfilesStateTheirLicenceTests.cs",
         "SourceProjectsShareOneRuntimeIdentifierListTests.cs",
+        "CodeQLModelsNameRealMembersTests.cs",
     ];
 
     #endregion

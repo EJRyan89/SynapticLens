@@ -405,10 +405,15 @@ And repository-wide:
 **Approvals are zero on purpose, and it is not laziness.** GitHub never accepts an approval from a pull
 request's own author, so with a single maintainer a rule requiring one approval cannot be satisfied at all — it
 would either block every merge or be bypassed on every merge, and a rule routinely bypassed is worse than an
-absent one. The same applies to **Require review from Code Owners**, which is why
-[`.github/CODEOWNERS`](.github/CODEOWNERS) still only *requests* review. Both become worth enabling the moment a
-second person has commit access, or for outside contributions to a public repository, where the maintainer is
-not the author. Unresolved-conversation blocking is the part of review that *is* satisfiable solo, and it is on.
+absent one. Unresolved-conversation blocking is the part of review that *is* satisfiable solo, and it is on.
+
+**Require review from Code Owners stays off for the same reason, and a public repository does not change it.**
+[`.github/CODEOWNERS`](.github/CODEOWNERS) names only the maintainer, and admins are not exempt, so the rule
+would block every pull request the maintainer opens — an agent session working as the maintainer included — and
+auto-merge with it. A ruleset with an admin bypass turns each of those merges into a manual bypass, which ends
+auto-merge and is the routinely bypassed rule again. An outside contributor's pull request gains nothing either:
+it cannot merge until the maintainer clicks merge anyway, and CODEOWNERS already *requests* the maintainer's
+review on it. Both rules become worth enabling the moment a second person has commit access.
 
 One trap if code-owner review is ever enabled: an owner GitHub cannot resolve is treated as **no** owner, and it
 says so only in the rendered CODEOWNERS view — a typo looks configured and enforces nothing.

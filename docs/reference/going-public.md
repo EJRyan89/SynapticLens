@@ -8,7 +8,7 @@ until the move happens._
 
 **This is a tracked list of work not yet done, and that is a deliberate exception** to `CONTRIBUTING.md` §8,
 which puts such work in GitHub Issues. Issues are the one record the move does not carry, so an item that only
-means something after it — required review, CodeQL — would be an issue here that dies with the
+means something after it — CodeQL, the first release's attestation — would be an issue here that dies with the
 repository. It is not the untracked backlog file `rejected.md` rejects: that one worked only for the checkout
 holding it, and this one travels with the tree. Anything that can move *before* the move stays an issue.
 
@@ -58,8 +58,9 @@ new repository's numbering starts again and a cited number there names nothing, 
 
 **The new repository is created private and stays private through steps 1–4.** Anything the copy gets wrong is
 then fixed before it can be seen, cached or indexed, which a public repository cannot offer: an issue body
-published once may be cached or indexed even after it is edited or deleted. Steps 1–4 are done, so the
-repository is made public next. Steps 5–7 need it public and each gives its own reason.
+published once may be cached or indexed even after it is edited or deleted. Steps 1–4 are done and the
+repository is public as of 2026-12-22. Steps 5–7 are the ones that could only be settled on a public repository,
+and each gives its own reason: step 5 is decided against, step 6 is done, and step 7 waits for the first release.
 
 1. **Import the tree as one commit whose message says it is a snapshot — done on 2026-11-25.** Nothing before
    that commit exists to say the tree came from the private repository, so its message does. Nothing remains
@@ -90,12 +91,12 @@ repository is made public next. Steps 5–7 need it public and each gives its ow
    private repository: each such pointer became the fact it stood for. Optional auto-update, the one item that
    could not be an issue before this repository existed, is an open issue here. The copy's tooling is deleted,
    since nothing is left for it to copy. Nothing remains here.
-5. **Turn on required review from Code Owners.** It could not be satisfied here: GitHub never accepts an
-   approval from a pull request's author, so with one maintainer the rule would block or be bypassed on every
-   merge. On a public repository outside contributions have an author who is not the maintainer, which is what
-   makes it satisfiable. `CONTRIBUTING.md`'s settings section has the traps, including that an owner GitHub
-   cannot resolve is silently treated as no owner. Done when a test pull request shows Code Owner review as
-   required.
+5. **Turn on required review from Code Owners — decided against on 2026-12-22.** A public repository does not
+   make the rule satisfiable. `.github/CODEOWNERS` names only the maintainer, so the rule would block every pull
+   request the maintainer opens, and auto-merge with it, or be bypassed on every merge; an outside contributor's
+   pull request cannot merge until the maintainer clicks merge anyway, so it gains nothing there.
+   `CONTRIBUTING.md`'s settings section has the argument and what would reopen it. `.github/CODEOWNERS` stays,
+   because it still requests the maintainer's review on outside pull requests. Nothing remains here.
 6. **Turn on CodeQL code scanning — done on 2026-12-22.** Code scanning needs GitHub Advanced Security on a
    private repository and is free on a public one. The analysis is `check.ps1 -Group codeql`, called weekly by
    `monitoring.yml`'s `CodeQL` job, which uploads its SARIF to code scanning; it asks whether untrusted network

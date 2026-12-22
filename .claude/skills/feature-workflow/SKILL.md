@@ -33,7 +33,7 @@ That creates `.claude/worktrees/feat-<name>` in the hub on branch `feat/<name>` 
 hub does not ignore `.claude/worktrees/`. Then move the active agent session into it using the runtime's native
 worktree or workspace transition. In Claude Code, use `EnterWorktree` with the printed path as `path:`, never
 `name:`, which creates a *different* worktree on a `worktree-<name>` branch. The `orchestrate` skill is
-authoritative for the layout, the hub guard, the two resources that stay serialized across trees, and the merge
+authoritative for the layout, the two resources that stay serialized across trees, and the merge
 protocol this loop ends on; read it rather than re-deriving any of that here.
 
 Three things bite at exactly this step:

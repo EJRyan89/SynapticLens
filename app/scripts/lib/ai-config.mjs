@@ -161,43 +161,13 @@ function claudeAttributionProblems(settingsText) {
   return problems
 }
 
-/** The hub guard's hook: the tools it judges, and the script that judges them. */
-const HUB_GUARD_MATCHER = 'Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell'
-const HUB_GUARD_SCRIPT = 'app/scripts/hub-guard.mjs'
-
-/**
- * Whether Claude Code's settings run the hub guard on every tool that can edit a file or run git, as a failure
- * message or null. The matcher is held whole: a tool dropped from it is a way to edit the hub that nothing
- * refuses, and nothing about a session would show it. Settings that are missing or not JSON yield nothing here,
- * for the same reason as the attribution check.
- */
-function hubGuardProblem(settingsText) {
-  let settings
-  try {
-    settings = JSON.parse(settingsText ?? '')
-  } catch {
-    return null
-  }
-  const preToolUse = settings?.hooks?.PreToolUse
-  const registered = (Array.isArray(preToolUse) ? preToolUse : []).some(
-    (entry) =>
-      entry?.matcher === HUB_GUARD_MATCHER &&
-      (Array.isArray(entry?.hooks) ? entry.hooks : []).some(
-        (hook) => typeof hook?.command === 'string' && hook.command.includes(HUB_GUARD_SCRIPT),
-      ),
-  )
-  return registered
-    ? null
-    : `no PreToolUse hook with matcher "${HUB_GUARD_MATCHER}" runs ${HUB_GUARD_SCRIPT}`
-}
-
 /**
  * What the tracked settings decide that is a developer's to decide, as failure messages.
  *
  * **What a developer allows Claude Code to do is that developer's**, so it lives in their user or local settings
  * and never in a file every clone receives — a `permissions` block here would grant or deny on everyone's behalf,
  * and a committed `settings.local.json` is one developer's choices handed to every other. The tracked file keeps
- * what has to be the same for everyone: the attribution switches, the setup hook, the hub guard.
+ * what has to be the same for everyone: the attribution switches and the setup hook.
  */
 function settingsOwnershipProblems(settingsText, trackedFiles) {
   const problems = []
@@ -343,10 +313,6 @@ export function findAiConfigDrift({
   }
   for (const problem of claudeAttributionProblems(claudeSettingsText)) {
     fail(CLAUDE_SETTINGS_PATH, problem)
-  }
-  const guardProblem = hubGuardProblem(claudeSettingsText)
-  if (guardProblem !== null) {
-    fail(CLAUDE_SETTINGS_PATH, guardProblem)
   }
   for (const { path, message } of settingsOwnershipProblems(claudeSettingsText, trackedFiles)) {
     fail(path, message)

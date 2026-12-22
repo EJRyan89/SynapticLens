@@ -131,53 +131,15 @@ rather than manufacturing a run for itself.
 Holding `main` current, creating and retiring worktrees, surveying, integrating, and running the things that
 cannot be parallelised. It does not edit product code. If the hub needs a change made, that is a worktree.
 
-## The hub guard
+## Keeping the hub clean
 
-**When sessions share a checkout, one session's branch switch or commit carries another's uncommitted edits** —
-and a rule written here does not stop that happening. So a Claude Code `PreToolUse` hook,
-`app/scripts/hub-guard.mjs`, declared in the tracked `.claude/settings.json`, refuses it:
-
-- **An `Edit`, `Write`, `MultiEdit` or `NotebookEdit` whose target is in the hub**, whichever session asks — a
-  worktree session writing to a hub path by absolute path is stopped too. A gitignored path is exempt, so local
-  settings and build output stay writable. A path is in the hub only when its own checkout's top level is the
-  main worktree; a tree nested under `.claude/worktrees/` is its own checkout.
-- **A Bash or PowerShell command that runs, in the hub, a git subcommand which moves HEAD or writes the index
-  or tree**: `add`, `am`, `apply`, `checkout`, `cherry-pick`, `clean`, `commit`, `merge`, `mv`, `pull`, `rebase`,
-  `reset`, `restore`, `revert`, `rm`, `stash`, `switch`. What the hub's own job needs stays allowed: `switch main`
-  and `checkout main`, `merge --ff-only` and `pull --ff-only`, `stash list` and `stash show`, `apply --check`, and
-  every git subcommand not in that list — `fetch`, `worktree`, `branch`, `push`. It follows `cd <dir>` and
-  `git -C <dir>` across `;`, `&&`, `||`, `|` and newlines, understands Git Bash's `/c/...` paths, and reads a
-  heredoc body as a body — so the hub can still act on a worktree, and a worktree session cannot reach into the
-  hub. Either shell handing the other a command (`bash -c`, `pwsh -c`) is followed into it.
-- **PowerShell is read by PowerShell's own parser**, `app/scripts/lib/hub-guard-powershell.ps1`, which pwsh
-  runs only for text naming git and one of the subcommands above. Here-strings, comments and quoting are
-  therefore read as PowerShell reads them. It follows `cd`, `chdir`, `sl` and `Set-Location` (`-Path`,
-  `-LiteralPath`, `~`), keeps `Push-Location` and `Pop-Location`'s stack, reads `iex` in the same session and
-  `pwsh -c` in a process of its own, and expands the session's `$env:` variables. A command that does not parse
-  runs nothing, so it is allowed.
-
-**What it does not catch**, because it reads a command's text rather than sandboxing it: shell redirection
-(`echo x > file`), any other program writing a file, git run inside a script or under a computed name, and a git
-alias. In PowerShell, also `Start-Process`, `cmd /c`, `-EncodedCommand`, and a subcommand spelled with escapes.
-**It fails open**: input it cannot judge — a directory the text does not settle, malformed hook input, a
-directory outside any repository, a PowerShell command when pwsh cannot be started — is allowed with a note on
-stderr, so a defect in the hook cannot block every tool. It is a guard against the mistake that happens, not a
-sandbox.
-
-**Only Claude Code runs it.** Codex, Copilot and a person at a terminal read the rule above and nothing enforces
-it for them.
-
-**Opt-in per clone, and inert until then.** It refuses nothing unless this clone says so:
-
-```sh
-git config synapticlens.hubGuard true
-```
-
-The value lives in the shared `.git/config`, so it covers the hub and every worktree of this clone, and it is
-never tracked. A cloud session (`CLAUDE_CODE_REMOTE`) and anyone else's clone are never blocked. `git config
---unset synapticlens.hubGuard` turns it off again. Its regression suite is `app/src/__tests__/hubGuard.test.ts`,
-which builds real repositories with a nested worktree, and `check-ai-config.mjs` fails the build if the hook's
-matcher loses a tool.
+**When sessions share a checkout, one session's branch switch or commit carries another's uncommitted edits.**
+What prevents that is the layout itself: each task works in its own worktree, and the hub is left to the work
+above. **Nothing refuses a hub write before it happens** — the same holds for Claude Code, Codex, Copilot and a
+person at a terminal. What catches one afterwards is the survey: `npm run fleet`'s hub row shows its branch and
+dirty count, so a hub that is off `main` or not clean is visible the next time anyone looks, and the session
+that sees it stops and asks the maintainer rather than cleaning up a change it did not make. Guarding the hub
+with a hook that reads each command is a rejected alternative; `docs/reference/design.md` has why.
 
 ## Awareness
 

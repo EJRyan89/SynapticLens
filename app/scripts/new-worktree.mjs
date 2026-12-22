@@ -14,7 +14,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { gitRepository } from './lib/hub-guard.mjs'
+import { checkoutOf } from './lib/git-checkout.mjs'
 import { WORKTREES_DIR, parseTask } from './lib/worktree-layout.mjs'
 
 const BASE = 'main'
@@ -29,7 +29,7 @@ if (task.error !== undefined) {
   refuse(task.error)
 }
 
-const checkout = gitRepository.checkoutOf(process.cwd())
+const checkout = checkoutOf(process.cwd())
 if (checkout === null) {
   refuse('run this inside the SynapticLens hub or one of its worktrees')
 }

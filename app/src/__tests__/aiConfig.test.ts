@@ -61,14 +61,6 @@ const CLAUDE_SETTINGS = JSON.stringify({
         ],
       },
     ],
-    PreToolUse: [
-      {
-        matcher: 'Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell',
-        hooks: [
-          { type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/app/scripts/hub-guard.mjs"' },
-        ],
-      },
-    ],
   },
 })
 
@@ -415,36 +407,6 @@ describe('findAiConfigDrift, attribution', () => {
   })
 })
 
-// Each agent runtime provisions its cloud environment from its own place — Claude Code a SessionStart hook,
-// Copilot a workflow job — and both are thin wrappers over one tracked script. A wrapper that stops calling it
-// provisions nothing and reports nothing: the session starts without pwsh or the SDK and concludes the checks
-// cannot run, which is the silence this guards.
-// The hub guard refuses edits to the hub checkout only on the tools its matcher names, so the matcher is held
-// whole: a tool dropped from it is an unrefused way to edit the hub that no session would notice.
-describe('findAiConfigDrift, hub guard', () => {
-  const guardMissing =
-    '.claude/settings.json: no PreToolUse hook with matcher "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell" runs app/scripts/hub-guard.mjs'
-
-  it('passes when the guard runs on every tool that can edit a file or run git', () => {
-    expect(findAiConfigDrift(inSync())).toEqual([])
-  })
-
-  it.each([
-    ['a tool dropped from the matcher', (text: string) => text.replace('|NotebookEdit', '')],
-    // Either shell runs git, and the desktop app on Windows offers PowerShell first.
-    ['PowerShell dropped from the matcher', (text: string) => text.replace('|PowerShell', '')],
-    [
-      'the hook running another script',
-      (text: string) => text.replace('hub-guard.mjs', 'other.mjs'),
-    ],
-    ['the hook under another event', (text: string) => text.replace('PreToolUse', 'PostToolUse')],
-  ])('rejects %s', (_label, change) => {
-    const input = inSync()
-    input.claudeSettingsText = change(CLAUDE_SETTINGS)
-    expect(findAiConfigDrift(input)).toContain(guardMissing)
-  })
-})
-
 // What a developer lets Claude Code do is theirs to decide, in their own user or local settings — never in a
 // file every clone receives.
 describe('findAiConfigDrift, settings ownership', () => {
@@ -482,6 +444,10 @@ describe('findAiConfigDrift, settings ownership', () => {
   })
 })
 
+// Each agent runtime provisions its cloud environment from its own place — Claude Code a SessionStart hook,
+// Copilot a workflow job — and both are thin wrappers over one tracked script. A wrapper that stops calling it
+// provisions nothing and reports nothing: the session starts without pwsh or the SDK and concludes the checks
+// cannot run, which is the silence this guards.
 describe('findAiConfigDrift, environment wrappers', () => {
   it('passes when both tracked wrappers run the shared setup script', () => {
     expect(findAiConfigDrift(inSync())).toEqual([])

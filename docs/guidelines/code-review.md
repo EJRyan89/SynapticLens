@@ -640,11 +640,11 @@ to *look* for.
   fails in a clean clone.
 
 - **A hook keyed on tool names misses the same action taken through another tool, and a gate that pins its
-  matcher pins the gap too.** The hub guard judged `Bash` alone while the desktop app on Windows offers
-  `PowerShell` first, so `git switch` in the hub went through unrefused. `check-ai-config.mjs` held the matcher
-  string exactly, which kept a tool from being dropped and made adding the missing one a build failure. When a
-  hook guards an *action*, list every tool that can take it — each shell, each file editor — and check the
-  tool list of the runtime the sessions use, not the one the hook was written against.
+  matcher pins the gap too.** A `PreToolUse` hook on `Bash` alone does not see a `git switch` run through
+  `PowerShell`, which the desktop app on Windows offers first, and a gate holding the matcher string exactly
+  keeps a tool from being dropped while making the missing one a build failure to add. When a hook guards an
+  *action*, list every tool that can take it — each shell, each file editor — and check the tool list of the
+  runtime the sessions use, not the one the hook was written against.
 
 - **A loop that allocates on every pass turns a mutant into a killed runner, not a killed mutant.** Mutation
   testing deliberately breaks loop conditions and increments, so every `while` is run to infinity by something;

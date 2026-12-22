@@ -121,22 +121,10 @@ branch, state, ahead/behind `main`, dirty count.
 ```sh
 npm run worktree -- feat/<name>       # from the hub or any worktree: .claude/worktrees/feat-<name>, from main
 npm run fleet                         # one row per worktree; a nested tree's edits are its own row's dirt
-git config synapticlens.hubGuard true # opt this clone in to the hub guard (inert until set, never tracked)
 ```
 
 **`npm run worktree` refuses while the hub does not ignore `.claude/worktrees/`**, and needs no install — it
-and the hub guard use node's builtins only, because both run in checkouts that have none. **The hub guard** is a
-Claude Code `PreToolUse` hook that refuses an edit to the hub and a git command that would move its HEAD or write
-its index or tree; what it catches, what it does not, and why it fails open are in the `orchestrate` skill. To see
-what it would decide on the real hub without writing any configuration, inject the setting for one process:
-
-```sh
-GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=synapticlens.hubGuard GIT_CONFIG_VALUE_0=true \
-  node app/scripts/hub-guard.mjs <<< '{"tool_name":"Bash","tool_input":{"command":"git switch x"},"cwd":"'"$PWD"'"}'
-```
-
-A refusal prints the `permissionDecision: "deny"` JSON Claude Code reads; an allowed call prints nothing. The
-same probe judges a PowerShell command with `"tool_name":"PowerShell"`, and needs `pwsh` on PATH to refuse one.
+uses node's builtins only, because it runs in checkouts that have none.
 
 ### What a failed run leaves behind
 

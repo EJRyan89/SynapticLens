@@ -288,6 +288,11 @@ at the repo root excludes generated output, which is what makes a local run see 
 explains itself, and the `secret scan self-check` step plants a credential to prove the scan can still fail and
 that the exclusions cover only what they claim.
 
+GitHub's secret scanning push protection is the complement, not a substitute: it refuses a push carrying a known
+provider's token before it reaches the remote, on any branch, which a working-tree scan run on the pull request
+cannot do. `gitleaks` reads every file on disk, including patterns no provider publishes. The settings table
+below records both GitHub-side switches.
+
 ### Scheduled monitoring
 
 Two workflows, on different cadences because they answer questions that move at different speeds.
@@ -397,6 +402,8 @@ And repository-wide:
 | Actions pinned to a full commit SHA | required — a workflow naming an action by tag or branch fails to start |
 | Dependabot alerts | on |
 | Dependabot security updates | on |
+| Secret scanning | on, for known providers' token patterns only; non-provider patterns and validity checks stay off — `gh api repos/{owner}/{repo} --jq .security_and_analysis` |
+| Secret scanning push protection | on — a push carrying a known provider's token is refused before it lands, on any branch. `gitleaks` (§ *Secret scan*) is the pull-request check and covers what that pattern set does not; neither replaces the other. Both read from the same `gh api` command above |
 | Code scanning default setup | not configured — the analysis is `monitoring.yml`'s `CodeQL` job, and GitHub refuses a workflow's CodeQL upload while default setup is on |
 | Repository variable `RUN_DEPENDABOT_CI` | unset, so Dependabot pull requests run no CI — `docs/reference/design.md` has the row |
 | Actions secrets | none — the release job publishes with the workflow token |

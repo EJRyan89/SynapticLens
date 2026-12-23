@@ -42,7 +42,7 @@ public class EventRelayTests
     /// Replays <see cref="Adt"/> once and returns the first batch the relay pushes, serialized.
     /// </summary>
     /// <remarks>
-    /// Serialized rather than reflected over: the batch item is an anonymous type, and JSON is also the shape
+    /// Serialized with the hub's own options rather than reflected over: JSON is the shape
     /// the renderer actually receives — so callers assert the wire names the frontend reads by.
     /// </remarks>
     private static async Task<string> FirstSentBatchJsonAsync(bool freshControlIds = false)
@@ -85,7 +85,7 @@ public class EventRelayTests
         // The relay batches on a ~100ms timer, so the push arrives a beat after the send.
         object batch = await pushed.Task.WaitAsync(TimeSpan.FromSeconds(30));
 
-        return JsonSerializer.Serialize(batch);
+        return JsonSerializer.Serialize(batch, WireJson.Options());
     }
 
     #endregion

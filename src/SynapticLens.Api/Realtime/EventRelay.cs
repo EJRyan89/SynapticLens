@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.SignalR;
+using SynapticLens.Api.Endpoints;
 using SynapticLens.Api.Hubs;
-using SynapticLens.Core.Timing;
-using SynapticLens.Hl7.Core;
-using SynapticLens.Hl7.Core.Models;
 using SynapticLens.Hl7.Receiver;
+using SynapticLens.Hl7.Receiver.Models;
 using SynapticLens.Hl7.Simulator;
 using SynapticLens.Hl7.Simulator.Models;
 
@@ -14,80 +13,33 @@ namespace SynapticLens.Api.Realtime;
 /// coalesced into ~100ms batches to avoid flooding the UI on high-frequency streams. Every payload
 /// carries workspaceId so each tab consumes only its own events.
 /// </summary>
+/// <remarks>
+/// A feed item is the named <see cref="SentFeedItem"/> or <see cref="ReceivedFeedItem"/> that
+/// <c>GET /api/streams/feed</c> and <c>GET /api/receivers/feed</c> also answer with, so a row pushed here and the
+/// same row read back after a reconnect are one shape. The hub serializes with the REST options (see
+/// <see cref="WireJson"/>) for the same reason.
+/// </remarks>
 public sealed class EventRelay : IDisposable
 {
     #region Non-Public Data Members
 
     private readonly IHubContext<ToolboxHub> _hub;
     private readonly Lock _lock = new();
-    private readonly Dictionary<(Guid Ws, string Id), List<object>> _sent = [];
-    private readonly Dictionary<(Guid Ws, string Id), List<object>> _received = [];
+    private readonly Dictionary<(Guid Ws, string Id), List<SentFeedItem>> _sent = [];
+    private readonly Dictionary<(Guid Ws, string Id), List<ReceivedFeedItem>> _received = [];
     private readonly Timer _flushTimer;
 
     #endregion
 
     #region Non-Public Properties/Methods
 
-    /// <summary>
-    /// The message's own MSH-7 instant, or null when it does not have one.
-    /// </summary>
-    /// <remarks>
-    /// <see cref="ParsedMessage.StartTime"/> is not forwarded as-is: it carries
-    /// <see cref="DateTimeOffset.MinValue"/> when MSH-7 was missing or unreadable, and a feed rendering that
-    /// would show year 0001 as a timestamp. The Receiver's side makes the same distinction, for the same reason.
-    /// </remarks>
-    private static DateTimeOffset? MessageTimeOf(ParsedMessage message)
-        => message.Segment(Hl7Segments.Msh) is null || message.StartTime == DateTimeOffset.MinValue
-            ? null
-            : message.StartTime;
-
-    /// <summary>
-    /// Two MSH fields joined by a pipe, as the Receiver reports its own routing pair.
-    /// </summary>
-    /// <remarks>
-    /// A pipe rather than two columns because an application and its facility are read together; the Receiver
-    /// has rendered them this way since before there was a Simulator column to match, and the shared registry
-    /// entry expects one string.
-    /// </remarks>
-    private static string Routing(ParsedMessage? message, int appPosition, int facilityPosition)
-        => message is null
-            ? string.Empty
-            : $"{message.Field(Hl7Segments.Msh, appPosition)}|{message.Field(Hl7Segments.Msh, facilityPosition)}";
-
     private void OnSent(StreamInstance inst, SentMessage m)
     {
-        SentNotification n = m.Send;
-        // One lookup for everything read off the message, rather than one per field.
-        ParsedMessage? sentMessage = n.SourceIndex < inst.Messages.Count ? inst.Messages[n.SourceIndex] : null;
-        var item = new
-        {
-            messageIndex = n.SourceIndex,
-            loopNumber = n.LoopNumber,
-            msgType = sentMessage?.MsgType ?? string.Empty,
-            sentAtUtc = n.SentAtUtc,
-            byteLength = n.ByteLength,
-            ack = n.Ack.ToString(),
-            // Carried on the feed item rather than fetched per row: a finding is the reason an operator looks at
-            // a row at all, so it has to be visible in the list without a round trip per message.
-            ackFindings = m.AckFindings,
-            // MSH-10 relates a row to whatever answered it — an ACK names it in MSA-2, so a correlation finding
-            // is unreadable without the id beside it. Extracted here, server-side, rather than parsed in the
-            // renderer from the raw message: the backend already owns parsing and doing it twice would drift.
-            // The id the send actually carried when the stream issues fresh ones, since that is the id an ACK names.
-            controlId = n.SendIdentifier ?? sentMessage?.Field(Hl7Segments.Msh, 10) ?? string.Empty,
-            messageTime = sentMessage is null ? null : MessageTimeOf(sentMessage),
-            // MSH-3..6 come from the message, not from the stream’s connection settings, so they vary across a
-            // set and are worth a column here as much as on the received side.
-            sender = Routing(sentMessage, 3, 4),
-            receiver = Routing(sentMessage, 5, 6),
-            // Component 1 of PID-3’s first repetition. Read through the accessor rather than split here,
-            // because splitting components before repetitions turns two identifiers into one wrong one.
-            patientId = sentMessage?.Component(Hl7Segments.Pid, 3, 1) ?? string.Empty
-        };
+        SentFeedItem item = SentFeedItem.From(m);
         lock (_lock)
         {
             (Guid WorkspaceId, string StreamId) key = (inst.WorkspaceId, inst.StreamId);
-            if (!_sent.TryGetValue(key, out List<object>? list))
+            if (!_sent.TryGetValue(key, out List<SentFeedItem>? list))
             {
                 _sent[key] = list = [];
             }
@@ -96,29 +48,13 @@ public sealed class EventRelay : IDisposable
         }
     }
 
-    private void OnReceived(ReceiverEndpoint ep, Hl7.Receiver.Models.ReceivedNotification n)
+    private void OnReceived(ReceiverEndpoint ep, ReceivedNotification n)
     {
-        var item = new
-        {
-            index = n.Index,
-            msgType = n.MsgType,
-            sender = n.Sender,
-            receivedAtUtc = n.ReceivedAtUtc,
-            byteLength = n.ByteLength,
-            // The code sent, not a flag that one was: the same shape as the sent feed's `ack`, so both feeds say
-            // AA / AE / AR / NoAck and one colour rule reads either.
-            ack = n.Ack.ToString(),
-            // Extracted on the receiver's own inbound path, beside the sender it already pulls out, so the two
-            // feeds carry the same fields under the same names and their column registries can stay in step.
-            controlId = n.ControlId,
-            messageTime = n.MessageTime,
-            receiver = n.Receiver,
-            patientId = n.PatientId
-        };
+        ReceivedFeedItem item = ReceivedFeedItem.From(n);
         lock (_lock)
         {
             (Guid WorkspaceId, string ReceiverId) key = (ep.WorkspaceId, ep.ReceiverId);
-            if (!_received.TryGetValue(key, out List<object>? list))
+            if (!_received.TryGetValue(key, out List<ReceivedFeedItem>? list))
             {
                 _received[key] = list = [];
             }
@@ -129,8 +65,8 @@ public sealed class EventRelay : IDisposable
 
     private void Flush()
     {
-        List<(Guid Ws, string Id, List<object> Items)> sentBatches;
-        List<(Guid Ws, string Id, List<object> Items)> recvBatches;
+        List<(Guid Ws, string Id, List<SentFeedItem> Items)> sentBatches;
+        List<(Guid Ws, string Id, List<ReceivedFeedItem> Items)> recvBatches;
         lock (_lock)
         {
             sentBatches = [.. _sent.Select(kv => (kv.Key.Ws, kv.Key.Id, kv.Value))];
@@ -139,12 +75,12 @@ public sealed class EventRelay : IDisposable
             _received.Clear();
         }
 
-        foreach ((Guid workspaceId, string id, List<object> items) in sentBatches)
+        foreach ((Guid workspaceId, string id, List<SentFeedItem> items) in sentBatches)
         {
             Push("MessagesSent", new { workspaceId, streamId = id, items });
         }
 
-        foreach ((Guid workspaceId, string id, List<object> items) in recvBatches)
+        foreach ((Guid workspaceId, string id, List<ReceivedFeedItem> items) in recvBatches)
         {
             Push("MessagesReceived", new { workspaceId, receiverId = id, items });
         }

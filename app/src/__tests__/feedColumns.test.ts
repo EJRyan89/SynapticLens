@@ -156,7 +156,7 @@ describe('feed column registries', () => {
     ['AE', 'text-err'],
     ['AR', 'text-err'],
     ['NoAck', 'text-muted'],
-  ])('shows the received acknowledgement %s as sent, coloured %s', (ack, colour) => {
+  ] as const)('shows the received acknowledgement %s as sent, coloured %s', (ack, colour) => {
     const t = ((key: string) => key) as unknown as TFunction
     const ctx = { patientIdDisplay: 'full' } as const
     const col = RECEIVED_COLUMNS.find((c) => c.id === 'ack')!
@@ -174,7 +174,7 @@ describe('feed column registries', () => {
     const sentAck = SENT_COLUMNS.find((c) => c.id === 'ack')!
     const receivedAck = RECEIVED_COLUMNS.find((c) => c.id === 'ack')!
 
-    for (const ack of ['AA', 'AE', 'AR', 'NoAck']) {
+    for (const ack of ['AA', 'AE', 'AR', 'NoAck'] as const) {
       const sent = sentAck.render!({ ...sentRow, ack }, t, ctx) as ReactElement<{
         className: string
       }>

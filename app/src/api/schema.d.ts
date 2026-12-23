@@ -794,6 +794,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/streams/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    workspaceId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StreamFeed"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["RefusalProblem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/streams/{id}/messages/{index}": {
         parameters: {
             query?: never;
@@ -1569,6 +1615,52 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/receivers/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    workspaceId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiverFeed"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["RefusalProblem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2367,6 +2459,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description Acknowledgment outcome of an egress send.
+         * @enum {unknown}
+         */
+        AckCode: "AA" | "AE" | "AR" | "NoAck";
         /** @enum {unknown} */
         AdministrativeSex: "Female" | "Male" | "Other" | "Unknown" | "Ambiguous" | "NotApplicable" | null;
         /** @description One analysis run's answer: the per-device timelines, the compliance rollup, and what the set spans. */
@@ -2960,6 +3057,41 @@ export interface components {
          * @enum {unknown}
          */
         Protocol: "Tcp" | "Udp" | "Http";
+        /** @description One row of the Receiver's live feed: a message a receiver took in. */
+        ReceivedFeedItem: {
+            /**
+             * Format: int32
+             * @description Arrival order on this receiver, from zero — also what reading the message back asks for.
+             */
+            index: number;
+            /** @description MSH-9 verbatim. */
+            msgType: string;
+            /** @description MSH-3 and MSH-4, joined by a pipe. */
+            sender: string;
+            /**
+             * Format: date-time
+             * @description When it arrived — wire time, not the sender's own timestamp.
+             */
+            receivedAtUtc: string;
+            /**
+             * Format: int32
+             * @description Size of the message received.
+             */
+            byteLength: number;
+            /** @description The acknowledgement code this receiver sent, or `NoAck` when the sender asked for none. */
+            ack: components["schemas"]["AckCode"];
+            /** @description MSH-10; empty when there is no MSH. */
+            controlId: string;
+            /**
+             * Format: date-time
+             * @description MSH-7, or null when the message carries no readable one.
+             */
+            messageTime: null | string;
+            /** @description MSH-5 and MSH-6, joined by a pipe. */
+            receiver: string;
+            /** @description PID-3 component 1 of its first repetition; empty when there is no PID. */
+            patientId: string;
+        };
         /** @description Public view of a receiver (workspace-scoped). */
         ReceiverDescriptor: {
             /** @description Identifies the receiver. */
@@ -3009,6 +3141,16 @@ export interface components {
              * @default 0
              */
             captureDropped: number;
+        };
+        /**
+         * @description What one receiver has recently received, as `GET /api/receivers/feed` answers for each receiver of a
+         *     workspace.
+         */
+        ReceiverFeed: {
+            /** @description The receiver that took them in. */
+            receiverId: string;
+            /** @description Its recent messages, oldest first. */
+            items: components["schemas"]["ReceivedFeedItem"][];
         };
         /** @description Receiver configuration: transport + validation + sinks. */
         ReceiverOptions: {
@@ -3171,6 +3313,51 @@ export interface components {
             payload: string;
             identifierSpan?: null | components["schemas"]["PayloadSpan"];
         };
+        /** @description One row of the Simulator's live feed: a message a stream sent. */
+        SentFeedItem: {
+            /**
+             * Format: int32
+             * @description The message's position in the stream's source set.
+             */
+            messageIndex: number;
+            /**
+             * Format: int32
+             * @description Which pass over the set this send was.
+             */
+            loopNumber: number;
+            /** @description MSH-9 verbatim. */
+            msgType: string;
+            /**
+             * Format: date-time
+             * @description When it went — wire time, not the message's own timestamp.
+             */
+            sentAtUtc: string;
+            /**
+             * Format: int32
+             * @description Size of the message sent.
+             */
+            byteLength: number;
+            /** @description The acknowledgement code that came back, or `NoAck` when none did. */
+            ack: components["schemas"]["AckCode"];
+            /**
+             * @description What is wrong with the acknowledgement, empty when it was clean, when checking is off, or when none came back.
+             *     Carried on the row rather than fetched per row, because a finding is the reason an operator looks at a row.
+             */
+            ackFindings: components["schemas"]["ValidationResult"][];
+            /** @description The MSH-10 this send carried: the fresh one when the stream issues them. */
+            controlId: string;
+            /**
+             * Format: date-time
+             * @description MSH-7, or null when the message carries no readable one.
+             */
+            messageTime: null | string;
+            /** @description MSH-3 and MSH-4, joined by a pipe. */
+            sender: string;
+            /** @description MSH-5 and MSH-6, joined by a pipe. */
+            receiver: string;
+            /** @description PID-3 component 1 of its first repetition; empty when there is no PID. */
+            patientId: string;
+        };
         /** @enum {unknown} */
         Severity: "Error" | "Warning";
         /** @description Where received messages are routed. */
@@ -3242,6 +3429,13 @@ export interface components {
              */
             boundPort: null | number;
             failure: null | components["schemas"]["FailureReason"];
+        };
+        /** @description What one stream has recently sent, as `GET /api/streams/feed` answers for each stream of a workspace. */
+        StreamFeed: {
+            /** @description The stream that sent them. */
+            streamId: string;
+            /** @description Its recent sends, oldest first. */
+            items: components["schemas"]["SentFeedItem"][];
         };
         /**
          * @description Result of repointing a stream: the updated descriptor, any field-substitution warnings, and the rebuilt

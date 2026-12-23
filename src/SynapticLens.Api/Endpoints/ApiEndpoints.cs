@@ -304,6 +304,14 @@ public static class ApiEndpoints
             TypedResults.Ok(sim.ListByWorkspace(workspaceId).Select(i => i.Descriptor)))
             .RefusesWith(StatusCodes.Status400BadRequest);
 
+        // What each stream of the workspace has recently sent. The live feed is pushed once and not replayed, so a
+        // view re-reads this on every transition to connected — the first included, since a stream can send before
+        // the renderer's connection is up. The receivers' counterpart is GET /receivers/feed.
+        app.MapGet("/streams/feed", (Guid workspaceId, StreamManager sim) =>
+            TypedResults.Ok(sim.ListByWorkspace(workspaceId)
+                .Select(i => new StreamFeed(i.StreamId, [.. i.RecentSends.Snapshot().Select(SentFeedItem.From)]))))
+            .RefusesWith(StatusCodes.Status400BadRequest);
+
         // `controlId` is the id a feed row says its send carried. A stream issuing fresh control ids sends each
         // message under an id of its own, so without it the viewer opened from that row would show the source's
         // MSH-10 beside a row naming another.
@@ -380,6 +388,13 @@ public static class ApiEndpoints
 
         app.MapGet("/receivers", (Guid workspaceId, ReceiverManager recv) =>
             TypedResults.Ok(recv.ListByWorkspace(workspaceId).Select(r => r.Descriptor)))
+            .RefusesWith(StatusCodes.Status400BadRequest);
+
+        // What each receiver of the workspace has recently received — GET /streams/feed's counterpart, re-read by
+        // the renderer on every transition to connected for the same reason.
+        app.MapGet("/receivers/feed", (Guid workspaceId, ReceiverManager recv) =>
+            TypedResults.Ok(recv.ListByWorkspace(workspaceId)
+                .Select(r => new ReceiverFeed(r.ReceiverId, [.. r.RecentReceived.Snapshot().Select(ReceivedFeedItem.From)]))))
             .RefusesWith(StatusCodes.Status400BadRequest);
 
         app.MapDelete("/receivers/{id}", async (string id, ReceiverManager recv) => { await recv.RemoveAsync(id); return TypedResults.NoContent(); });

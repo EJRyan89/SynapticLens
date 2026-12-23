@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { components } from '../api/schema'
-import { trackSubscriptions } from '../api/signalr.js'
+import { onConnected, trackSubscriptions } from '../api/signalr.js'
 import { useSettings } from '../settings/settingsContext.js'
 import { PATIENT_ID_DISPLAY } from '../settings/settingsPaths.js'
 import type FeedPane from './FeedPane.jsx'
@@ -23,8 +23,9 @@ import {
 } from './feedColumns.js'
 import { useFeedFilter } from './feedFilter.js'
 import { DEFAULT_PATIENT_ID_DISPLAY, type PatientIdDisplay } from './maskPatientId.js'
-import { mergeFeedBuckets } from './mergeFeeds.js'
+import { mergeFeedBuckets, mergeIntoBucket } from './mergeFeeds.js'
 import { useFeedMessage } from './useFeedMessage.js'
+import { reportError } from './reportError.js'
 import { useFeedPolicyTrim } from './useFeedPolicyTrim.js'
 
 type MessageDetail = components['schemas']['MessageDetail']
@@ -51,6 +52,13 @@ interface LiveFeedOptions<Row extends LiveFeedRow> {
     workspaceId: string,
     deliver: (sourceId: string, rows: Row[]) => void,
   ) => Promise<() => void>
+  /**
+   * Reads back what the workspace's instances already hold, delivered as finished rows the way `subscribe`
+   * delivers a batch. The hub pushes each row once and does not replay it, so this is how a row pushed before the
+   * connection came up — or while it was down — reaches the feed; it is read on mount and on every transition to
+   * connected. Read when the workspace changes rather than on every render, so an inline function here is fine.
+   */
+  read: (workspaceId: string, deliver: (sourceId: string, rows: Row[]) => void) => Promise<void>
   /**
    * Reads a row's message. **Must be stable** — it keys the open handler, which the memoized feed receives as a
    * prop (`useFeedMessage`).
@@ -116,6 +124,7 @@ export function useLiveFeed<Row extends LiveFeedRow>({
   workspaceId,
   selectedId,
   subscribe,
+  read,
   fetchMessage,
   registry,
   columnsPath,
@@ -144,26 +153,35 @@ export function useLiveFeed<Row extends LiveFeedRow>({
     policyRef.current = bufferPolicy
   }, [bufferPolicy])
 
-  // An effect event, so the subscription follows the workspace and not the identity of the caller's function.
-  const subscribeTo = useEffectEvent((deliver: (sourceId: string, rows: Row[]) => void) =>
-    subscribe(workspaceId, deliver),
-  )
-  useEffect(
-    () =>
-      trackSubscriptions([
-        subscribeTo((sourceId, rows) => {
-          setFeeds((prev) => ({
-            ...prev,
-            [sourceId]: trimFeedBucket(
-              [...(prev[sourceId] ?? NO_ROWS), ...rows],
-              policyRef.current,
-              Date.now(),
-            ),
-          }))
-        }),
-      ]),
-    [workspaceId],
-  )
+  // Both ways a row arrives go through here: a live batch, and a read-back after a connection that was not up.
+  // The two overlap — the backend records a row before it pushes it — so a row is merged in by its key rather than
+  // appended, and a read-back that finds nothing new leaves the bucket, and so the memoized feed, untouched.
+  const deliver = useCallback((sourceId: string, rows: Row[]) => {
+    setFeeds((prev) => {
+      const bucket = prev[sourceId] ?? NO_ROWS
+      const merged = mergeIntoBucket(bucket, rows)
+      if (merged === bucket) return prev
+      return { ...prev, [sourceId]: trimFeedBucket(merged, policyRef.current, Date.now()) }
+    })
+  }, [])
+
+  // Effect events, so the subscription and the read-back follow the workspace and not the identity of the
+  // caller's functions.
+  const subscribeTo = useEffectEvent(() => subscribe(workspaceId, deliver))
+  const readBack = useEffectEvent(() => read(workspaceId, deliver))
+  useEffect(() => trackSubscriptions([subscribeTo()]), [workspaceId])
+
+  // **On mount and on every transition to connected, the first included.** The hub does not replay, so whatever an
+  // instance produced before this view's connection came up, or while it was down, exists for this feed only in
+  // what the backend holds. Mount covers a view opened after the connection is already up, which sees no
+  // transition at all. A read that fails leaves the feed as it was — what is shown is still true, only short — and
+  // the next connect reads again.
+  useEffect(() => {
+    const reRead = () =>
+      void readBack().catch((err: unknown) => reportError('reading back a live feed failed', err))
+    reRead()
+    return onConnected(reRead)
+  }, [workspaceId])
 
   useFeedPolicyTrim(bufferPolicy, policyRef, setFeeds)
 

@@ -2,13 +2,13 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLiveInstanceList, type LiveListTriggers } from '../shared/useLiveInstanceList.js'
 
-// The live connection's "back again" signal, captured so a test can say the connection returned.
-const reconnectedListeners = new Set<() => void>()
+// The live connection's "connected" signal, captured so a test can say the connection came up or came back.
+const connectedListeners = new Set<() => void>()
 vi.mock('../api/signalr.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/signalr.js')>()),
-  onReconnected: (listener: () => void) => {
-    reconnectedListeners.add(listener)
-    return () => reconnectedListeners.delete(listener)
+  onConnected: (listener: () => void) => {
+    connectedListeners.add(listener)
+    return () => connectedListeners.delete(listener)
   },
 }))
 
@@ -154,20 +154,21 @@ describe('useLiveInstanceList', () => {
     expect(result.current.items).toEqual(items('a', 'b'))
   })
 
-  it('re-reads the list when the live connection comes back, and stops listening on unmount', async () => {
-    // Every event pushed while the connection was down is gone, so a status change that happened then would
-    // otherwise sit wrong on the row until something else moved it.
+  it('re-reads the list whenever the live connection comes up, and stops listening on unmount', async () => {
+    // Every event pushed while the connection was not up is gone — before the first connect as much as during a
+    // drop — so a status change or a message count that moved then would otherwise sit wrong on the row until
+    // something else moved it.
     const list = vi.fn(() => Promise.resolve(items('a')))
     const { subscribe } = eventSource()
     const { unmount } = renderHook(() => useLiveInstanceList('ws', { list, idOf, subscribe }))
     await settle()
     list.mockClear()
 
-    for (const listener of reconnectedListeners) listener()
+    for (const listener of connectedListeners) listener()
     expect(list).toHaveBeenCalledTimes(1)
 
     unmount()
-    expect(reconnectedListeners.size).toBe(0)
+    expect(connectedListeners.size).toBe(0)
   })
 
   describe('the active item', () => {

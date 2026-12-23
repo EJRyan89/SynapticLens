@@ -3,8 +3,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // Capture the handlers each view registers so we can drive events and prove isolation.
 const handlers: { sent?: (p: unknown) => void; received?: (p: unknown) => void } = {}
+// And the connection's "connected" signal, so a test can say the hub came up after an instance produced something.
+const connectedListeners = new Set<() => void>()
 vi.mock('../api/signalr.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/signalr.js')>()), // keep real trackSubscriptions
+  onConnected: (listener: () => void) => {
+    connectedListeners.add(listener)
+    return () => connectedListeners.delete(listener)
+  },
   onMessagesSent: vi.fn((_ws, h) => {
     handlers.sent = h
     return Promise.resolve(() => {})
@@ -14,7 +20,14 @@ vi.mock('../api/signalr.js', async (importOriginal) => ({
     return Promise.resolve(() => {})
   }),
 }))
-vi.mock('../api/http.js', () => ({ Api: { streamMessage: vi.fn(), receiverMessage: vi.fn() } }))
+vi.mock('../api/http.js', () => ({
+  Api: {
+    streamMessage: vi.fn(),
+    receiverMessage: vi.fn(),
+    streamFeed: vi.fn(() => Promise.resolve([])),
+    receiverFeed: vi.fn(() => Promise.resolve([])),
+  },
+}))
 
 import { Api } from '../api/http.js'
 import LiveStreamView from '../simulator/LiveStreamView.jsx'
@@ -45,7 +58,7 @@ const sent = (streamId: string, sentAtUtc: string, msgType: string, messageIndex
       sentAtUtc,
       byteLength: 1,
       msgType,
-      ack: 'AA',
+      ack: 'AA' as const,
       ackFindings: [],
       controlId: 'MSGA1B2',
       patientId: 'PAT1234567',
@@ -59,8 +72,79 @@ const sent = (streamId: string, sentAtUtc: string, msgType: string, messageIndex
 beforeEach(() => {
   handlers.sent = undefined
   handlers.received = undefined
+  connectedListeners.clear()
   localStorage.clear()
   vi.clearAllMocks()
+  vi.mocked(Api.streamFeed).mockResolvedValue([])
+  vi.mocked(Api.receiverFeed).mockResolvedValue([])
+})
+
+// A pushed batch as the read-back answers it: the same thing, without the workspace the hub event carries.
+const asReadBack = ({ streamId, items }: ReturnType<typeof sent>) => ({ streamId, items })
+
+const connect = () =>
+  act(async () => {
+    for (const listener of connectedListeners) listener()
+  })
+
+// The order the live-feed bug needed: the instance produces messages, and only then does the hub connect. Nothing
+// was pushed to this view, so the rows can reach it only by being read back — in both directions of the pair.
+describe('a feed whose connection came up after its instance produced messages', () => {
+  it('LiveStreamView shows what the stream sent before the hub connected', async () => {
+    renderView(<LiveStreamView workspaceId="w1" streamId="stream-abc" streams={[]} />)
+    await act(async () => {})
+    expect(screen.queryByText('ADT^A01')).not.toBeInTheDocument()
+
+    vi.mocked(Api.streamFeed).mockResolvedValue([
+      asReadBack(sent('stream-abc', '2026-01-01T00:00:00Z', 'ADT^A01')),
+    ])
+    await connect()
+
+    expect(Api.streamFeed).toHaveBeenCalledWith('w1')
+    expect(screen.getByText('ADT^A01')).toBeInTheDocument()
+  })
+
+  it('ReceivedStreamView shows what the receiver took in before the hub connected', async () => {
+    renderView(<ReceivedStreamView workspaceId="w1" receiverId="recv-xyz" receivers={[]} />)
+    await act(async () => {})
+    expect(screen.queryByText('ORU^R01')).not.toBeInTheDocument()
+
+    vi.mocked(Api.receiverFeed).mockResolvedValue([
+      {
+        receiverId: 'recv-xyz',
+        items: [
+          {
+            index: 0,
+            msgType: 'ORU^R01',
+            sender: 'DeviceA',
+            receivedAtUtc: '2026-01-01T00:00:00Z',
+            byteLength: 99,
+            ack: 'AA',
+            controlId: 'C1',
+            messageTime: null,
+            receiver: 'R|RF',
+            patientId: '',
+          },
+        ],
+      },
+    ])
+    await connect()
+
+    expect(Api.receiverFeed).toHaveBeenCalledWith('w1')
+    expect(screen.getByText('ORU^R01')).toBeInTheDocument()
+  })
+
+  it('shows a row that was both pushed and read back once', async () => {
+    renderView(<LiveStreamView workspaceId="w1" streamId="stream-abc" streams={[]} />)
+    await act(async () => {})
+    const pushed = sent('stream-abc', '2026-01-01T00:00:00Z', 'ADT^A01')
+    await act(async () => handlers.sent!(pushed))
+
+    vi.mocked(Api.streamFeed).mockResolvedValue([asReadBack(pushed)])
+    await connect()
+
+    expect(screen.getAllByText('ADT^A01')).toHaveLength(1)
+  })
 })
 
 describe('dedicated stream views', () => {

@@ -5,20 +5,15 @@ import {
   hl7PatientColumn,
   hl7RoutingColumns,
   type FeedColumnDef,
-  type Hl7IdentityRow,
-  type Hl7PatientRow,
-  type Hl7RoutingRow,
 } from '../shared/feedColumns.js'
+import type { components } from '../api/schema'
 
-/** One received-message row as delivered in a `MessagesReceived` batch item. */
-export interface ReceivedItem extends Hl7IdentityRow, Hl7RoutingRow, Hl7PatientRow {
-  index: number
-  msgType: string
-  byteLength: number
-  receivedAtUtc: string
-  /** The acknowledgement code this receiver sent — AA, AE or AR — or `NoAck` when the sender asked for none. */
-  ack: string
-}
+/**
+ * One received-message row as the backend describes it — the same `ReceivedFeedItem` whether it arrived in a
+ * `MessagesReceived` hub event or was read back by `GET /api/receivers/feed`. Typed off the contract for the reason
+ * `SentItem` is.
+ */
+export type ReceivedItem = components['schemas']['ReceivedFeedItem']
 
 /** A received item enriched with its receiver, a stable feed key, a parsed instant, and (aggregate) a source label. */
 export type ReceivedRow = ReceivedItem & {

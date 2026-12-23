@@ -762,6 +762,49 @@
         }
       }
     },
+    "/api/streams/feed": {
+      "get": {
+        "tags": [
+          "SynapticLens.Api"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StreamFeed"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/streams/{id}/messages/{index}": {
       "get": {
         "tags": [
@@ -1465,6 +1508,49 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ReceiverDescriptor"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/receivers/feed": {
+      "get": {
+        "tags": [
+          "SynapticLens.Api"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReceiverFeed"
                   }
                 }
               }
@@ -2195,6 +2281,15 @@
   },
   "components": {
     "schemas": {
+      "AckCode": {
+        "enum": [
+          "AA",
+          "AE",
+          "AR",
+          "NoAck"
+        ],
+        "description": "Acknowledgment outcome of an egress send."
+      },
       "AdministrativeSex": {
         "enum": [
           "Female",
@@ -3538,6 +3633,71 @@
         ],
         "description": "Wire protocol used by a transport. Protocol-agnostic core; HL7-specific framing is layered on top via codecs."
       },
+      "ReceivedFeedItem": {
+        "required": [
+          "index",
+          "msgType",
+          "sender",
+          "receivedAtUtc",
+          "byteLength",
+          "ack",
+          "controlId",
+          "messageTime",
+          "receiver",
+          "patientId"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Arrival order on this receiver, from zero — also what reading the message back asks for.",
+            "format": "int32"
+          },
+          "msgType": {
+            "type": "string",
+            "description": "MSH-9 verbatim."
+          },
+          "sender": {
+            "type": "string",
+            "description": "MSH-3 and MSH-4, joined by a pipe."
+          },
+          "receivedAtUtc": {
+            "type": "string",
+            "description": "When it arrived — wire time, not the sender's own timestamp.",
+            "format": "date-time"
+          },
+          "byteLength": {
+            "type": "integer",
+            "description": "Size of the message received.",
+            "format": "int32"
+          },
+          "ack": {
+            "description": "The acknowledgement code this receiver sent, or `NoAck` when the sender asked for none.",
+            "$ref": "#/components/schemas/AckCode"
+          },
+          "controlId": {
+            "type": "string",
+            "description": "MSH-10; empty when there is no MSH."
+          },
+          "messageTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "MSH-7, or null when the message carries no readable one.",
+            "format": "date-time"
+          },
+          "receiver": {
+            "type": "string",
+            "description": "MSH-5 and MSH-6, joined by a pipe."
+          },
+          "patientId": {
+            "type": "string",
+            "description": "PID-3 component 1 of its first repetition; empty when there is no PID."
+          }
+        },
+        "description": "One row of the Receiver's live feed: a message a receiver took in."
+      },
       "ReceiverDescriptor": {
         "required": [
           "receiverId",
@@ -3615,6 +3775,27 @@
           }
         },
         "description": "Public view of a receiver (workspace-scoped)."
+      },
+      "ReceiverFeed": {
+        "required": [
+          "receiverId",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "receiverId": {
+            "type": "string",
+            "description": "The receiver that took them in."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedFeedItem"
+            },
+            "description": "Its recent messages, oldest first."
+          }
+        },
+        "description": "What one receiver has recently received, as `GET /api/receivers/feed` answers for each receiver of a\nworkspace."
       },
       "ReceiverOptions": {
         "required": [
@@ -3979,6 +4160,85 @@
         },
         "description": "One scheduled send: the source message index, its offset from cycle start, and ready-to-send bytes."
       },
+      "SentFeedItem": {
+        "required": [
+          "messageIndex",
+          "loopNumber",
+          "msgType",
+          "sentAtUtc",
+          "byteLength",
+          "ack",
+          "ackFindings",
+          "controlId",
+          "messageTime",
+          "sender",
+          "receiver",
+          "patientId"
+        ],
+        "type": "object",
+        "properties": {
+          "messageIndex": {
+            "type": "integer",
+            "description": "The message's position in the stream's source set.",
+            "format": "int32"
+          },
+          "loopNumber": {
+            "type": "integer",
+            "description": "Which pass over the set this send was.",
+            "format": "int32"
+          },
+          "msgType": {
+            "type": "string",
+            "description": "MSH-9 verbatim."
+          },
+          "sentAtUtc": {
+            "type": "string",
+            "description": "When it went — wire time, not the message's own timestamp.",
+            "format": "date-time"
+          },
+          "byteLength": {
+            "type": "integer",
+            "description": "Size of the message sent.",
+            "format": "int32"
+          },
+          "ack": {
+            "description": "The acknowledgement code that came back, or `NoAck` when none did.",
+            "$ref": "#/components/schemas/AckCode"
+          },
+          "ackFindings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationResult"
+            },
+            "description": "What is wrong with the acknowledgement, empty when it was clean, when checking is off, or when none came back.\nCarried on the row rather than fetched per row, because a finding is the reason an operator looks at a row."
+          },
+          "controlId": {
+            "type": "string",
+            "description": "The MSH-10 this send carried: the fresh one when the stream issues them."
+          },
+          "messageTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "MSH-7, or null when the message carries no readable one.",
+            "format": "date-time"
+          },
+          "sender": {
+            "type": "string",
+            "description": "MSH-3 and MSH-4, joined by a pipe."
+          },
+          "receiver": {
+            "type": "string",
+            "description": "MSH-5 and MSH-6, joined by a pipe."
+          },
+          "patientId": {
+            "type": "string",
+            "description": "PID-3 component 1 of its first repetition; empty when there is no PID."
+          }
+        },
+        "description": "One row of the Simulator's live feed: a message a stream sent."
+      },
       "Severity": {
         "enum": [
           "Error",
@@ -4138,6 +4398,27 @@
           }
         },
         "description": "Public view of a stream instance (workspace-scoped)."
+      },
+      "StreamFeed": {
+        "required": [
+          "streamId",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "streamId": {
+            "type": "string",
+            "description": "The stream that sent them."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SentFeedItem"
+            },
+            "description": "Its recent sends, oldest first."
+          }
+        },
+        "description": "What one stream has recently sent, as `GET /api/streams/feed` answers for each stream of a workspace."
       },
       "StreamSourceChangedResponse": {
         "required": [

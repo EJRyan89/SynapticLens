@@ -5,32 +5,16 @@ import {
   hl7PatientColumn,
   hl7RoutingColumns,
   type FeedColumnDef,
-  type Hl7IdentityRow,
-  type Hl7PatientRow,
-  type Hl7RoutingRow,
 } from '../shared/feedColumns.js'
 import type { components } from '../api/schema'
 
-type ValidationResult = components['schemas']['ValidationResult']
-
-/** One sent-message row as delivered in a `MessagesSent` batch item. */
-export interface SentItem extends Hl7IdentityRow, Hl7RoutingRow, Hl7PatientRow {
-  messageIndex: number
-  loopNumber: number
-  msgType: string
-  byteLength: number
-  sentAtUtc: string
-  ack: string
-  /**
-   * What is wrong with the acknowledgement that came back — empty when it was clean, when the stream was
-   * created with checking off, or when nothing came back at all.
-   *
-   * Typed off the OpenAPI contract even though `MessagesSent` is a SignalR payload rather than a REST
-   * response: the element really is the same `ValidationResult` the REST endpoints return, so borrowing the
-   * generated type keeps the two from drifting apart by hand.
-   */
-  ackFindings: ValidationResult[]
-}
+/**
+ * One sent-message row as the backend describes it — the same `SentFeedItem` whether it arrived in a `MessagesSent`
+ * hub event or was read back by `GET /api/streams/feed`. Typed off the contract rather than written out here,
+ * although the hub event is not in it: the push and the read-back are one backend type, so a field renamed there
+ * fails typecheck here instead of rendering blank.
+ */
+export type SentItem = components['schemas']['SentFeedItem']
 
 /** A sent item enriched with its stream, a stable feed key, a parsed instant, and (aggregate) a source label. */
 export type SentRow = SentItem & {

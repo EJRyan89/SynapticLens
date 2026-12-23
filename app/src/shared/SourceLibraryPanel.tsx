@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentPropsWithRef } 
 import { useTranslation } from 'react-i18next'
 import { useFocusOnMount } from './useFocusOnMount.js'
 import { Api } from '../api/http.js'
-import { onSourcesChanged, trackSubscriptions } from '../api/signalr.js'
+import { onConnected, onSourcesChanged, trackSubscriptions } from '../api/signalr.js'
 import {
   useSettings,
   DEFAULT_HL7_STANDARD,
@@ -179,6 +179,10 @@ export default function SourceLibraryPanel({
   // this list too — fetched once on mount, it would otherwise stay stale until the tab was reopened. The backend
   // announces every change; this panel's own imports hear it as well, which is a harmless second read.
   useEffect(() => trackSubscriptions([onSourcesChanged(() => void refresh())]), [refresh])
+  // The hub does not replay, so a change announced before this window's connection came up — a Generator in
+  // another tab finishing while it negotiated — or while it was down never reached the subscription above. Every
+  // transition to connected, the first included, is a reason to read the list again.
+  useEffect(() => onConnected(() => void refresh()), [refresh])
   useEffect(() => {
     if (libraryOpen) void refreshFiles()
   }, [libraryOpen, refreshFiles])

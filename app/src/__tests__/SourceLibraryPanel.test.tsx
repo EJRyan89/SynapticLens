@@ -18,8 +18,14 @@ vi.mock('../api/http.js', () => ({
 // The library is app-global, so the panel listens for `SourcesChanged`; captured here so a test can say another
 // tab added a source.
 const sourcesChanged = new Set<() => void>()
+// And the connection's "connected" signal: an add announced before the hub was up never reached this panel.
+const connectedListeners = new Set<() => void>()
 vi.mock('../api/signalr.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/signalr.js')>()),
+  onConnected: (listener: () => void) => {
+    connectedListeners.add(listener)
+    return () => connectedListeners.delete(listener)
+  },
   onSourcesChanged: vi.fn((handler: () => void) => {
     sourcesChanged.add(handler)
     return Promise.resolve(() => sourcesChanged.delete(handler))
@@ -358,14 +364,36 @@ describe('SourceLibraryPanel when another tab adds a source', () => {
     expect(await screen.findByText('generated-ORU')).toBeInTheDocument()
   })
 
+  /**
+   * The order the live connection can take: another tab generates a set, the library announces it, and only then
+   * does this window's hub connection come up. The announcement never reached the panel, so the connect itself has
+   * to be the reason to read the list again.
+   */
+  it('re-reads its list when the live connection comes up, since a change announced before then is lost', async () => {
+    renderPanel()
+    await screen.findByText('ADT')
+    vi.mocked(Api.listTemplates).mockResolvedValue([
+      source('t1', 'ADT'),
+      source('g1', 'generated-ORU'),
+    ])
+
+    await act(async () => {
+      for (const listener of connectedListeners) listener()
+    })
+
+    expect(await screen.findByText('generated-ORU')).toBeInTheDocument()
+  })
+
   it('stops listening once it is gone', async () => {
     const { unmount } = renderPanel()
     await screen.findByText('ADT')
     expect(sourcesChanged.size).toBe(1)
+    expect(connectedListeners.size).toBe(1)
 
     unmount()
     await act(async () => {})
     expect(sourcesChanged.size).toBe(0)
+    expect(connectedListeners.size).toBe(0)
   })
 })
 

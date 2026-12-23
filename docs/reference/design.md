@@ -1222,7 +1222,8 @@ acknowledgement finding's `severity` went over the hub as a number while the con
   generate and promote alike — which is why it is a hub event and not a renderer-side bus: a bus is correct only while
   every call site remembers to announce, and an add the renderer did not make (a capture promoted in another tab) has
   no call site at all. It carries nothing, because the list endpoint is the authority and a partial copy on the event
-  would be a second one.
+  would be a second one. A list also re-reads on every transition to connected, because a change announced before
+  the window's connection came up — a set generated in another tab while it negotiated — never reaches it.
 
 **A failure's reason is held on the descriptor, in both directions, and the events only say "refresh".**
 `ReceiverDescriptor.Failure` and `StreamDescriptor.Failure` are set when their endpoint or stream fails and cleared
@@ -2416,8 +2417,9 @@ that no test here drives.
   same connection with every handler still on it.
 - **Its state is published** (`idle | connecting | connected | reconnecting | disconnected`) for the status
   banner, and `onConnected` tells a view on **every** transition to connected, the first included: the hub does
-  not replay what it pushed while the connection was not up, so `useLiveInstanceList` re-reads its list and
-  `useLiveFeed` reads its feed back then.
+  not replay what it pushed while the connection was not up, so `useLiveInstanceList` re-reads its list,
+  `useLiveFeed` reads its feed back and `SourceLibraryPanel` re-reads the Sources list then. Every view that keeps
+  state from hub events is on that list; a new one joins it.
 
 ### First run — what an empty screen says
 

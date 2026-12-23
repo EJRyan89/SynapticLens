@@ -85,6 +85,7 @@ public class FailureKindVocabularyTests
         "BindTimedOut",
         "MessageTooLarge",
         "EncryptionUnsupported",
+        "PeerClosed",
     ];
 
     #endregion

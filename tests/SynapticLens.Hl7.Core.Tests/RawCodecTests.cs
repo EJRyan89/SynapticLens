@@ -33,13 +33,15 @@ public class RawCodecTests
     }
 
     [Fact]
-    public async Task SendWithClosedChannelIsNoAck()
+    public async Task SendToAPeerThatClosesBeforeReplyingFailsAsPeerClosed()
     {
-        ScriptedChannel ch = new(); // ReceiveAsync returns 0
+        ScriptedChannel ch = new(); // ReceiveAsync returns 0: over TCP, the peer closed
 
-        SendResult result = await new RawCodec().SendAsync(ch, CodecTestHelpers.Bytes("MSG"));
+        TransportFailureException failure = await Assert.ThrowsAsync<TransportFailureException>(
+            () => new RawCodec().SendAsync(ch, CodecTestHelpers.Bytes("MSG")));
 
-        Assert.Equal(AckCode.NoAck, result.Code);
+        Assert.Equal("PeerClosed", failure.Kind);
+        Assert.Equal(new Dictionary<string, string> { ["remote"] = "in-memory" }, failure.Parameters);
     }
 
     [Fact]

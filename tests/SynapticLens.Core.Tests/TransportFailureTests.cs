@@ -67,6 +67,16 @@ public class TransportFailureTests
         => Assert.Equal(51234, await Task.FromResult(51234).WaitForBindAsync(TimeSpan.FromSeconds(30)));
 
     [Fact]
+    public void APeerThatClosesIsNamedPeerClosedWithTheRemoteItWas()
+    {
+        TransportFailureException failure = TransportFailures.PeerClosed("10.0.0.5:2575");
+
+        Assert.Equal("PeerClosed", failure.Kind);
+        Assert.Equal(new Dictionary<string, string> { ["remote"] = "10.0.0.5:2575" }, failure.Parameters);
+        Assert.Equal("10.0.0.5:2575 closed the connection.", failure.Message);
+    }
+
+    [Fact]
     public void ANamedFailureKeepsItsKindParametersAndSentence()
     {
         TransportFailureException failure = new(

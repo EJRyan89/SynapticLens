@@ -35,7 +35,7 @@ public sealed class DatagramCodec : IHl7Codec
 
     /// <inheritdoc/>
     public Task<SendResult> SendAsync(ITransportChannel channel, byte[] payload, CancellationToken ct = default)
-        => UnframedExchange.SendAndAwaitAckAsync(channel, payload, BufferBytes, AckTimeoutMs, ct);
+        => UnframedExchange.SendAndAwaitAckAsync(channel, payload, BufferBytes, AckTimeoutMs, emptyReadIsClose: false, ct);
 
     /// <inheritdoc/>
     public Task ReceiveLoopAsync(ITransportChannel channel, Func<byte[], CancellationToken, Task<byte[]?>> onMessage, CancellationToken ct = default)

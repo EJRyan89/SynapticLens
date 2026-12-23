@@ -161,6 +161,7 @@ public static class ConformanceRequirements
     public const string FramingMllpResyncsOnStartBlock = "FRAME-MllpResyncsOnStartBlock";
     public const string FramingMllpBoundsFrameSize = "FRAME-MllpBoundsFrameSize";
     public const string FramingRawSendsUnframed = "FRAME-RawSendsUnframed";
+    public const string FramingTcpPeerCloseFailsTheSend = "FRAME-TcpPeerCloseFailsTheSend";
     public const string FramingDatagramIsOneMessagePerPacket = "FRAME-DatagramIsOneMessagePerPacket";
     public const string FramingHttpPostsAndReadsBody = "FRAME-HttpPostsAndReadsBody";
     public const string FramingHttpReadsWholeBodyUpToBound = "FRAME-HttpReadsWholeBodyUpToBound";
@@ -587,6 +588,9 @@ public static class ConformanceRequirements
             RequirementSource.InternalDesign),
         new(FramingRawSendsUnframed, "§5.2",
             "Over the raw TCP codec a message is sent with no framing markers added.",
+            RequirementSource.InternalDesign),
+        new(FramingTcpPeerCloseFailsTheSend, "§5.1",
+            "Over a TCP codec, MLLP or raw, a peer that closes the connection before its acknowledgement arrives fails the send by name (PeerClosed) rather than reading as no acknowledgement, so the stream sending it goes to Error.",
             RequirementSource.InternalDesign),
         new(FramingDatagramIsOneMessagePerPacket, "§5.3",
             "Over UDP each datagram carries exactly one whole message.",

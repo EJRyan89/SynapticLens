@@ -7,27 +7,33 @@ import ValidationPanel from '../shared/ValidationPanel.jsx'
 import { useLiveFeed } from '../shared/useLiveFeed.js'
 import { SIM_FEED_BUFFER, SIM_FEED_COLUMNS } from '../settings/settingsPaths.js'
 import { useSettings } from '../settings/settingsContext.js'
-import { SENT_COLUMNS, type SentItem, type SentRow } from './liveStreamColumns.js'
+import type { components } from '../api/schema'
+import { SENT_COLUMNS, type SentRow } from './liveStreamColumns.js'
 
-interface SentBatch {
-  streamId: string
-  items: SentItem[]
-}
+/** One stream's sends: a `MessagesSent` hub event, or one entry of the read-back — the same shape. */
+type SentBatch = components['schemas']['StreamFeed']
+type Deliver = (streamId: string, rows: SentRow[]) => void
 
-// A `MessagesSent` batch as rows of its stream. A sent row is identified by where it sits in the replay (loop and
-// index) and when it went, since one source message is sent again on every loop.
-const subscribeSent = (workspaceId: string, deliver: (streamId: string, rows: SentRow[]) => void) =>
-  onMessagesSent<SentBatch>(workspaceId, (p) =>
-    deliver(
-      p.streamId,
-      p.items.map((it) => ({
-        ...it,
-        streamId: p.streamId,
-        _key: `${p.streamId}-${it.loopNumber}-${it.messageIndex}-${it.sentAtUtc}`,
-        _t: Date.parse(it.sentAtUtc),
-      })),
-    ),
+// A batch as rows of its stream, whichever way it came. A sent row is identified by where it sits in the replay
+// (loop and index) and when it went, since one source message is sent again on every loop — and because a pushed
+// row and the same row read back carry the same fields, they get the same key, which is how the feed drops one.
+const deliverSent = (deliver: Deliver, p: SentBatch) =>
+  deliver(
+    p.streamId,
+    p.items.map((it) => ({
+      ...it,
+      streamId: p.streamId,
+      _key: `${p.streamId}-${it.loopNumber}-${it.messageIndex}-${it.sentAtUtc}`,
+      _t: Date.parse(it.sentAtUtc),
+    })),
   )
+
+const subscribeSent = (workspaceId: string, deliver: Deliver) =>
+  onMessagesSent<SentBatch>(workspaceId, (p) => deliverSent(deliver, p))
+
+const readSent = async (workspaceId: string, deliver: Deliver) => {
+  for (const batch of await Api.streamFeed(workspaceId)) deliverSent(deliver, batch)
+}
 
 // Rows are keyed by their own stream, so opening a message works identically in either view. Module-level, and so
 // stable, because the open handler it keys is a prop of the memoized feed.
@@ -66,6 +72,7 @@ export default function LiveStreamView({
     workspaceId,
     selectedId: streamId,
     subscribe: subscribeSent,
+    read: readSent,
     fetchMessage: fetchSent,
     registry: SENT_COLUMNS,
     columnsPath: SIM_FEED_COLUMNS,

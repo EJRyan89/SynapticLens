@@ -19,6 +19,8 @@ vi.mock('../api/signalr.js', async (importOriginal) => ({
 vi.mock('../api/http.js', () => ({
   Api: {
     listReceivers: vi.fn(() => Promise.resolve([])),
+    // The feed's read-back on mount and on every connect: nothing held unless a test says so.
+    receiverFeed: vi.fn(() => Promise.resolve([])),
     certificates: vi.fn(() => Promise.resolve([])),
     startAllReceivers: vi.fn(() => Promise.resolve()),
     stopAllReceivers: vi.fn(() => Promise.resolve()),

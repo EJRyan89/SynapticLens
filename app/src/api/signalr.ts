@@ -13,9 +13,8 @@ import { reportError } from '../shared/reportError.js'
 export type LiveState = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'disconnected'
 
 let liveState: LiveState = 'idle'
-let everConnected = false
 const stateListeners = new Set<() => void>()
-const reconnectedListeners = new Set<() => void>()
+const connectedListeners = new Set<() => void>()
 
 function setLiveState(next: LiveState) {
   liveState = next
@@ -32,19 +31,19 @@ export function subscribeLiveState(listener: () => void): () => void {
 }
 
 /**
- * Be told whenever the connection comes back after being down. Whatever was pushed while it was down is lost — the
- * hub does not replay — so a view that keeps state from events re-reads it here. Returns the unsubscribe.
+ * Be told on every transition to connected — the first included. Whatever was pushed while the connection was not
+ * up is lost, because the hub does not replay, and that is as true before the first connection as during a drop: a
+ * stream can send while the renderer is still negotiating. So a view that keeps state from events re-reads it
+ * here. Returns the unsubscribe.
  */
-export function onReconnected(listener: () => void): () => void {
-  reconnectedListeners.add(listener)
-  return () => reconnectedListeners.delete(listener)
+export function onConnected(listener: () => void): () => void {
+  connectedListeners.add(listener)
+  return () => connectedListeners.delete(listener)
 }
 
 function connected() {
-  const wasBack = everConnected
-  everConnected = true
   setLiveState('connected')
-  if (wasBack) for (const listener of reconnectedListeners) listener()
+  for (const listener of connectedListeners) listener()
 }
 
 let building: Promise<signalR.HubConnection> | null = null

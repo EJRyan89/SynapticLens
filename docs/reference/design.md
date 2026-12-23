@@ -485,9 +485,10 @@ The Simulator and Receiver are treated as **two directions of one capability**, 
 | Transport (protocol/role/TLS) | `Core` transports + `TransportOptions` | both |
 | Certificate selection | `Core.ICertificateSource` + `GET /api/certificates` | both |
 | HL7 framing & ACK | `Hl7.Core` codecs (`AckParser`/`AckBuilder`) | both (egress vs ingress of same codec) |
-| Live feed event + batching | host batcher → SignalR (`MessagesSent`/`MessagesReceived`) | both |
+| Live feed event + batching | host batcher → SignalR (`MessagesSent`/`MessagesReceived`), one named item type per direction | both |
+| Live feed read-back | `Core.RecentItems<T>` on each instance → `GET /api/{streams,receivers}/feed` | both, re-read on every transition to connected |
 | Feed UI | shared `shared/MessageFeed.tsx` | `simulator/LiveStreamView` + `receiver/ReceivedStreamView` |
-| Live feed wiring | shared `shared/useLiveFeed.ts` — buffers, retention, subscription, open row, columns, filter, aggregate merge | both stream views, each naming its own event, fetch and source labels |
+| Live feed wiring | shared `shared/useLiveFeed.ts` — buffers, retention, subscription, read-back and the merge of the two, open row, columns, filter, aggregate merge | both stream views, each naming its own event, read-back, fetch and source labels |
 | Transport config UI | shared `shared/TransportConfigForm.tsx` | `SimulatorWorkspace` + `ReceiverWorkspace` (each hosts it directly) |
 | Batch start/stop UI | shared `shared/StartStopAllBar.tsx` | both workspaces |
 | Live instance list | shared `shared/useLiveInstanceList.ts` — the fetch, a re-fetch on each lifecycle event and a debounced one on message activity, and a selection that always resolves to a real row | both workspaces, each naming its own events |
@@ -504,6 +505,7 @@ The Simulator and Receiver are treated as **two directions of one capability**, 
 | Multiple concurrent endpoints | many streams | many receivers (distinct ports/remotes) |
 | Batch start/stop | shared `StartStopAllBar` (Start All/Stop All) | shared `StartStopAllBar` (Start All/Stop All) |
 | Live message feed | `LiveStreamView` | `ReceivedStreamView` |
+| Feed read back after a connection that was not up | `StreamInstance.RecentSends` → `GET /api/streams/feed` | `ReceiverEndpoint.RecentReceived` → `GET /api/receivers/feed` |
 | Per-message inspection | `MessageViewer` | `MessageViewer` |
 | File ↔ wire | import file → send | receive → capture file |
 | Analyze the message set | template → Validator tab (or the API) | promoted capture → Validator tab (or the API) |
@@ -1222,9 +1224,11 @@ matching refusal** rather than composing a problem body, so there is one place a
 
 ### SignalR Hub Events (server → client push)
 All seven are pushed from `Api/Realtime/EventRelay.cs`, which is the authority for their shapes. Six belong to a
-workspace and carry its id; the seventh does not.
-- `MessagesSent` `{workspaceId, streamId, items: [{messageIndex, loopNumber, msgType, sentAtUtc, byteLength, ack, ackFindings, controlId, messageTime, sender, receiver, patientId}]}` — **simulator live feed**; batched. The acknowledgement and its findings ride on the item, so there is no separate ACK event
-- `MessagesReceived` `{workspaceId, receiverId, items: [{index, msgType, sender, receivedAtUtc, byteLength, ack, controlId, messageTime, receiver, patientId}]}` — **receiver live feed**; batched
+workspace and carry its id; the seventh does not. **The hub writes JSON with the REST surface's options**
+(`Api/WireJson.cs`: enums by name), because a feed row reaches the renderer both ways — configured apart, an
+acknowledgement finding's `severity` went over the hub as a number while the contract says `Error`.
+- `MessagesSent` `{workspaceId, streamId, items: SentFeedItem[]}` — **simulator live feed**; batched. The acknowledgement and its findings ride on the item, so there is no separate ACK event
+- `MessagesReceived` `{workspaceId, receiverId, items: ReceivedFeedItem[]}` — **receiver live feed**; batched
 - `StreamListening` `{workspaceId, streamId, boundPort}` — a Server-role stream is bound and waiting for a peer
 - `StreamComplete` `{workspaceId, streamId}`
 - `StreamError` `{workspaceId, streamId}` — once per failure: a Client dial, a Server bind, or a mid-run send or worker fault
@@ -1234,7 +1238,8 @@ workspace and carry its id; the seventh does not.
   generate and promote alike — which is why it is a hub event and not a renderer-side bus: a bus is correct only while
   every call site remembers to announce, and an add the renderer did not make (a capture promoted in another tab) has
   no call site at all. It carries nothing, because the list endpoint is the authority and a partial copy on the event
-  would be a second one.
+  would be a second one. A list also re-reads on every transition to connected, because a change announced before
+  the window's connection came up — a set generated in another tab while it negotiated — never reaches it.
 
 **A failure's reason is held on the descriptor, in both directions, and the events only say "refresh".**
 `ReceiverDescriptor.Failure` and `StreamDescriptor.Failure` are set when their endpoint or stream fails and cleared
@@ -1248,6 +1253,23 @@ see **Failure responses**), so the renderer shows only its fallback there — th
 sits beside its stream.
 
 **Live-feed batching** (prevents UI flooding on high-frequency streams): the host coalesces per-send notifications into `MessagesSent` batches flushed every ~100ms, one batch per stream (and `MessagesReceived` per receiver), however many messages that is — at 500 Hz a batch is about fifty items, and a stalled subscriber leaves the Api's memory flat (*Soak harness*, below). The event carries only lightweight metadata — **full sent content is fetched on demand** via `GET /api/streams/{id}/messages/{index}` (returns the exact transformed bytes that were sent). The renderer keeps a capped, virtualized ring buffer (default last 1000 rows) so memory stays bounded during long/looping replays.
+
+**A feed is pushed once and read back on every transition to connected — the first included.** The hub does not
+replay, and a row pushed before the renderer's connection came up, or while it was down, never reaches the feed
+otherwise. That is not only a reconnect problem: a stream can send, and a receiver take a message in, while the
+first connection is still negotiating — the WebSocket upgrade has been seen to arrive after a smoke test had
+already read both captured messages back over REST, leaving the feed at zero. So each instance keeps the newest
+**1000** items it announced (`Core.RecentItems<T>`: `StreamInstance.RecentSends`, `ReceiverEndpoint.RecentReceived`
+— 1000 because that is the renderer's default retention, so a read-back is neither trimmed on arrival nor shorter
+than the feed it restores), recorded **before** the event is raised so nothing a listener heard of is missing from
+the record. `GET /api/streams/feed` and `GET /api/receivers/feed` answer one batch per instance of a workspace, the
+hub event's own shape, and `signalr.ts`'s `onConnected` fires on every connect; `useLiveFeed` reads on mount (a
+view opened while already connected sees no transition) and on each connect. The two ways in overlap, so a row is
+merged into its bucket by its `_key` rather than appended (`mergeIntoBucket`), and a read that finds nothing new
+leaves the bucket's identity alone. The record lives on the instance rather than in the relay because it then goes
+when the instance does. **Replaying from the hub** — a per-connection cursor the server replays on connect — is the
+reachable alternative and the wrong one: it serves the reconnecting connection, not a view that mounts after the
+fact, which needs the read anyway, and once that read exists a replay is a second mechanism for the same rows.
 
 ### `FieldSubstitutor.cs`
 - `Apply(ParsedMessage[] messages, FieldSubstitution[] subs)` → returns new `ParsedMessage[]` with substitutions applied
@@ -1364,8 +1386,12 @@ several fields with *per-field fallbacks* (`Hl7Validator`, `AckBuilder`) keep th
 work, and routing them here would turn one segment lookup into one per field.
 
 ### The live feed items — what a row can show
-A feed row is exactly what the `MessagesSent`/`MessagesReceived` batch item carries, so an HL7 column is a
-backend change before it is a UI one. Both items carry **MSH-3..6** (the routing pairs, sender and receiver,
+A feed row is exactly what the batch item carries — `SentFeedItem` or `ReceivedFeedItem` in `Api/Endpoints/`, one
+named type per direction for both the hub event and the read-back, so the two cannot describe one row differently
+— and an HL7 column is a backend change before it is a UI one. **What the message was is read at the moment it went
+or arrived**: the Receiver's `ReceivedNotification` always did, and the Simulator's `SentMessage` does too, because
+a stream's source can be changed once it stops and a lookup of `Messages[SourceIndex]` later would describe a send
+by a message it never sent. Both items carry **MSH-3..6** (the routing pairs, sender and receiver,
 each pipe-joined) and **MSH-10** (the control id — what an acknowledgement
 names in MSA-2, so a correlation finding is unreadable without it) and **MSH-7** (the message's own timestamp,
 distinct from the wire time beside it), extracted server-side where parsing already lives rather than re-parsed
@@ -1403,7 +1429,8 @@ column that exists is a column the settings panel offers. `FeedColumnDef.default
 be registered without being shown to someone who has never configured theirs — MSH-7 is the first to want it,
 being useful beside the wire time and noise on its own.
 
-These are SignalR payloads, so none of this touches `openapi.json`.
+The items are in `openapi.json` through the two read-back endpoints, so the renderer types both directions' rows off
+the generated contract (`SentItem`, `ReceivedItem`) rather than hand-written mirrors of a SignalR payload.
 
 ### Applying a conformance profile
 
@@ -2405,8 +2432,10 @@ that no test here drives.
   every subscription made after a failed first start, silently and for the app's lifetime. `reconnect()` restarts the
   same connection with every handler still on it.
 - **Its state is published** (`idle | connecting | connected | reconnecting | disconnected`) for the status
-  banner, and `onReconnected` tells a view the connection is back: the hub does not replay what it pushed while
-  down, so `useLiveInstanceList` re-reads its list then.
+  banner, and `onConnected` tells a view on **every** transition to connected, the first included: the hub does
+  not replay what it pushed while the connection was not up, so `useLiveInstanceList` re-reads its list,
+  `useLiveFeed` reads its feed back and `SourceLibraryPanel` re-reads the Sources list then. Every view that keeps
+  state from hub events is on that list; a new one joins it.
 
 ### First run — what an empty screen says
 

@@ -6,30 +6,33 @@ import FeedPane from '../shared/FeedPane.jsx'
 import { receiverLabel } from '../shared/transportLabels.js'
 import { useLiveFeed } from '../shared/useLiveFeed.js'
 import { RECV_FEED_BUFFER, RECV_FEED_COLUMNS } from '../settings/settingsPaths.js'
-import { RECEIVED_COLUMNS, type ReceivedItem, type ReceivedRow } from './receivedStreamColumns.js'
+import type { components } from '../api/schema'
+import { RECEIVED_COLUMNS, type ReceivedRow } from './receivedStreamColumns.js'
 
-interface ReceivedBatch {
-  receiverId: string
-  items: ReceivedItem[]
-}
+/** One receiver's messages: a `MessagesReceived` hub event, or one entry of the read-back — the same shape. */
+type ReceivedBatch = components['schemas']['ReceiverFeed']
+type Deliver = (receiverId: string, rows: ReceivedRow[]) => void
 
-// A `MessagesReceived` batch as rows of its receiver. A received row is identified by its place in the receiver's
-// capture, which is also what reading its message back asks for.
-const subscribeReceived = (
-  workspaceId: string,
-  deliver: (receiverId: string, rows: ReceivedRow[]) => void,
-) =>
-  onMessagesReceived<ReceivedBatch>(workspaceId, (p) =>
-    deliver(
-      p.receiverId,
-      p.items.map((it) => ({
-        ...it,
-        receiverId: p.receiverId,
-        _key: `${p.receiverId}-${it.index}`,
-        _t: Date.parse(it.receivedAtUtc),
-      })),
-    ),
+// A batch as rows of its receiver, whichever way it came. A received row is identified by its place in the
+// receiver's capture, which is also what reading its message back asks for — and which a pushed row and the same
+// row read back share, so the feed keeps one.
+const deliverReceived = (deliver: Deliver, p: ReceivedBatch) =>
+  deliver(
+    p.receiverId,
+    p.items.map((it) => ({
+      ...it,
+      receiverId: p.receiverId,
+      _key: `${p.receiverId}-${it.index}`,
+      _t: Date.parse(it.receivedAtUtc),
+    })),
   )
+
+const subscribeReceived = (workspaceId: string, deliver: Deliver) =>
+  onMessagesReceived<ReceivedBatch>(workspaceId, (p) => deliverReceived(deliver, p))
+
+const readReceived = async (workspaceId: string, deliver: Deliver) => {
+  for (const batch of await Api.receiverFeed(workspaceId)) deliverReceived(deliver, batch)
+}
 
 // Rows are keyed by their own receiver, so opening a message works identically in either view. Module-level, and
 // so stable, because the open handler it keys is a prop of the memoized feed.
@@ -71,6 +74,7 @@ export default function ReceivedStreamView({
     workspaceId,
     selectedId: receiverId,
     subscribe: subscribeReceived,
+    read: readReceived,
     fetchMessage: fetchReceived,
     registry: RECEIVED_COLUMNS,
     columnsPath: RECV_FEED_COLUMNS,

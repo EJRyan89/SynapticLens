@@ -214,6 +214,13 @@ export const Api = {
     (await api()).post('/api/streams/start-all', null, { params: { workspaceId } }),
   stopAllStreams: async (workspaceId: string) =>
     (await api()).post('/api/streams/stop-all', null, { params: { workspaceId } }),
+  // What each stream of the workspace has recently sent — the feed's read-back after a connection that was not up.
+  streamFeed: async (workspaceId: string) =>
+    (await api())
+      .get<JsonRes<paths['/api/streams/feed']['get']>>('/api/streams/feed', {
+        params: { workspaceId },
+      })
+      .then((r) => r.data),
   // `controlId` is the id the feed row says its send carried, so the message comes back as that send went out —
   // a stream issuing fresh control ids stores each message once but sends it under a new MSH-10 every time.
   streamMessage: async (id: string, index: number, controlId?: string) =>
@@ -248,6 +255,13 @@ export const Api = {
     (await api())
       .post<JsonRes<paths['/api/receivers/{id}/promote']['post']>>(`/api/receivers/${id}/promote`, {
         standard,
+      })
+      .then((r) => r.data),
+  // What each receiver of the workspace has recently received — `streamFeed`'s counterpart.
+  receiverFeed: async (workspaceId: string) =>
+    (await api())
+      .get<JsonRes<paths['/api/receivers/feed']['get']>>('/api/receivers/feed', {
+        params: { workspaceId },
       })
       .then((r) => r.data),
   receiverMessage: async (id: string, index: number) =>

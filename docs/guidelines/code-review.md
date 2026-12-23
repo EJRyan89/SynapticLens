@@ -426,6 +426,13 @@ to *look* for.
 
 ## Frontend
 
+- **State kept from hub events is re-read on every connect, the first included — not only on a reconnect.** The
+  hub does not replay, and the gap before the first connection is as real as a drop: an instance can send or
+  receive while the renderer is still negotiating. Every renderer test passes regardless, because a test's fake
+  connection is up before anything happens, and the feeds once stayed at zero on a slow WebSocket upgrade while
+  every check was green. A view that builds state from events reads the backend on mount and in `onConnected`
+  (`api/signalr.ts`), and merges what it reads with what is pushed by key, since the two overlap. A test of such a
+  view holds the order "the instance produces, then the hub connects" — `useLiveFeed.test.tsx` has the shape.
 - **`aria-modal="true"` is a promise to a screen reader, not a focus trap.** It tells assistive technology the
   page behind is inert and does nothing to the keyboard: Tab still walks off the last control onto that page,
   and closing still drops focus to the top. A dialog that moves focus in on open, closes on Escape and passes

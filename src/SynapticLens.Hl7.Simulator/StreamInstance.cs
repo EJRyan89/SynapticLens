@@ -153,6 +153,54 @@ public sealed class StreamInstance : IAsyncDisposable
     }
 
     /// <summary>
+    /// One send as the feed describes it: the transport's facts, the acknowledgement's findings, and what the
+    /// message was — read now, while <see cref="Messages"/> is still the set that was sent.
+    /// </summary>
+    private SentMessage Describe(SentNotification n)
+    {
+        // One lookup for everything read off the message, rather than one per field.
+        ParsedMessage? message = n.SourceIndex < Messages.Count ? Messages[n.SourceIndex] : null;
+        return new SentMessage(
+            n,
+            ReviewAck(n),
+            MsgType: message?.MsgType ?? string.Empty,
+            // The id the send actually carried when the stream issues fresh ones, since that is the id an ACK names.
+            ControlId: n.SendIdentifier ?? message?.Field(Hl7Segments.Msh, 10) ?? string.Empty,
+            // MSH-3..6 come from the message, not from the stream's connection settings, so they vary across a set.
+            Sender: Routing(message, 3, 4),
+            Receiver: Routing(message, 5, 6),
+            // Read through the accessor rather than split here, because splitting components before repetitions
+            // turns two identifiers into one wrong one.
+            PatientId: message?.Component(Hl7Segments.Pid, 3, 1) ?? string.Empty,
+            MessageTime: message is null ? null : MessageTimeOf(message));
+    }
+
+    /// <summary>
+    /// Two MSH fields joined by a pipe, as the Receiver reports its own routing pair.
+    /// </summary>
+    /// <remarks>
+    /// A pipe rather than two columns because an application and its facility are read together, and the shared
+    /// feed column expects one string.
+    /// </remarks>
+    private static string Routing(ParsedMessage? message, int appPosition, int facilityPosition)
+        => message is null
+            ? string.Empty
+            : $"{message.Field(Hl7Segments.Msh, appPosition)}|{message.Field(Hl7Segments.Msh, facilityPosition)}";
+
+    /// <summary>
+    /// The message's own MSH-7 instant, or null when it does not have one.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="ParsedMessage.StartTime"/> is not forwarded as-is: it carries
+    /// <see cref="DateTimeOffset.MinValue"/> when MSH-7 was missing or unreadable, and a feed rendering that
+    /// would show year 0001 as a timestamp. The Receiver's side makes the same distinction, for the same reason.
+    /// </remarks>
+    private static DateTimeOffset? MessageTimeOf(ParsedMessage message)
+        => message.Segment(Hl7Segments.Msh) is null || message.StartTime == DateTimeOffset.MinValue
+            ? null
+            : message.StartTime;
+
+    /// <summary>
     /// Records why this stream failed and raises <see cref="Errored"/>. The one way a failure is reported.
     /// </summary>
     /// <remarks>
@@ -404,6 +452,15 @@ public sealed class StreamInstance : IAsyncDisposable
     /// </remarks>
     public FailureReason? Failure { get; private set; }
 
+    /// <summary>
+    /// The newest sends, oldest first, each recorded before <see cref="MessageSent"/> announces it.
+    /// </summary>
+    /// <remarks>
+    /// The event is pushed to the renderer once and not replayed, so a feed that was not connected when it fired
+    /// reads this instead. The Receiver keeps the same record on <c>ReceiverEndpoint.RecentReceived</c>.
+    /// </remarks>
+    public RecentItems<SentMessage> RecentSends { get; } = new();
+
     public event Action<StreamInstance, SentMessage>? MessageSent;
     public event Action<StreamInstance>? Completed;
     public event Action<StreamInstance, Exception>? Errored;
@@ -555,7 +612,11 @@ public sealed class StreamInstance : IAsyncDisposable
                 }
             }
 
-            MessageSent?.Invoke(this, new SentMessage(n, ReviewAck(n)));
+            // Kept before it is announced, so anything that heard of this send can also read it back: a view whose
+            // connection was not yet up re-reads the record once it is, and a gap here would be a gap in its feed.
+            SentMessage sent = Describe(n);
+            RecentSends.Add(sent);
+            MessageSent?.Invoke(this, sent);
         };
         runnable.Looped += n => LoopNumber = n;
         runnable.Completed += () => { SetStatus(StreamStatus.Complete); Completed?.Invoke(this); };

@@ -19,7 +19,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 // and SignalR reaches this hub over a WebSocket, which is an HTTP/1.1 upgrade.
 builder.WebHost.ConfigureKestrel(o => o.Listen(System.Net.IPAddress.Loopback, 0, lo => lo.Protocols = HttpProtocols.Http1));
 
-builder.Services.AddSignalR();
+builder.Services.AddSignalR().AddJsonProtocol(o => WireJson.Configure(o.PayloadSerializerOptions));
 
 // OpenAPI document for the REST surface. Served at /openapi/v1.json at runtime (dev), and emitted to a
 // checked-in openapi.json at build time (see SynapticLens.Api.csproj) so the API contract is reviewable
@@ -54,15 +54,8 @@ builder.Services.AddSingleton<ApiToken>();
 // Every failure is an RFC 9457 problem body. A refusal's sentence becomes its detail; see ProblemResponses.
 builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = ProblemResponses.Customize);
 
-// Accept/emit enums as strings (Protocol, TransportRole, Framing, WorkspaceType, TimingMode, ...).
-builder.Services.ConfigureHttpJsonOptions(o =>
-{
-    o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
-    // Keep numbers as plain integers/numbers in the OpenAPI contract. The Web JSON defaults enable
-    // AllowReadingFromString, which makes the schema exporter declare numerics as ["integer","string"];
-    // Strict rejects string-encoded numbers (the client always sends real numbers) and emits clean types.
-    o.SerializerOptions.NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict;
-});
+// One set of JSON conventions for the REST surface and the hub — see WireJson for why they must agree.
+builder.Services.ConfigureHttpJsonOptions(o => WireJson.Configure(o.SerializerOptions));
 
 // The HL7 tables are resolved now rather than on the first validation, because SYNAPTICLENS_HL7_TABLES_PATH can
 // name a folder that is missing or holds an edition in part. Resolved lazily, that failure belongs to the whole

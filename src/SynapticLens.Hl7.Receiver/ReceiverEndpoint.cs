@@ -4,6 +4,7 @@ using SynapticLens.Core.Failures;
 using SynapticLens.Core.Models;
 using SynapticLens.Core.Net;
 using SynapticLens.Core.Refusals;
+using SynapticLens.Core.Streaming;
 using SynapticLens.Hl7.Core;
 using SynapticLens.Hl7.Core.Codecs;
 using SynapticLens.Hl7.Core.Models;
@@ -235,13 +236,17 @@ public sealed class ReceiverEndpoint : IAsyncDisposable
 
         string sender = $"{parsed.Field(Hl7Segments.Msh, 3)}|{parsed.Field(Hl7Segments.Msh, 4)}";
         string receiver = $"{parsed.Field(Hl7Segments.Msh, 5)}|{parsed.Field(Hl7Segments.Msh, 6)}";
-        MessageReceived?.Invoke(new ReceivedNotification(
+        ReceivedNotification received = new(
             index, parsed.MsgType, sender, DateTimeOffset.UtcNow, messageBytes.Length,
             Ack: acknowledge ? ackCode : AckCode.NoAck,
             Receiver: receiver,
             PatientId: parsed.Component(Hl7Segments.Pid, 3, 1),
             ControlId: parsed.Field(Hl7Segments.Msh, 10),
-            MessageTime: MessageTimeOf(parsed)));
+            MessageTime: MessageTimeOf(parsed));
+        // Kept before it is announced, so anything that heard of this message can also read it back: a view whose
+        // connection was not yet up re-reads the record once it is, and a gap here would be a gap in its feed.
+        RecentReceived.Add(received);
+        MessageReceived?.Invoke(received);
 
         return acknowledge ? AckBuilder.Build(parsed, ackCode) : null;
     }
@@ -419,6 +424,17 @@ public sealed class ReceiverEndpoint : IAsyncDisposable
         => _messageCount;
     public int ActiveConnections
         => _run?.Endpoint.ActiveConnections ?? 0;
+
+    /// <summary>
+    /// The newest messages received, oldest first, each recorded before <see cref="MessageReceived"/> announces it.
+    /// </summary>
+    /// <remarks>
+    /// The event is pushed to the renderer once and not replayed, so a feed that was not connected when it fired
+    /// reads this instead. Apart from <see cref="Capture"/>, which holds the parsed messages for promotion and
+    /// analysis but not what the feed shows of each — the acknowledgement sent, the wire time, the size. A stream
+    /// keeps the same record on <c>StreamInstance.RecentSends</c>.
+    /// </remarks>
+    public RecentItems<ReceivedNotification> RecentReceived { get; } = new();
 
     public event Action<ReceivedNotification>? MessageReceived;
     public event Action? StatusChanged;

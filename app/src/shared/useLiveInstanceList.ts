@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
-import { onReconnected, trackSubscriptions } from '../api/signalr.js'
+import { onConnected, trackSubscriptions } from '../api/signalr.js'
 import { reportError } from './reportError.js'
 
 /** What a workspace's `subscribe` wires its SignalR events to. */
@@ -65,9 +65,10 @@ export function useLiveInstanceList<T>(
     void refresh()
   }, [refresh])
 
-  // The hub does not replay what it pushed while the connection was down, so a row whose status changed then
-  // would stay wrong until something else moved it. Coming back is a reason to re-read.
-  useEffect(() => onReconnected(() => void refresh()), [refresh])
+  // The hub does not replay what it pushed while the connection was not up — before the first connect as much as
+  // during a drop — so a row whose status or count changed then would stay wrong until something else moved it.
+  // Every transition to connected is a reason to re-read.
+  useEffect(() => onConnected(() => void refresh()), [refresh])
 
   // An effect event, so the subscription follows the workspace and not the identity of the caller's function.
   const subscribeTo = useEffectEvent((triggers: LiveListTriggers) =>

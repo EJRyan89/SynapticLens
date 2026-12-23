@@ -108,12 +108,28 @@ describe('the live connection state', () => {
     expect(live.getLiveState()).toBe('connected')
   })
 
+  /**
+   * The hub does not replay, and that holds for the first connection as much as for a later one: a stream can send,
+   * or a receiver take a message in, while the first connection is still negotiating. So the first transition to
+   * connected is a reason to re-read like any other.
+   */
+  it('tells listeners on the first connect, not only when it comes back', async () => {
+    const live = await load()
+    const connected = vi.fn()
+    live.onConnected(connected)
+
+    await live.onMessagesSent('w1', () => {})
+    await settle()
+
+    expect(connected).toHaveBeenCalledTimes(1)
+  })
+
   it('follows the automatic reconnect, and tells listeners when it is back', async () => {
     const live = await load()
     await live.onMessagesSent('w1', () => {})
     await settle()
     const back = vi.fn()
-    live.onReconnected(back)
+    live.onConnected(back)
 
     hub.reconnecting?.()
     expect(live.getLiveState()).toBe('reconnecting')
@@ -129,7 +145,7 @@ describe('the live connection state', () => {
     await live.onMessagesSent('w1', handler)
     await settle()
     const back = vi.fn()
-    live.onReconnected(back)
+    live.onConnected(back)
 
     hub.state = 'Disconnected'
     hub.closed?.()

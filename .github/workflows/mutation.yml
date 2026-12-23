@@ -23,9 +23,11 @@ jobs:
   mutation:
     name: Mutation Testing
     runs-on: ubuntu-latest
-    # Deadlock guard, sized from the runner rather than from a workstation: on two processors this run takes
-    # well over an hour, not the few minutes a 24-core machine sees, which is why a guard taken from a
-    # workstation killed the first scheduled run a quarter of the way in. The slack over the measured duration
+    # Deadlock guard, sized from the runner rather than from a workstation: the run's length is tested mutants
+    # over the runner's processors, which is far longer here than the few minutes a 24-core machine sees, and why
+    # a guard taken from a workstation killed the first scheduled run a quarter of the way in. The processor count
+    # comes from the repository being public; on a private repository's 2-processor runner this guard no longer
+    # holds. The slack over the measured duration
     # is deliberate — this runs monthly, so the cost of slack is runner minutes on a genuine hang and the cost
     # of being tight is another month with the floor unenforced.
     #

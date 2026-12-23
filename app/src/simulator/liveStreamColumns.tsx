@@ -14,7 +14,7 @@ import type { components } from '../api/schema'
  * although the hub event is not in it: the push and the read-back are one backend type, so a field renamed there
  * fails typecheck here instead of rendering blank.
  */
-export type SentItem = components['schemas']['SentFeedItem']
+type SentItem = components['schemas']['SentFeedItem']
 
 /** A sent item enriched with its stream, a stable feed key, a parsed instant, and (aggregate) a source label. */
 export type SentRow = SentItem & {

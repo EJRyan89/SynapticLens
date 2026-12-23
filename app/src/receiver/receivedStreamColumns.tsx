@@ -13,7 +13,7 @@ import type { components } from '../api/schema'
  * `MessagesReceived` hub event or was read back by `GET /api/receivers/feed`. Typed off the contract for the reason
  * `SentItem` is.
  */
-export type ReceivedItem = components['schemas']['ReceivedFeedItem']
+type ReceivedItem = components['schemas']['ReceivedFeedItem']
 
 /** A received item enriched with its receiver, a stable feed key, a parsed instant, and (aggregate) a source label. */
 export type ReceivedRow = ReceivedItem & {

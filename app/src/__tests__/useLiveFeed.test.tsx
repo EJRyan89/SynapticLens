@@ -291,6 +291,35 @@ describe('useLiveFeed', () => {
       }
     })
 
+    it('drops a read that answers after the workspace changed', async () => {
+      const events = eventSource()
+      let answer: (() => void) | null = null
+      const read = vi.fn(
+        (_ws: string, deliver: (sourceId: string, rows: Row[]) => void) =>
+          new Promise<void>((resolve) => {
+            answer = () => {
+              deliver('old', [row('old', 'stale', 1)])
+              resolve()
+            }
+          }),
+      )
+      const props: Props = {
+        workspaceId: 'w1',
+        selectedId: 'old',
+        subscribe: events.subscribe,
+        read,
+        sourceLabels: new Map(),
+      }
+      const { result, rerender } = renderFeed(props)
+      await act(async () => {})
+      const w1Answer = answer!
+
+      rerender({ ...props, workspaceId: 'w2' })
+      await act(async () => w1Answer())
+
+      expect(result.current.pane.rows).toEqual([])
+    })
+
     it('stops re-reading once unmounted', async () => {
       const events = eventSource()
       const held = readBack()

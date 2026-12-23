@@ -168,20 +168,31 @@ export function useLiveFeed<Row extends LiveFeedRow>({
   // Effect events, so the subscription and the read-back follow the workspace and not the identity of the
   // caller's functions.
   const subscribeTo = useEffectEvent(() => subscribe(workspaceId, deliver))
-  const readBack = useEffectEvent(() => read(workspaceId, deliver))
+  const readBack = useEffectEvent((into: typeof deliver) => read(workspaceId, into))
   useEffect(() => trackSubscriptions([subscribeTo()]), [workspaceId])
 
   // **On mount and on every transition to connected, the first included.** The hub does not replay, so whatever an
   // instance produced before this view's connection came up, or while it was down, exists for this feed only in
   // what the backend holds. Mount covers a view opened after the connection is already up, which sees no
   // transition at all. A read that fails leaves the feed as it was — what is shown is still true, only short — and
-  // the next connect reads again.
+  // the next connect reads again. A read still in flight when the workspace changes or the view unmounts delivers
+  // nothing, so one workspace's answer cannot land in another's feed.
   useEffect(() => {
+    let current = true
+    const into = (sourceId: string, rows: Row[]) => {
+      if (current) deliver(sourceId, rows)
+    }
     const reRead = () =>
-      void readBack().catch((err: unknown) => reportError('reading back a live feed failed', err))
+      void readBack(into).catch((err: unknown) =>
+        reportError('reading back a live feed failed', err),
+      )
     reRead()
-    return onConnected(reRead)
-  }, [workspaceId])
+    const off = onConnected(reRead)
+    return () => {
+      current = false
+      off()
+    }
+  }, [workspaceId, deliver])
 
   useFeedPolicyTrim(bufferPolicy, policyRef, setFeeds)
 

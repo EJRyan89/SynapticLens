@@ -169,6 +169,7 @@ in the Source column. If a guarantee ever stops holding, the named test fails an
 | Over MLLP two messages arriving in a single TCP read are recovered as two separate messages, so a busy sender loses nothing. | [HL7 MLLP R1 §2 — each message is one independently delimited start-block/end-block frame](https://www.hl7.org/documentcenter/public/wg/inm/mllp_transport_specification.PDF) | `FRAME-MllpSeparatesBackToBackMessages` | FramingConformanceTests.OverMllpTwoMessagesInOneReadAreRecoveredSeparately |
 | Over MLLP a start block arriving inside an open frame discards the unfinished frame and begins a new one, so a message cut off mid-write is never delivered glued to the next. | _SynapticLens design_ | `FRAME-MllpResyncsOnStartBlock` | FramingConformanceTests.OverMllpAFrameCutShortByAStartBlockIsDroppedAndTheNextArrivesWhole |
 | Over MLLP a frame whose payload exceeds 16 MiB without an end block ends the connection rather than being buffered without limit, and bytes outside a frame are discarded as they arrive. | _SynapticLens design_ | `FRAME-MllpBoundsFrameSize` | FramingConformanceTests.OverMllpAFrameLargerThanSixteenMebibytesIsRefused<br>FramingConformanceTests.OverMllpBytesOutsideAFrameAreNeverHeld |
+| Over a TCP codec, MLLP or raw, a peer that closes the connection before its acknowledgement arrives fails the send by name (PeerClosed) rather than reading as no acknowledgement, so the stream sending it goes to Error. | _SynapticLens design_ | `FRAME-TcpPeerCloseFailsTheSend` | FramingConformanceTests.OverTcpAPeerThatClosesBeforeAcknowledgingFailsTheSendByName |
 
 ## §5.2 (SynapticLens spec area)
 
@@ -203,4 +204,4 @@ in the Source column. If a guarantee ever stops holding, the named test fails an
 
 ---
 
-_121 requirements (104 traced to an external standard, 17 internal design decisions), 278 enforcing tests._
+_122 requirements (104 traced to an external standard, 18 internal design decisions), 279 enforcing tests._

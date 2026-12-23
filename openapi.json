@@ -2838,6 +2838,7 @@
           "BindTimedOut",
           "MessageTooLarge",
           "EncryptionUnsupported",
+          "PeerClosed",
           null
         ]
       },

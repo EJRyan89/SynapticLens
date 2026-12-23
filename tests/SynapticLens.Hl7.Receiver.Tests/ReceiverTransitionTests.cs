@@ -1,4 +1,5 @@
 using NSubstitute;
+using SynapticLens.Core.Failures;
 using SynapticLens.Core.Models;
 using SynapticLens.Core.Net;
 using SynapticLens.Core.Refusals;
@@ -188,6 +189,63 @@ public class ReceiverTransitionTests
         await receiver.StopAsync();
 
         Assert.Equal(to, receiver.Status);
+    }
+
+    [Fact]
+    public async Task AClientRoleReceiverWhosePeerClosesSettlesToErrorByNameAndStartsAgain()
+    {
+        // Every codec's receive loop returns normally when the peer closes — MLLP and raw on a zero-byte read —
+        // so the first loop returning is the peer going away, and the second is a peer that stays.
+        int loops = 0;
+        IHl7Codec codec = Substitute.For<IHl7Codec>();
+        codec
+            .ReceiveLoopAsync(
+                Arg.Any<ITransportChannel>(), Arg.Any<Func<byte[], CancellationToken, Task<byte[]?>>>(),
+                Arg.Any<CancellationToken>())
+            .Returns(ci => Interlocked.Increment(ref loops) == 1
+                ? Task.CompletedTask
+                : Task.Delay(Timeout.Infinite, ci.ArgAt<CancellationToken>(2)));
+        Transports transports = new();
+        await using ReceiverEndpoint receiver = new(
+            "r1", Guid.NewGuid(), new ReceiverOptions { Transport = Dial }, transports.Create, _ => codec);
+
+        await receiver.StartAsync();
+        await Wait.Until(() => receiver.Status == ReceiverStatus.Error);
+
+        Assert.False(receiver.IsLive);
+        FailureReason failure = Assert.IsType<FailureReason>(receiver.Failure);
+        Assert.Equal("PeerClosed", failure.Kind);
+        Assert.Equal(new Dictionary<string, string> { ["remote"] = "in-memory" }, failure.Params);
+
+        // The failed run gave up its claim, so a start dials afresh rather than finding the receiver still owned.
+        await receiver.StartAsync();
+        await Wait.Until(() => receiver.Status == ReceiverStatus.Connected);
+
+        Assert.Equal(2, transports.Built);
+        Assert.Null(receiver.Failure);
+    }
+
+    [Fact]
+    public async Task AReceiveLoopEndedByAStopSettlesToStoppedNotToAPeerClose()
+    {
+        // A stop disposes the socket, and a codec reading it may then return normally rather than throw — the same
+        // return a peer close makes. The stop is the newer fact, so it must not read as the peer going away.
+        IHl7Codec codec = Substitute.For<IHl7Codec>();
+        codec
+            .ReceiveLoopAsync(
+                Arg.Any<ITransportChannel>(), Arg.Any<Func<byte[], CancellationToken, Task<byte[]?>>>(),
+                Arg.Any<CancellationToken>())
+            .Returns(ci => Task.Delay(Timeout.Infinite, ci.ArgAt<CancellationToken>(2))
+                .ContinueWith(static _ => { }, TaskScheduler.Default));
+        await using ReceiverEndpoint receiver = new(
+            "r1", Guid.NewGuid(), new ReceiverOptions { Transport = Dial }, new Transports().Create, _ => codec);
+        await receiver.StartAsync();
+        await Wait.Until(() => receiver.Status == ReceiverStatus.Connected);
+
+        await receiver.StopAsync();
+
+        Assert.Equal(ReceiverStatus.Stopped, receiver.Status);
+        Assert.Null(receiver.Failure);
     }
 
     [Fact]

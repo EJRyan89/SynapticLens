@@ -22,6 +22,11 @@ public interface IHl7Codec
     /// De-frames inbound messages from <paramref name="channel"/>, invoking <paramref name="onMessage"/>
     /// per message; any bytes it returns (an ACK) are sent back over the same channel.
     /// </summary>
+    /// <remarks>
+    /// Returns normally when the peer closes the connection. That is the end of one connection, not a failure of
+    /// the codec: a listener goes on accepting others, while a Client-role receiver, which had only this one,
+    /// reports <c>PeerClosed</c>.
+    /// </remarks>
     Task ReceiveLoopAsync(ITransportChannel channel, Func<byte[], CancellationToken, Task<byte[]?>> onMessage, CancellationToken ct = default);
 
     #endregion

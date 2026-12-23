@@ -1075,6 +1075,14 @@ egress `SendAsync(channel, payload)` → `SendResult{Code, ResponseBytes}`, and
 ingress `ReceiveLoopAsync(channel, onMessage)` where `onMessage` returns the ACK bytes to send back
 (or `null` to suppress the ACK). Pick a codec with `Hl7Codecs.For(transportOptions)`.
 
+**A peer's close ends one connection, and who notices it depends on the direction.** Ingress `ReceiveLoopAsync`
+returns normally when the peer closes. A listener goes on accepting other peers; a Client-role Receiver, whose
+dial was its only connection, goes to Error with `PeerClosed` (with `remote`) and gives up the endpoint, so a
+start dials again. Over TCP, egress reads the close where it waits for the acknowledgement and fails the send
+with the same `PeerClosed` (§5.1, §5.2), so the stream goes to Error rather than counting a message as sent to a
+peer that is gone. A sender reads the socket only while it waits for an ACK, so a close during a gap between
+messages, or while the stream is paused, is found at the next send.
+
 ### 5.1 MLLP (`MllpCodec`) — TCP, stream-framed
 - **Framing:** start block `0x0B`, payload, end block `0x1C 0x0D`.
 - **Ingress reassembly:** `MllpFrameReader` reads the stream a byte at a time across reads, so a message split
@@ -1089,8 +1097,9 @@ ingress `ReceiveLoopAsync(channel, onMessage)` where `onMessage` returns the ACK
   a long waveform. A payload that passes it without an end block throws `InvalidDataException`, which ends the
   connection — in the Server role that peer is dropped, in the Client role the Receiver goes to Error with the
   reason. On egress an oversized reply reads as `NoAck`.
-- **Egress ACK:** after sending, reads until one complete frame arrives → `AckParser`. Peer close (0 bytes) →
-  `NoAck`. **ACK read timeout = `AckTimeoutMs`, default 10 000 ms** → `NoAck`.
+- **Egress ACK:** after sending, reads until one complete frame arrives → `AckParser`. **Peer close (0 bytes),
+  before the reply or part-way through it → the send fails with `PeerClosed`**, never `NoAck`: the message may
+  never have been read. **ACK read timeout = `AckTimeoutMs`, default 10 000 ms** → `NoAck`.
 - ACKs are themselves MLLP-framed on the way back.
 
 ### 5.2 Raw (`RawCodec`) — TCP, unframed
@@ -1098,11 +1107,13 @@ ingress `ReceiveLoopAsync(channel, onMessage)` where `onMessage` returns the ACK
 - Egress treats the **next inbound chunk** as the ACK; ingress treats **each inbound chunk** as one message.
   This relies on the peer's write boundaries and is a best-effort convenience for systems that don't frame —
   not reliable for messages that span TCP segments. ACK timeout = `AckTimeoutMs`, default 10 000 ms → `NoAck`.
+  Peer close (0 bytes) before the reply → the send fails with `PeerClosed`, as over MLLP.
 
 ### 5.3 Datagram (`DatagramCodec`) — UDP
 - **One datagram = one message** (no stream framing).
 - **Egress ACK is best-effort:** waits up to `AckTimeoutMs` (**default 500 ms**) for a reply datagram; no reply
-  (timeout or 0 bytes) → `NoAck`. UDP gives no delivery guarantee.
+  (timeout or 0 bytes) → `NoAck`. UDP gives no delivery guarantee, and has no connection to close, so a
+  zero-byte read is not `PeerClosed` here.
 - **Ingress** replies with an ACK datagram only when `SendAcks` (default **true**) and `onMessage` returned bytes.
 
 ### 5.4 HTTP (`HttpCodec`)
@@ -1605,8 +1616,10 @@ generator's internals — is what these rules pin.
   listener host that names no local address (`HostNotBindable`, with `host`), a UDP endpoint configured as encrypted
   (`EncryptionUnsupported`, with `protocol`; §5.6), an encrypted TCP or HTTP listener with
   no certificate to present (`ServerCertificateUnavailable`, which fails the start rather than binding), a bind
-  that outlasts its timeout (`BindTimedOut`, with `seconds`) and an HTTP body over the 16 MiB bound
-  (`MessageTooLarge`, with `maxBytes`; §5.4) are named. **Text the operating system supplies — a
+  that outlasts its timeout (`BindTimedOut`, with `seconds`), an HTTP body over the 16 MiB bound
+  (`MessageTooLarge`, with `maxBytes`; §5.4) and a peer that closes the connection while it is still needed
+  (`PeerClosed`, with `remote`; §5) are named. **A stream run out of process carries the sentence without the
+  name**: the worker relays a failure's text alone, so its row shows the English `detail`. **Text the operating system supplies — a
   refused connection, an address in use — has a null `kind`**, because it is already in the reader's language; so
   does a fault's own text. `StreamFailureDetailTests`, `ReceiverFailureReasonTests` and
   `FailureReasonOverTheWireTests` pin it, and `TransportTests` pins the kind each transport raises.

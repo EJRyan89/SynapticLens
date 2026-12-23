@@ -541,6 +541,7 @@ the Api, which owns workspaces: an instance there would be listed by no tab and 
 | Resume | Paused → Running | Running | everything else (`StreamNotRunning`) |
 | Stop | live, or a start still binding or dialling → Stopped | Idle or Scheduled with no start in flight, Stopped, Complete, Error | — |
 | Start All | each stream as Start | live streams | the whole request, before any stream starts, when one at rest would be refused |
+| *Peer closes* | Running → Error (`PeerClosed` over TCP, the operating system's text otherwise) at the next send; Paused waits for Resume | — | — |
 
 **Receiver:**
 
@@ -550,8 +551,23 @@ the Api, which owns workspaces: an instance there would be listed by no tab and 
 | Start | Idle, Stopped, Error → Listening in Server role, Connected in Client role, or Error when the bind fails | live | — |
 | Stop | live, Error, or a start still binding or dialling → Stopped | Idle with no start in flight, Stopped | — |
 | Start All | each receiver as Start | live receivers | — |
+| *Peer closes* | Connected → Error (`PeerClosed`), giving up the start's claim so Start dials again | Listening: the listener goes on accepting | — |
+
+**A peer closing is the one row that is an event rather than an action**, and it ends in Error on both sides
+rather than Stopped. Stopped means the operator stopped the instance, and the two directions name one event the
+same way. Error is also what a receiver's start already knows how to leave: the failed run gives up its claim,
+and the next start lets its endpoint go. A Client-role receiver's dial is its only connection, so its receive
+loop returning — which is what every codec's loop does when the peer closes — means the receiver is no longer
+connected. A Server-role receiver only loses that one peer.
 
 **Where the two differ, and why each difference is direction-specific:**
+
+- **A receiver learns of a peer's close at once, and a stream at its next send.** A receiver is always reading,
+  so the close arrives as the end of its loop. A stream reads only while it waits for an acknowledgement, which is
+  where the TCP codecs turn a zero-byte read into `PeerClosed` rather than `NoAck` — `NoAck` would count a
+  message as sent to a peer that is gone, and leave the stream Running, or Complete after its last message. A
+  close in a gap between messages, or while the stream is paused, is found by the next send, because reading the
+  socket in between would contend with the read that owns the acknowledgement.
 
 - **Schedule, source, pause and resume are the Simulator's alone.** They are replay: a receiver has no schedule to
   hold, no set to send, and no timeline to pause. Listening refuses a pause for the same reason — a Server-role
@@ -2717,7 +2733,7 @@ each defence in the packaged app, and planting each one's absence was how its te
 | Test class | What it covers |
 |---|---|
 | `ReceiverTests` | End-to-end loopback per protocol (TCP server+client roles, UDP, HTTP): a simulator-side codec sends N messages → endpoint parses, ACKs (sender sees `AA`), routes to sinks; partial-read reassembly (TCP); multiple receivers in parallel on distinct ports, each independent; `startAll`/`stopAll`; duplicate server port → `error`; reconfigure while stopped, and refused while listening |
-| `ReceiverTransitionTests` | The Receiver's §4a transition table, one `[Theory]` per action over every status — change connection, start, stop — reached through substitute endpoints: a live receiver refuses a new connection with `ReceiverNotStopped` and its status, Error takes one; a start from Error lets the failed run's endpoint go and listens, and a start of a live receiver opens nothing. Start All restarts Error and Stopped receivers and leaves a listening one bound once; start and reconfigure refuse an unknown id, stop and remove do not |
+| `ReceiverTransitionTests` | The Receiver's §4a transition table, one `[Theory]` per action over every status — change connection, start, stop — reached through substitute endpoints: a live receiver refuses a new connection with `ReceiverNotStopped` and its status, Error takes one; a start from Error lets the failed run's endpoint go and listens, and a start of a live receiver opens nothing. A Client-role receiver whose receive loop returns — its peer closed — settles to Error named `PeerClosed` and dials again on Start, while a loop ended by a stop settles to Stopped. Start All restarts Error and Stopped receivers and leaves a listening one bound once; start and reconfigure refuse an unknown id, stop and remove do not |
 | `ReceiverStopDuringStartTests` | What a stop reports when it overlaps a start that has not finished binding — `Stopped` rather than `Error`, on a first start as well as a restart, and whether the bind is still pending or completes as the stop lands. A never-started receiver stays `Idle`, and a bind that faults is still an `Error`. A bind that outlasts its timeout is an `Error` too — the Simulator's side of that pair asserts the same thing, because the edit that would break it would look right on either. A second start does nothing, whether it lands inside the factory building the first's endpoint or, from `Error`, while the first awaits its bind; a factory that throws gives the claim back; and a start landing while a failed receiver is stopped keeps its run. Needs a bind it can hold open, so the endpoint is a substitute: real sockets bind too fast to interrupt, and `InMemoryTransport` publishes its port synchronously |
 | `FileSinkTests` | Over `MockFileSystem`: `RawMllp` round-trips through the framer; newline-delimited capture contains every message; a capture that cannot be opened, or whose write fails, latches `Failed`, throws once, releases the file and opens nothing again. No test covers surviving a crash |
 | `ReceiverCaptureTests` | The capture state through a running receiver: `Off` with no file, `Writing`, `Full` while reception goes on, and a capture into an unusable folder that raises exactly one `StatusChanged` over many messages, latches `Failed` with a reason, and acknowledges every message |

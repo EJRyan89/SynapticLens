@@ -150,6 +150,27 @@ public class FramingConformanceTests
         Assert.Equal(Message, Encoding.UTF8.GetString(sent)); // byte-for-byte, no markers
     }
 
+    [Theory]
+    [Requirement(ConformanceRequirements.FramingTcpPeerCloseFailsTheSend)]
+    [InlineData("mllp", false)]
+    [InlineData("mllp", true)]
+    [InlineData("raw", false)]
+    public async Task OverTcpAPeerThatClosesBeforeAcknowledgingFailsTheSendByName(string framing, bool partOfAReply)
+    {
+        // A zero-byte read over TCP is the peer's close, and so is a close cut into the middle of an MLLP reply.
+        // Either reading as NoAck would report a message as sent to a peer that is gone, and leave the stream
+        // running until a later write failed.
+        IHl7Codec codec = framing == "mllp" ? new MllpCodec() : new RawCodec();
+        byte[] cutOff = [StartBlock, .. Encoding.UTF8.GetBytes("MSH|")];
+        WireChannel channel = partOfAReply ? new(cutOff) : new();
+
+        TransportFailureException failure = await Assert.ThrowsAsync<TransportFailureException>(
+            () => codec.SendAsync(channel, Encoding.UTF8.GetBytes(Message)));
+
+        Assert.Equal("PeerClosed", failure.Kind);
+        Assert.Equal("in-memory", failure.Parameters["remote"]);
+    }
+
     [Fact]
     [Requirement(ConformanceRequirements.FramingDatagramIsOneMessagePerPacket)]
     public async Task OverUdpEachDatagramCarriesExactlyOneWholeMessage()

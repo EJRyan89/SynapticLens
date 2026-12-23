@@ -231,6 +231,24 @@ public class StreamFailureDetailTests
     }
 
     [Fact]
+    public async Task APeerThatClosesBeforeAcknowledgingEndsTheStreamInErrorByName()
+    {
+        // The Receiver's peer close, from the sending side: the real codec reads the close where it waits for the
+        // ACK. Read as NoAck instead, this one-message stream would report its message sent and end Complete.
+        (StreamManager manager, string streamId) = Seeded(Client(), _ => Connects(), _ => new MllpCodec());
+        await using StreamManager owned = manager;
+
+        await manager.StartAsync(streamId).WaitAsync(TimeSpan.FromSeconds(10));
+        await Wait.Until(() => Described(manager, streamId).Status is StreamStatus.Error or StreamStatus.Complete, 10_000);
+
+        StreamDescriptor described = Described(manager, streamId);
+        Assert.Equal(StreamStatus.Error, described.Status);
+        FailureReason failure = Assert.IsType<FailureReason>(described.Failure);
+        Assert.Equal("PeerClosed", failure.Kind);
+        Assert.Equal(new Dictionary<string, string> { ["remote"] = "in-memory" }, failure.Params);
+    }
+
+    [Fact]
     public async Task EachFailureIsStillReportedExactlyOnce()
     {
         // Recording the reason routes every report through the instance; the event must not fire twice for it.

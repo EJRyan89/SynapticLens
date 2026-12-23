@@ -43,6 +43,18 @@ public class DatagramCodecTests
     }
 
     [Fact]
+    public async Task SendThatReadsNothingBackIsNoAckBecauseUdpHasNoClose()
+    {
+        // Unlike the TCP codecs, a zero-byte read here is an empty datagram or a channel that has stopped, not a
+        // peer closing — UDP has no connection to close — so it stays best-effort.
+        ScriptedChannel ch = new();
+
+        SendResult result = await new DatagramCodec().SendAsync(ch, CodecTestHelpers.Bytes("MSG"));
+
+        Assert.Equal(AckCode.NoAck, result.Code);
+    }
+
+    [Fact]
     public async Task ReceiveLoopSendsAckWhenSendAcksEnabled()
     {
         ScriptedChannel ch = new(CodecTestHelpers.Bytes("MSG"));

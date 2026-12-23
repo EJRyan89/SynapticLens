@@ -36,9 +36,16 @@ internal static class UnframedExchange
     /// <param name="payload">The bytes to send.</param>
     /// <param name="bufferBytes">Size of the read buffer — one chunk is one message, so this bounds a message.</param>
     /// <param name="ackTimeoutMs">How long to wait for the reply before reporting <see cref="SendResult.NoAck"/>.</param>
+    /// <param name="emptyReadIsClose">
+    /// Whether a zero-byte read is the peer closing the connection, which fails the send as
+    /// <see cref="TransportFailureKinds.PeerClosed"/>. True over TCP, where it is exactly that. False over UDP, which
+    /// has no connection to close: there it is an empty datagram or a channel that has stopped, and reads as
+    /// <see cref="SendResult.NoAck"/>.
+    /// </param>
     /// <param name="ct">Cancellation for the whole exchange.</param>
     internal static async Task<SendResult> SendAndAwaitAckAsync(
-        ITransportChannel channel, byte[] payload, int bufferBytes, int ackTimeoutMs, CancellationToken ct)
+        ITransportChannel channel, byte[] payload, int bufferBytes, int ackTimeoutMs, bool emptyReadIsClose,
+        CancellationToken ct)
     {
         await channel.SendAsync(payload, ct).ConfigureAwait(false);
         using CancellationTokenSource timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -49,7 +56,7 @@ internal static class UnframedExchange
             int n = await channel.ReceiveAsync(temp, timeoutCts.Token).ConfigureAwait(false);
             if (n == 0)
             {
-                return SendResult.NoAck;
+                return emptyReadIsClose ? throw TransportFailures.PeerClosed(channel.RemoteDescription) : SendResult.NoAck;
             }
 
             byte[] response = temp[..n];

@@ -61,5 +61,12 @@ public static class TransportFailureKinds
     /// </summary>
     public const string EncryptionUnsupported = "EncryptionUnsupported";
 
+    /// <summary>
+    /// The peer at the other end of a connection closed it while this side still needed it: a Client-role
+    /// receiver's only connection, or a sender's while it waited for an acknowledgement. Parameters:
+    /// <c>remote</c>.
+    /// </summary>
+    public const string PeerClosed = "PeerClosed";
+
     #endregion
 }

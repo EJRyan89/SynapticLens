@@ -7,7 +7,12 @@ namespace SynapticLens.Core.Net;
 /// The named failures the transports raise, each built in one place so a kind, its parameters and its English
 /// sentence cannot drift apart between the three transports that raise the same one.
 /// </summary>
-internal static class TransportFailures
+/// <remarks>
+/// Public for <see cref="PeerClosed"/> alone: a peer's close is seen by whoever reads the connection — a codec
+/// waiting for an acknowledgement, a receiver whose receive loop has returned — and those live above Core.
+/// Everything else is raised by a transport and stays internal.
+/// </remarks>
+public static class TransportFailures
 {
     #region Non-Public Data Members
 
@@ -111,6 +116,16 @@ internal static class TransportFailures
     #endregion
 
     #region Public Interface
+
+    /// <summary>
+    /// The peer at <paramref name="remote"/> closed the connection while this side still needed it.
+    /// </summary>
+    /// <param name="remote">The channel's description of its peer, as <c>ITransportChannel.RemoteDescription</c> gives it.</param>
+    public static TransportFailureException PeerClosed(string remote)
+        => new(
+            TransportFailureKinds.PeerClosed,
+            $"{remote} closed the connection.",
+            new Dictionary<string, string> { ["remote"] = remote });
 
     #endregion
 }

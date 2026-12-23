@@ -255,4 +255,9 @@ public enum FailureKind
     /// <c>protocol</c>.
     /// </summary>
     EncryptionUnsupported,
+
+    /// <summary>
+    /// The peer closed the connection while this side still needed it. Parameters: <c>remote</c>.
+    /// </summary>
+    PeerClosed,
 }

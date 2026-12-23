@@ -81,6 +81,7 @@
     "BindTimedOut": "The listener did not start within {{seconds}} seconds.",
     "MessageTooLarge": "Refused a message larger than {{maxBytes}} bytes.",
     "EncryptionUnsupported": "{{protocol}} cannot be encrypted. Turn encryption off, or use TCP (TLS) or HTTP (HTTPS).",
+    "PeerClosed": "{{remote}} closed the connection. Start again to reconnect.",
     "backendUnreachable": "The SynapticLens service is not answering."
   },
   "checked_one": "{{count}} message checked",

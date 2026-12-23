@@ -37,6 +37,7 @@ const PARAMS: Partial<Record<FailureKind, Record<string, string>>> = {
   BindTimedOut: { seconds: '30' },
   MessageTooLarge: { maxBytes: '16777216' },
   EncryptionUnsupported: { protocol: 'UDP' },
+  PeerClosed: { remote: '10.0.0.5:2575' },
 }
 
 const failureFrom = (kind: string, params?: Record<string, string>, detail?: string) => ({

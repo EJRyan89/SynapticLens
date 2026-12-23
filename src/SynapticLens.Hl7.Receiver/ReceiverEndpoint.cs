@@ -151,13 +151,35 @@ public sealed class ReceiverEndpoint : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Dials, reports Connected, and receives until the run ends or the peer closes.
+    /// </summary>
+    /// <remarks>
+    /// A codec's receive loop returns normally when the peer closes, so the return is the event: a dial has one
+    /// connection, and with it gone the receiver is not connected. It settles to Error named
+    /// <see cref="TransportFailureKinds.PeerClosed"/> rather than Stopped, because Stopped says the operator stopped
+    /// it, and because a Client-role stream whose peer goes away fails the same way. Error is also what gives up
+    /// the start's claim, so a start dials again rather than finding the receiver still owned. A loop that returns
+    /// because a stop ended the run declines in <see cref="SetUnlessStopped"/>, as every report from a stopped run
+    /// does.
+    /// </remarks>
     private async Task RunClientAsync(Run run, IHl7Codec codec)
     {
         try
         {
-            await using ITransportChannel ch = await run.Endpoint.OpenAsync(run.Token).ConfigureAwait(false);
-            SetUnlessStopped(run, ReceiverStatus.Connected, null);
-            await codec.ReceiveLoopAsync(ch, HandleAsync, run.Token).ConfigureAwait(false);
+            string remote;
+            await using (ITransportChannel ch = await run.Endpoint.OpenAsync(run.Token).ConfigureAwait(false))
+            {
+                SetUnlessStopped(run, ReceiverStatus.Connected, null);
+                await codec.ReceiveLoopAsync(ch, HandleAsync, run.Token).ConfigureAwait(false);
+                remote = ch.RemoteDescription;
+            }
+
+            // A loop ended by the run's own cancellation is not the peer's doing, however it returned.
+            if (!run.Token.IsCancellationRequested)
+            {
+                SetUnlessStopped(run, ReceiverStatus.Error, FailureReason.Of(TransportFailures.PeerClosed(remote)));
+            }
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)

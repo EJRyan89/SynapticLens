@@ -82,6 +82,7 @@ const TRANSLATED: Record<FailureKind, boolean> = {
   BindTimedOut: true,
   MessageTooLarge: true,
   EncryptionUnsupported: true,
+  PeerClosed: true,
 }
 
 /** The kinds this app composes its own sentence for, for a test to range over. */
@@ -133,7 +134,7 @@ function useCatalogueSentence() {
   // i18n-keys: failures.LibraryDirNotFound failures.LibraryFileNameRequired
   // i18n-keys: failures.ConnectFailed failures.HostRequired failures.HostNotBindable
   // i18n-keys: failures.ServerCertificateUnavailable failures.BindTimedOut failures.MessageTooLarge
-  // i18n-keys: failures.EncryptionUnsupported
+  // i18n-keys: failures.EncryptionUnsupported failures.PeerClosed
   return useCallback(
     (failure: NamedFailure | null): string | null =>
       failure && TRANSLATED[failure.kind] ? t(`failures.${failure.kind}`, failure.params) : null,

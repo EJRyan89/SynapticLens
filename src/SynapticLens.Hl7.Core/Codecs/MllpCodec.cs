@@ -32,7 +32,10 @@ public sealed class MllpCodec : IHl7Codec
                 int n = await channel.ReceiveAsync(temp, timeoutCts.Token).ConfigureAwait(false);
                 if (n == 0)
                 {
-                    return null;
+                    // The peer closed, before its acknowledgement or part-way through it. Not NoAck: that would
+                    // report the message sent to a peer that is gone, and leave the stream running until a later
+                    // write happened to fail.
+                    throw TransportFailures.PeerClosed(channel.RemoteDescription);
                 }
 
                 reader.Append(temp.AsSpan(0, n));

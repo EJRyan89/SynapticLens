@@ -26,14 +26,15 @@ jobs:
     # Deadlock guard, sized from the runner rather than from a workstation: the run's length is tested mutants
     # over the runner's processors, which is far longer here than the few minutes a 24-core machine sees, and why
     # a guard taken from a workstation killed the first scheduled run a quarter of the way in. The processor count
-    # comes from the repository being public; on a private repository's 2-processor runner this guard no longer
-    # holds. The slack over the measured duration
-    # is deliberate — this runs monthly, so the cost of slack is runner minutes on a genuine hang and the cost
-    # of being tight is another month with the floor unenforced.
+    # comes from the repository being public. A private repository's 2-processor runner fits the same work inside
+    # this guard with almost no slack, so a move back to private hosting reopens the budget.
     #
-    # The duration, the score, the mutant counts and the date they were taken are in docs/reference/design.md,
-    # which is their one home — an undated copy of a measurement here is the trap that file already records
-    # against ci.yml, and nothing re-measures a comment.
+    # The slack over the measured duration is deliberate: this runs monthly, so the cost of slack is runner
+    # minutes on a genuine hang, and the cost of being tight is another month with the floor unenforced.
+    #
+    # The score, the mutant counts and the date they were taken are in docs/reference/design.md, and the
+    # measured duration is in the decision record it points to. Those are their homes: an undated copy of a
+    # measurement here is the trap that file already records against ci.yml, and nothing re-measures a comment.
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

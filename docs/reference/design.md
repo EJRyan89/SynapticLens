@@ -2891,9 +2891,9 @@ whole-codebase count on the tree the runner last measured (2026-12-23), and name
 reports the count as a finding instead, because a branch touching an awkward method is not a defect in that
 branch.
 
-**The ceiling is the last measured count, not the lowest one ever reached, and that holds only because the rise
-is on record as work.** The count went from 226 to 263 while no whole-codebase run finished, so nothing could
-name the change that raised it. By file it reads `IheMessageProfiles` 43, `ProfileConformanceRules` 41,
+**The ceiling is the last measured count, not the lowest one ever reached.** A rise that no finished run can
+attribute to a change is pinned at the measured figure and put on record as work, rather than held at a figure
+the tree no longer meets. By file it reads `IheMessageProfiles` 43, `ProfileConformanceRules` 41,
 `Hl7Validator` 30, `BaseStandardRules` 23, `Hl7Standard` 23 and `Hl7Parser` 21 (2026-12-23), and two methods are
 graded by nothing at all: `ProfileConformanceRules.ValidateByName` and `Hl7Standard.TargetWarnings`. Pinning the
 ceiling at the measured count keeps it doing its one job, which is catching the *next* method to go dark. Holding

@@ -2886,10 +2886,22 @@ Restructuring those two files' guard clauses to the shapes `coding-guidelines.md
 **189**, those two files to 15 and 4, and every one of the four dark methods back into the score —
 `ValidateParts` grading 27 mutants where it graded none. What remains sits mostly in
 `ProfileConformanceRules` (41), `IheMessageProfiles` (36), `Hl7Validator` (27), `Hl7Standard` (23) and
-`Hl7Parser` (22). `Invoke-Mutation` fails the whole-codebase run above a ceiling of **226** — the whole-codebase count on that
-tree — and names the worst files;
-the diff run reports the count as a finding instead, because a branch touching an awkward method is not a
-defect in that branch. **A ceiling rather than zero** — the remainder are constructs no mutant of which can
+`Hl7Parser` (22). `Invoke-Mutation` fails the whole-codebase run above a ceiling of **263**, which is the
+whole-codebase count on the tree the runner last measured (2026-12-23), and names the worst files. The diff run
+reports the count as a finding instead, because a branch touching an awkward method is not a defect in that
+branch.
+
+**The ceiling is the last measured count, not the lowest one ever reached.** A rise that no finished run can
+attribute to a change is pinned at the measured figure and put on record as work, rather than held at a figure
+the tree no longer meets. By file it reads `IheMessageProfiles` 43, `ProfileConformanceRules` 41,
+`Hl7Validator` 30, `BaseStandardRules` 23, `Hl7Standard` 23 and `Hl7Parser` 21 (2026-12-23), and two methods are
+graded by nothing at all: `ProfileConformanceRules.ValidateByName` and `Hl7Standard.TargetWarnings`. Pinning the
+ceiling at the measured count keeps it doing its one job, which is catching the *next* method to go dark. Holding
+it at 226 would leave the monthly run red on a rise it can no longer attribute, and a gate that is always red
+teaches everyone to read red as normal. **Lower it with the restructure that removes them**, and never raise it
+again without the same written reason.
+
+**A ceiling rather than zero** — the remainder are constructs no mutant of which can
 type-check, such as a target-typed conditional or a method group inside a LINQ call, and contorting the source
 to please the tool buys nothing.
 
@@ -2949,23 +2961,24 @@ diminishing returns past c=4. The cap of 12 is where the measurements stop, and 
 appeared. It is computed rather than fixed because no constant suits both machines: one sized for the runner
 would halve a workstation, and one sized for the workstation would oversubscribe the runner.
 
-**That curve does not predict the CI gain, and it would be easy to think it does.** A standard GitHub Linux
-runner reports **2** processors — Stryker's log there says *"a concurrency of 2 which is more than recommended
-1"*, and recommended is `ProcessorCount / 2` — so the transition CI actually makes is **1→2**, which the curve
-above never covers. It is also the least transferable one: two test hosts on a 24-core machine get a core each,
-while on a 2-core runner they contend with each other and with the OS, so the local ratio is an upper bound
-rather than an estimate. **More cores would come from a self-hosted runner, and the runners stay hosted**: the
+**That curve does not predict the CI gain, and it would be easy to think it does.** The standard GitHub Linux
+runner this public repository gets reports **4** processors — Stryker's log there says *"a concurrency of 4 which
+is more than recommended 2"*, and recommended is `ProcessorCount / 2` — so the transition CI actually makes is
+**2→4**, on a machine with no core to spare. A private repository's runner has 2, and makes **1→2**. Neither is
+transferable from the curve: four test hosts on a 24-core machine get a core each, while on the runner they
+contend with each other and with the OS, so the local ratio is an upper bound rather than an estimate. **More cores would come from a self-hosted runner, and the runners stay hosted**: the
 saving is not worth owning a machine that gates every merge.
 
-**On the runner, using both processors buys roughly 18% per mutant over the old default** (2026-09-04) — not the
+**On a 2-processor runner, using both buys roughly 18% per mutant over the old default** (2026-09-04) — not the
 1.7x the local c=2→c=4 step might suggest, and worth knowing before anyone reaches for a bigger knob. Treat it as an estimate
 rather than a controlled result: the two runs cover different mutant sets, and a diff's mutants need not cost
 what the codebase's average one does.
 
 **Raising it does distort the score slightly, and by how much is now bounded**: Stryker counts a timeout as a
 kill, so contention inflates the number rather than merely slowing it. Locally, with cores to spare, timeouts
-were 0 at c=2, 4 and 8 (1 at c=12). A saturated runner produced **10 of 1486** — real, so the effect exists, and
-small: at most 0.67 points if every one of them would otherwise have survived. That does not account for CI
+were 0 at c=2, 4 and 8 (1 at c=12). A saturated runner produced **10 of 1486** on 2 processors (2026-09-04) and
+**12 of 1973** on 4 (2026-12-23) — real, so the effect exists, and small: at most 0.67 and 0.61 points if every
+one of them would otherwise have survived. That does not account for CI
 scoring 78.74 against a local band of 74.42-75.35; the mutant sets differ, and the gap is the larger part of
 that difference rather than the timeouts.
 
@@ -2975,9 +2988,18 @@ machine would oversubscribe the runner sixfold.
 
 #### The monthly run's budget is sized from the runner, and a failed scheduled run reports itself
 
-`mutation.yml`'s `timeout-minutes` is **120**, sized well above a whole-codebase run on the runner, which on
-**2026-09-04** scored **78.74** over **1486 tested** mutants (2261 created, 775 skipped) on 2 processors — 1201
-killed, 275 survived, **10 timeouts** — the first time the floor had been enforced on a runner at all.
+`mutation.yml`'s `timeout-minutes` is **120**. The guard is sized from a whole-codebase run measured on the
+runner the job actually gets, and that measurement, with its date and the levers weighed against it, is in
+[ADR 0001](../adr/0001-size-the-monthly-mutation-guard-from-the-public-runner.md). The reading it records:
+**2026-12-23**, **87.33** over **1973 tested** mutants (2656 created, 683 skipped) on 4 processors, with 1739
+killed, 222 survived and **12 timeouts**.
+
+**What the run's length scales with is tested mutants divided by the runner's processors**, and the runner's
+processors are set by the repository's visibility, not by this workflow. GitHub's standard Linux runner has 4
+for a public repository and 2 for a private one. `check.ps1` sets Stryker's concurrency to all of them, so the
+public runner roughly halves the time per mutant with no change here. That is the lever that makes the run fit:
+the same mutant set on the 2-processor runner does not fit 120 with any useful slack. **A move back to private
+hosting reopens the budget**, and the ADR says by how much.
 
 **Sizing this guard from local runs is the mistake to avoid, and it fails in the direction that says nothing.**
 A 24-core machine at concurrency 12 finishes the same work many times faster, so a budget taken there kills
@@ -2985,15 +3007,19 @@ the run on a runner mid-flight: no score, no report, no artifact, and a log whos
 canceled*, which names neither the cause nor the fix. The floor then goes another month unenforced with nothing
 red to show for it.
 
-**The 120 is the measurement plus headroom, not a round number.** 1.6x over a 74-minute run is deliberate slack
-for a job that runs monthly: the cost of slack is runner minutes on a genuine hang twelve times a year, and the
-cost of being tight is another month with the floor unenforced and a log that explains nothing. Tighten it only
-against several readings, never against this one.
+**The 120 is the measurement plus headroom, not a round number.** It is more than twice the measured job, which is
+deliberate slack for a job that runs monthly. The cost of slack is runner minutes on a genuine hang twelve times a
+year, and the cost of being tight is another month with the floor unenforced and a log that explains nothing.
+**The headroom is spent by mutant growth, not by the calendar**, so a rising "will be tested" count in the run's
+log is the signal to re-measure. Tighten the guard only against several readings, never against one.
 
-Two cheaper-looking shapes for the same problem, neither taken:
+Three other shapes for the same problem, none taken:
 
-- **A larger runner** roughly halves wall time and is the right lever if 120 turns out not to hold. It is a
-  purchase, where the timeout is free, so it is the second move rather than the first.
+- **A larger runner** is a purchase, and the public runner already supplies the cores it would buy. It stays the
+  next lever if mutant growth outruns the guard.
+- **Fewer mutants** (a lower mutation level, the string mutator excluded, or fewer test projects) buys time by
+  testing less. The first two are already measured and rejected, and the third drops the suites that kill the
+  mutants `Hl7.Core`'s own suite lets survive.
 - **Sharding the monthly run across a matrix is the rejected alternative**, and it is the one someone re-derives
   from "just parallelise it". A mutation score is computed per run, so *N* shards produce *N* scores over
   disjoint mutant sets and no whole-codebase number — which is the only thing the floor can gate on. It would

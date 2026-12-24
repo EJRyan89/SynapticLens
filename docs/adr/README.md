@@ -62,3 +62,4 @@ reasoning moved, which is the whole value here.
 
 | # | Decision | Status |
 |---|---|---|
+| [0001](0001-size-the-monthly-mutation-guard-from-the-public-runner.md) | Size the monthly mutation guard from the public runner | Accepted |

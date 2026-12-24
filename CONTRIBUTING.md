@@ -38,7 +38,7 @@ Read it top to bottom the first time; after that, it's a reference. The detailed
   each agent runtime runs it through a one-line wrapper, and `docs/reference/commands.md` ("Agent environments")
   has which, and what the container still cannot run.
 
-> This repo lives in a **private** GitHub repository and is not yet released — expect churn. `main` is
+> This repo lives in a public GitHub repository and is not yet released — expect churn. `main` is
 > protected: no direct pushes, linear history, and the gating checks must pass on a branch that is up to date
 > with `main`, so every change arrives as a pull request. The backlog is GitHub Issues — §8.
 

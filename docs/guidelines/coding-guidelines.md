@@ -762,9 +762,9 @@ to use.
 ## Compatibility
 
 - **[convention] There is nothing to be backwards-compatible with.** The tool is unreleased and has no
-  consumers, and is assumed to stay that way for a while yet. A private remote does not change this: it gives
-  the project CI and pull requests, not users. The condition to watch for is a **tagged release**, not a
-  repository. **Do not spend design on source or binary compatibility** — no
+  consumers, and is assumed to stay that way for a while yet. A hosted repository, public or private, does not
+  change this: it gives the project CI and pull requests, not users. The condition to watch for is a **tagged
+  release**, not a repository. **Do not spend design on source or binary compatibility** — no
   deprecated members kept alive, no overloads preserving an old signature, no optional parameter justified by
   "existing callers". Rename outright, delete outright, change the API contract and regenerate `openapi.json` and
   `schema.d.ts` in the same change.
@@ -1038,8 +1038,8 @@ in a LINQ call — and writing worse C# to please the tool is the wrong trade. `
 
 ## Environment
 
-Requires the .NET 10 SDK (pinned in `global.json`) and Node 20+ (built with 24). The repo is git-tracked as of
-2026-07-19; commit history is the project's history. It lives in a private GitHub repository with `main`
+Requires the .NET 10 SDK and Node, pinned by `global.json`, `app/.nvmrc` and `engines` in `app/package.json`;
+those files hold the versions, so this section names none. The repository is public on GitHub with `main`
 protected — every change lands through a pull request — and is not yet released, so expect churn.
 
 - **[gated] A file holding a NUL byte is declared `binary` in `.gitattributes`.** Git calls a file binary as soon

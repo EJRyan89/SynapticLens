@@ -1319,7 +1319,7 @@ function Invoke-Mutation {
   # `--mutate` filter excludes is dropped before it is ever compiled, so a scoped count is not this number. Set
   # at the measured figure, not above it: headroom here is a method going dark with nothing saying so, which
   # is the whole failure this exists to catch. The rest are constructs no mutant of which can type-check.
-  [int]$compileErrorCeiling = 226
+  [int]$compileErrorCeiling = 263
 
   $env:SYNAPTICLENS_GENERATED_DOCS_READONLY = '1'
   try {

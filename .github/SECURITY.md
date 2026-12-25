@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-A fix lands on `main` and ships in the next release. Only `main` and the latest release are supported, so check
-whether the issue reproduces on one of them before reporting it.
+Until a release exists, only `main` is supported, and a fix lands there. Check whether the issue reproduces on
+`main` before reporting it.
 
 ## Reporting a vulnerability
 

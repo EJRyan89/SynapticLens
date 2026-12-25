@@ -18,6 +18,8 @@ Read it top to bottom the first time; after that, it's a reference. The detailed
 | [`code-review.md`](docs/guidelines/code-review.md) | Review checklist: the traps that pass every gate and still ship a bug |
 | [`design.md`](docs/reference/design.md) | Full design, rationale, and a Terms glossary |
 | [`spec-conformance.md`](docs/reference/spec-conformance.md) | The externally-defined HL7 behavior: validation rules, ACK semantics, framing, timing, generation |
+| [`SECURITY.md`](.github/SECURITY.md) | How to report a vulnerability privately, and what counts as one here |
+| [`CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md) | What participation here expects, and how to report a breach |
 | [`CLAUDE.md`](CLAUDE.md) | Canonical agent guidance: the architecture map, both parity pairs, commands and a terse conventions summary. Auto-loaded by Claude Code and Codex. Tree-specific guidance sits in a nested `CLAUDE.md` it names — [`src/`](src/CLAUDE.md), [`app/src/`](app/src/CLAUDE.md) |
 
 ---
@@ -404,6 +406,8 @@ And repository-wide:
 | Dependabot security updates | on |
 | Secret scanning | on, for known providers' token patterns only; non-provider patterns and validity checks stay off — `gh api repos/{owner}/{repo} --jq .security_and_analysis` |
 | Secret scanning push protection | on — a push carrying a known provider's token is refused before it lands, on any branch. `gitleaks` (§ *Secret scan*) is the pull-request check and covers what that pattern set does not; neither replaces the other. Both read from the same `gh api` command above |
+| Private vulnerability reporting | on — the Security tab's **Report a vulnerability** is the private route [`.github/SECURITY.md`](.github/SECURITY.md) and the issue chooser send reporters to, and the policy file does not turn it on by itself — `gh api repos/{owner}/{repo}/private-vulnerability-reporting` |
+| Sponsorships | off, deliberately, and no `FUNDING.yml` is kept — the community health paragraph below has why |
 | Code scanning default setup | not configured — the analysis is `monitoring.yml`'s `CodeQL` job, and GitHub refuses a workflow's CodeQL upload while default setup is on |
 | Repository variable `RUN_DEPENDABOT_CI` | unset, so Dependabot pull requests run no CI — `docs/reference/design.md` has the row |
 | Actions secrets | none — the release job publishes with the workflow token |
@@ -425,6 +429,16 @@ review on it. Both rules become worth enabling the moment a second person has co
 One trap if code-owner review is ever enabled: an owner GitHub cannot resolve is treated as **no** owner, and it
 says so only in the rendered CODEOWNERS view — a typo looks configured and enforces nothing.
 
+**The community health files are copies kept here, not the account's defaults.** The issue templates, the pull
+request template, [`.github/SECURITY.md`](.github/SECURITY.md) and
+[`.github/CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md) start from the maintainer's public `EJRyan89/.github`
+repository and are fitted to this one's labels, commit-message rule and security boundaries. **Inheriting
+GitHub's account-wide defaults is the lighter alternative and the wrong one here**: a default appears in the web
+UI and never in a clone, so an agent session — which opens an issue or a pull request from a checkout — never
+reads it. Nothing synchronizes the copies; a change to the shared source is reviewed and carried across by hand.
+`FUNDING.yml` is the one shared file not carried, because Sponsorships are off: **a Sponsor button would give
+the donation link a second home** beside `README.md`'s *Support* section, and a link kept in two places drifts.
+
 **Required checks.** `scripts/check.ps1` is the source of truth for *what* is checked and the workflows call it,
 but making a red check *block* a merge is a branch protection setting, so the two are set together. The smoke
 job spent a settling period as `continue-on-error` and no longer does: it now blocks, on the evidence of running
@@ -434,9 +448,11 @@ clean on the runner and of catching four broken flows on its first execution the
 
 **Work intended but not done is a GitHub issue.** Anyone working in the repository — a person, or an agent
 session in any checkout — can read the backlog and add to it, and one record per item means two people adding
-at once never overwrite each other. `.github/ISSUE_TEMPLATE/backlog-item.md` is the shape: what and why, what
-done looks like, and what it is waiting on, if anything. Keep the title action-oriented — it is what a list of
-issues is read by.
+at once never overwrite each other. The templates in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE) are
+the shape, one per kind — `bug.md`, `enhancement.md`, `documentation.md` and `question.md`, each applying its
+kind's label — and every item they produce says what and why, what done looks like, and what it is waiting on,
+if anything. Blank issues are off, so an item starts from one of them; from a terminal, `gh issue create
+--template` names it. Keep the title action-oriented — it is what a list of issues is read by.
 
 **Labels carry what the title does not.** Each has one meaning:
 

@@ -35,7 +35,7 @@
     <!-- MIT: syntax trees for the Architecture.Tests layout rules. Matches the SDK's own compiler version. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" /> <!-- MIT: mocking framework for interaction-style test doubles -->
-    <PackageVersion Include="CsCheck" Version="5.0.1" /> <!-- Apache-2.0, no dependencies: property-based generators and shrinking for the adversarial-input tests -->
+    <PackageVersion Include="CsCheck" Version="5.0.2" /> <!-- Apache-2.0, no dependencies: property-based generators and shrinking for the adversarial-input tests -->
   </ItemGroup>
 
   <!-- Analyzers applied to every project (build-time only). -->
